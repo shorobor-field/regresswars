@@ -399,7 +399,7 @@ const UT={I:471,R:45,A:222,T:466};
 const PROPT={C:1029,X:1034,H:935};
 let TREES=[52,101,102],FILLER=[1030,1031,1032,1033,1034,1035,1036,938,981,983,984,939,986,987,988],TOWER=1032;
 /* tile picker overrides (picker.html writes these) */
-try{const o=JSON.parse(localStorage.getItem('rw:tiles')||'null'),ok=v=>Number.isInteger(v)&&v>=0&&v<SC*SR;
+try{localStorage.removeItem('rw:tiles');const o=JSON.parse(localStorage.getItem('rw:tiles2')||'null'),ok=v=>Number.isInteger(v)&&v>=0&&v<SC*SR;
   if(o){for(const k in UT)if(ok(o[k]))UT[k]=o[k];for(const k in PROPT)if(ok(o[k]))PROPT[k]=o[k];if(ok(o.M))TOWER=o.M;
     if(Array.isArray(o.F)&&o.F.filter(ok).length)TREES=o.F.filter(ok);if(Array.isArray(o.P)&&o.P.filter(ok).length)FILLER=o.P.filter(ok)}}catch(e){}
 const uid=(t,p,spent)=>UT[t]+'|'+(spent?'g':p===0?'r':'b');

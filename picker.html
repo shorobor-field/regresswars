@@ -94,7 +94,7 @@ const SLOTS=[
 ];
 const blank=()=>Object.fromEntries(SLOTS.map(s=>[s.k,Array.isArray(s.def)?[...s.def]:s.def]));
 let pick=blank(),cur=SLOTS[0],all=false;
-try{const o=JSON.parse(localStorage.getItem('rw:tiles')||'null');if(o)for(const s of SLOTS){const v=o[s.k];if(s.multi?Array.isArray(v)&&v.length:Number.isInteger(v))pick[s.k]=v}}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('rw:tiles2')||'null');if(o)for(const s of SLOTS){const v=o[s.k];if(s.multi?Array.isArray(v)&&v.length:Number.isInteger(v))pick[s.k]=v}}catch(e){}
 const mono=new Image(),col=new Image();let ready=0;const TC={};
 mono.onload=col.onload=()=>{if(++ready<2)return;
   for(const[k,c]of Object.entries(TINT)){const cv=document.createElement('canvas');cv.width=mono.width;cv.height=mono.height;const g=cv.getContext('2d');g.drawImage(mono,0,0);g.globalCompositeOperation='source-in';g.fillStyle=c;g.fillRect(0,0,cv.width,cv.height);TC[k]=cv}
@@ -145,15 +145,15 @@ function drawScene(){
     if(ch==='R'){blit(TC.g,pick.R,x,y)}
   }));
 }
-function save(){const s=JSON.stringify(pick);$('json').value=s;try{localStorage.setItem('rw:tiles',s)}catch(e){}}
+function save(){$('json').value=JSON.stringify(pick)}
 function drawAll(){if(ready<2)return;drawSlots();drawCands();drawScene();save()}
 let tt;const toast=t=>{const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,1600)};
 $('allBtn').onclick=()=>{all=!all;drawCands()};
-$('reset').onclick=()=>{pick=blank();drawAll();toast('Back to defaults')};
+$('reset').onclick=()=>{pick=blank();try{localStorage.removeItem('rw:tiles2')}catch(e){}drawAll();toast('Back to defaults')};
 $('copy').onclick=()=>{try{navigator.clipboard.writeText($('json').value).then(()=>toast('Copied'),()=>{$('json').select();toast('Selected, press Ctrl/Cmd+C')})}catch(e){$('json').select();toast('Selected, press Ctrl/Cmd+C')}};
 const inGame=/github\.io$|localhost$/.test(location.hostname);
 $('apply').hidden=$('back').hidden=!inGame;
-$('apply').onclick=()=>{save();toast('Saved. Reload the game to see it')};
+$('apply').onclick=()=>{save();try{localStorage.setItem('rw:tiles2',JSON.stringify(pick))}catch(e){}toast('Applied. Reload the game to see it')};
 }
 </script>
 </body></html>
