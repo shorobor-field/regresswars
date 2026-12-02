@@ -7,10 +7,10 @@
 /* VOICE  a game, hushed and terse like a roguelike console
    IDEA   a brogue/qud tile map drawn with tiny line icons, colour carries meaning
    PICTURE the 8x10 battlefield, nearly the whole screen
-   COLOUR black ground, bone ink, teal #72dec2 vs amber #ffb545, red for danger
+   COLOUR NES 2C02 palette: black ground, red #f83800 vs blue #3cbcfc, yellow #f8b800 for danger
    TYPE   IBM Plex Mono, used sparingly
    LAYOUT board centred, one thin bar beneath it on every screen */
-:root{color-scheme:dark;--bg:#000;--ink:#e6e2d8;--dim:#6d6a62;--p0:#72dec2;--p1:#ffb545;--bad:#ff6a5c;--cur:var(--p0);--oth:var(--p1);--bw:min(calc((100svh - 132px)*.8),calc(100vw - 32px),560px)}
+:root{color-scheme:dark;--bg:#000;--ink:#fcfcfc;--dim:#7c7c7c;--p0:#f83800;--p1:#3cbcfc;--bad:#f8b800;--cur:var(--p0);--oth:var(--p1);--bw:min(calc((100svh - 132px)*.8),calc(100vw - 32px),560px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "IBM Plex Mono","DejaVu Sans Mono",ui-monospace,Menlo,monospace;overflow-x:clip}
@@ -20,18 +20,18 @@ main{min-height:100%;display:grid;place-content:center;grid-template-columns:var
 .c{all:unset;position:relative;display:grid;place-items:center;cursor:pointer;background:var(--tb);color:var(--tg)}
 .c:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 .c svg,.btn svg,.legend svg{width:58%;height:58%;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
-.tP{--tb:#0c0c0b;--tg:#3a3833}
-.tF{--tb:#0b130a;--tg:#5f8a3e}
-.tM{--tb:#15110c;--tg:#8f7f68}
-.tW{--tb:#06121b;--tg:#457f9f}
-.tC,.tX,.tH{--tb:#171613;--tg:#9d998e}
-.o0{--tb:#0f2723;--tg:var(--p0)}
-.o1{--tb:#2a200f;--tg:var(--p1)}
+.tP{--tb:#000;--tg:#005800}
+.tF{--tb:#005800;--tg:#00b800}
+.tM{--tb:#503000;--tg:#ac7c00}
+.tW{--tb:#004058;--tg:#008888}
+.tC,.tX,.tH{--tb:#000;--tg:#bcbcbc}
+.o0{--tb:#881400;--tg:#fca044}
+.o1{--tb:#0000bc;--tg:#a4e4fc}
 .u.p0{color:var(--p0)}
 .u.p1{color:var(--p1)}
 .u svg{width:66%;height:66%}
-.u.p0.done{color:#2e5a50}
-.u.p1.done{color:#6e5020}
+.u.p0.done{color:#881400}
+.u.p1.done{color:#0058f8}
 .rch{background:color-mix(in srgb,var(--cur) 24%,var(--tb))}
 .thr{background:color-mix(in srgb,var(--oth) 17%,var(--tb))}
 .tgt{box-shadow:inset 0 0 0 2px var(--bad)}
@@ -57,6 +57,8 @@ main{min-height:100%;display:grid;place-content:center;grid-template-columns:var
 .btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .btn:disabled{opacity:.3;cursor:default}
 .btn.pri{background:var(--cur);border-color:var(--cur);color:#000;font-weight:600}
+.u.o0.p0,.u.o1.p1{color:#fcfcfc}
+.u.o0.p0.done,.u.o1.p1.done{color:#7c7c7c}
 .btn.bad{border-color:var(--bad);color:var(--bad)}
 .btn.ic{padding:0 8px 0 4px}
 .ctx{gap:6px}
@@ -90,7 +92,7 @@ textarea{height:84px;font-size:13px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 {
-const W=8,H=10,N=W*H,CAPPTS=20,P=['teal','amber'];
+const W=8,H=10,N=W*H,CAPPTS=20,P=['red','blue'];
 const T={P:{n:'plain',g:'·',def:1},F:{n:'forest',g:'♣',def:2},M:{n:'mountain',g:'▲',def:4},W:{n:'water',g:'≈',def:0},C:{n:'city',g:'⌂',def:3,prop:1},X:{n:'factory',g:'¤',def:3,prop:1},H:{n:'hq',g:'Ω',def:4,prop:1}};
 const MC={foot:{P:1,F:1,M:2,C:1,X:1,H:1},tread:{P:1,F:2,C:1,X:1,H:1},tire:{P:1,F:3,C:1,X:1,H:1}};
 const U={I:{n:'infantry',g:'i',cost:1,mv:3,mt:'foot',r:[1,1],cap:1,note:'captures'},R:{n:'recon',g:'r',cost:2,mv:6,mt:'tire',r:[1,1],note:'fast, kills infantry'},A:{n:'artillery',g:'A',cost:3,mv:3,mt:'tread',r:[2,3],ind:1,note:'range 2–3, move or fire'},T:{n:'tank',g:'T',cost:4,mv:4,mt:'tread',r:[1,1],note:'hits hard'}};
@@ -129,7 +131,8 @@ function gen(seed){
 
 let M,s,mod,locked=false,look=null,ui=blank();
 function blank(){return{ph:null,id:null,from:null,reach:null,tg:[],fc:null,bld:null,thr:null}}
-const modOf=seed=>MODS[hash(seed+'@mod')%MODS.length];
+/* daily twist disabled for now. to re-enable: const modOf=seed=>MODS[hash(seed+'@mod')%MODS.length]; */
+const modOf=()=>MODS[0];
 const dayCap=()=>mod.id==='short'?7:10;
 const unitAt=i=>s.units.find(u=>u.i===i);
 const unit=id=>s.units.find(u=>u.id===id);
@@ -147,7 +150,7 @@ function fresh(seed,mode){
   const own=Array(N).fill(-2);for(const i of M.props)own[i]=-1;
   own[M.hq[0]]=own[M.fac[0]]=0;own[M.hq[1]]=own[M.fac[1]]=1;
   s={seed,mode,day:1,cur:0,funds:[0,1],own,units:[{id:1,t:'I',p:0,i:M.hq[0],hp:10,d:0},{id:2,t:'I',p:1,i:M.hq[1],hp:10,d:0}],cap:{},nid:3,over:null,log:[]};
-  lg(`map ${seed} · ${mod.n}`);startTurn();
+  lg(`map ${seed}`);startTurn();
 }
 function startTurn(){
   const p=s.cur,inc=income(p);s.funds[p]+=inc;
@@ -312,7 +315,7 @@ function flash(t){toast(t)}
 function shareText(){const o=s.over;
   const how=o.w<0?`draw on day ${o.d}`:o.why==='hq'?`${P[o.w]} took the Ω on day ${o.d}`:o.why==='rout'?`${P[o.w]} routed ${P[1-o.w]} on day ${o.d}`:`${P[o.w]} won on points`;
   const bar=M.props.map(i=>s.own[i]===0?'🟩':s.own[i]===1?'🟧':'⬛').join('');
-  return`regresswars ${s.seed} · ${mod.n}\n${how}\nteal ${score(0)} · amber ${score(1)}\n${bar}`;
+  return`regresswars ${s.seed}\n${how}\nred ${score(0)} · blue ${score(1)}\n${bar}`;
 }
 
 /* online */
@@ -341,7 +344,7 @@ async function newOnline(){
   setHash(data.id);subscribe();invite();render();
 }
 function invite(){
-  ov(`<h2>game ${esc(net.id)}</h2><p class="dim">send this link to whoever plays amber</p>
+  ov(`<h2>game ${esc(net.id)}</h2><p class="dim">send this link to whoever plays blue</p>
   <textarea id="codeOut" readonly>${esc(linkOf(net.id))}</textarea>
   <div class="row" style="margin-top:8px"><button class="btn pri" data-a="copyout">copy link</button><button class="btn" data-a="close">play</button></div>`);
 }
@@ -400,17 +403,15 @@ setInterval(()=>{if(net&&net.turn!==net.seat&&!document.hidden)refetch()},15000)
 function ov(html){$('card').innerHTML=html;$('ov').hidden=false}
 function closeOv(){$('ov').hidden=true}
 function menu(){
-  const m=modOf(TODAY);
-  ov(`<h2>regresswars</h2><p class="dim">same map for everyone today · ${m.n}</p>
-  <div class="bl"><button class="btn pri" data-a="online">play online</button><button class="btn" data-a="hot">pass & play</button><button class="btn" data-a="link">play by turn code</button></div>${gamesList()}
-  <input id="codeIn" placeholder="paste a turn code" autocomplete="off" style="margin-top:16px">
-  <div class="row" style="margin-top:8px"><button class="btn" data-a="load">open</button><button class="btn" data-a="reroll">random map</button></div>`);
+  ov(`<h2>regresswars</h2>
+  <div class="bl"><button class="btn pri" data-a="online">play online</button><button class="btn" data-a="hot">pass & play</button></div>${gamesList()}
+  <div class="row" style="margin-top:16px"><button class="btn" data-a="reroll">random map</button></div>`);
 }
 function help(){
   const L=(k,t)=>`<span>${ICON[k]}${t}</span>`;
   ov(`<h2>rules</h2>
   <p>take their flag, or have them end a turn with no units. otherwise most points after day ${dayCap()} (3 per property + units left).</p>
-  <p class="dim">properties pay ¤1 a turn and heal your units 2. only infantry captures. artillery shoots 2–3 away, never after moving. no dice. today: ${mod.n}, ${mod.d}.</p>
+  <p class="dim">properties pay ¤1 a turn and heal your units 2. only infantry captures. artillery shoots 2–3 away, never after moving. no dice.</p>
   <div class="legend">${L('P','plain ★')}${L('F','forest ★★')}${L('M','mountain ★★★★')}${L('W','water')}${L('C','city ★★★')}${L('X','factory')}${L('H','hq')}</div>
   <div class="legend">${Object.keys(U).map(k=>L(k,`${U[k].n} ¤${cost(k)}`)).join('')}</div>
   <p class="dim" style="margin-top:14px">score ${score(0)}–${score(1)}</p>
@@ -427,7 +428,7 @@ function handoff(){
   <div class="row" style="margin-top:8px"><button class="btn pri" data-a="copyout">${HOSTED?'copy link':'copy code'}</button><button class="btn" data-a="takeover">play here</button></div>`);
 }
 function ready(){
-  ov(`<h2 class="p${s.cur}t">${P[s.cur]} to move</h2><p class="dim">day ${s.day}/${dayCap()} · ${mod.n}</p><button class="btn pri" data-a="play">${s.over?'see result':'play'}</button>`);
+  ov(`<h2 class="p${s.cur}t">${P[s.cur]} to move</h2><p class="dim">day ${s.day}/${dayCap()}</p><button class="btn pri" data-a="play">${s.over?'see result':'play'}</button>`);
 }
 let tt;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,1600)}
 
@@ -456,14 +457,13 @@ function act(a){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a)});
 $('board').addEventListener('click',e=>{const c=e.target.closest('[data-i]');if(c)tap(+c.dataset.i)});
 $('endBtn').addEventListener('click',endTurn);
-window.addEventListener('hashchange',()=>{const x=location.hash.slice(1);if(isId(x)){if(!net||net.id!==x)openOnline(x)}else if(x&&(!s||x!==code())&&load(x)){leaveNet();ready();render()}});
+window.addEventListener('hashchange',()=>{const x=location.hash.slice(1);if(isId(x)){if(!net||net.id!==x)openOnline(x)}});
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea')||!s)return;if(e.key==='Escape'){if(!$('ov').hidden){if(!$('card').querySelector('[data-a=hot],[data-a=play],[data-a=takeover]'))closeOv();return}back()}else if(e.key==='e'&&$('ov').hidden)endTurn()});
 
 function start(data){
   const h=location.hash.slice(1);
   if(isId(h)){fresh(TODAY,'hot');render();openOnline(h).then(ok=>{if(!ok)menu()});return}
-  if(h&&load(h)){ready();render();return}
-  if(data&&data.code&&load(data.code)){s.mode=data.mode==='hot'?'hot':'link';locked=!!data.locked;render();if(locked)handoff();return}
+  if(data&&data.code&&load(data.code)&&data.mode==='hot'){s.mode='hot';render();return}
   fresh(TODAY,'hot');render();menu();
 }
 window.claude?.hot?.snapshot?.(()=>s?{code:code(),mode:s.mode,locked}:{});
