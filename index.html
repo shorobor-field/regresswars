@@ -87,8 +87,8 @@ textarea{height:84px;font-size:13px}
 </main>
 <div class="ov" id="ov" hidden><div class="card" id="card"></div></div>
 <div class="toast" id="toast" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
-
 {
 const W=8,H=10,N=W*H,CAPPTS=20,P=['teal','amber'];
 const T={P:{n:'plain',g:'·',def:1},F:{n:'forest',g:'♣',def:2},M:{n:'mountain',g:'▲',def:4},W:{n:'water',g:'≈',def:0},C:{n:'city',g:'⌂',def:3,prop:1},X:{n:'factory',g:'¤',def:3,prop:1},H:{n:'hq',g:'Ω',def:4,prop:1}};
@@ -156,7 +156,7 @@ function startTurn(){
 }
 function banner(t){const b=$('ban');b.textContent=t;b.classList.remove('go');void b.offsetWidth;b.classList.add('go')}
 function endTurn(){
-  if(s.over||locked)return;resetUI();const p=s.cur;
+  if(!canAct())return;resetUI();const p=s.cur;
   if(!s.units.some(u=>u.p===p)){finish(1-p,'rout');return}
   if(p===1){if(s.day>=dayCap()){scoreEnd();return}s.day++}
   s.cur=1-p;startTurn();
@@ -219,7 +219,7 @@ function build(t){
 }
 function tap(i){
   look=i;
-  if(!s||s.over||locked){render();return}
+  if(!s||!canAct()){render();return}
   const u=unitAt(i);
   if(ui.ph==='moved'){const me=unit(ui.id);
     if(u&&ui.tg.includes(u.id)){if(ui.fc===u.id)attack(me,u);else{ui.fc=u.id;render()}return}
@@ -250,8 +250,9 @@ const ICON={
 };
 function ctxHTML(){
   const p=s.cur,me=ui.id!=null?unit(ui.id):null;
+  if(net&&!s.over&&!canAct())return`<span class="dim">${net.seat<0?'watching':'waiting for '+P[s.cur]}</span>`;
   if(s.over){const o=s.over;
-    return`<span class="p${o.w}t">${o.w<0?'draw':P[o.w]+' wins'}</span><button class="btn" data-a="copyshare">copy result</button>${s.mode==='link'?'<button class="btn" data-a="copycode">copy code</button>':''}<button class="btn" data-a="rematch">rematch</button>`}
+    return`<span class="p${o.w}t">${o.w<0?'draw':P[o.w]+' wins'}</span><button class="btn" data-a="copyshare">copy result</button>${s.mode==='link'?'<button class="btn" data-a="copycode">copy code</button>':''}<button class="btn" data-a="rematch">rematch</button><button class="btn" data-a="menu">menu</button>`}
   if(ui.ph==='bld')return Object.keys(U).map(k=>`<button class="btn ic p${p}t" data-a="b${k}" aria-label="${U[k].n} ¤${cost(k)}" title="${U[k].n}" ${s.funds[p]<cost(k)?'disabled':''}>${ICON[k]}${cost(k)}</button>`).join('');
   if(ui.ph==='sel')return'<button class="btn" data-a="back">back</button>';
   if(ui.ph==='moved'&&me){
@@ -278,18 +279,23 @@ function render(){
   $('board').innerHTML=h;
   $('stat').innerHTML=[0,1].map(p=>`<span class="p${p}t${s.cur===p&&!s.over?'':' off'}">${s.cur===p&&!s.over?'●':'○'} ¤${s.funds[p]}</span>`).join('')+`<span class="dim">${Math.min(s.day,dayCap())}/${dayCap()}</span><span class="dim" title="${mod.d}">${mod.id==='calm'?'':mod.n}</span>`;
   $('ctx').innerHTML=ctxHTML();
-  const eb=$('endBtn');eb.disabled=!!s.over||locked;
+  const eb=$('endBtn');eb.disabled=!canAct();
+  sync();
   eb.classList.toggle('nudge',!s.over&&!ui.ph&&!s.units.some(u=>u.p===s.cur&&!u.d)&&!(M.fac.some(i=>s.own[i]===s.cur&&!unitAt(i))&&s.funds[s.cur]>=1));
 }
 
 /* turn codes */
 const toHex=str=>[...new TextEncoder().encode(str)].map(b=>b.toString(16).padStart(2,'0')).join('');
 const fromHex=h=>new TextDecoder().decode(new Uint8Array(h.match(/../g).map(x=>parseInt(x,16))));
-function code(){return'w1'+toHex(JSON.stringify({sd:s.seed,dy:s.day,c:s.cur,f:s.funds,o:M.props.map(i=>s.own[i]<0?'n':s.own[i]).join(''),u:s.units.map(u=>[u.id,u.t,u.p,u.i,u.hp,u.d]),cp:s.cap,n:s.nid,ov:s.over,lg:s.log.slice(-4)}))}
+function packObj(){return{sd:s.seed,dy:s.day,c:s.cur,f:s.funds,o:M.props.map(i=>s.own[i]<0?'n':s.own[i]).join(''),u:s.units.map(u=>[u.id,u.t,u.p,u.i,u.hp,u.d]),cp:s.cap,n:s.nid,ov:s.over,lg:s.log.slice(-4)}}
+function code(){return'w1'+toHex(JSON.stringify(packObj()))}
 function load(raw){
   let c=String(raw||'').trim();if(c.includes('#'))c=c.slice(c.lastIndexOf('#')+1);c=c.replace(/[^0-9a-fw]/gi,'');
   if(!c.startsWith('w1'))return false;
   let d;try{d=JSON.parse(fromHex(c.slice(2)))}catch(e){return false}
+  return unpackObj(d);
+}
+function unpackObj(d){
   if(!d||typeof d.sd!=='string')return false;
   M=gen(d.sd);mod=modOf(d.sd);const own=Array(N).fill(-2);
   M.props.forEach((i,k)=>{const ch=(d.o||'')[k];own[i]=ch==='0'?0:ch==='1'?1:-1});
@@ -309,13 +315,94 @@ function shareText(){const o=s.over;
   return`regresswars ${s.seed} · ${mod.n}\n${how}\nteal ${score(0)} · amber ${score(1)}\n${bar}`;
 }
 
+/* online */
+const SB_URL='https://kfpfkykobbchrzfcicoq.supabase.co',SB_KEY='sb_publishable_37GunRQM3MeBFfznf-WQUg_ntdhitB_';
+let sb=null,net=null,unseen=false;
+const isId=x=>/^[0-9a-f]{6}$/.test(x||'');
+function sbc(){try{if(!sb&&window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}})}catch(e){}return sb}
+const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const myGames=()=>LS.get('rw:games')||{};
+function saveSeat(id,seat,token){const g=myGames();g[id]={seat,token,t:Date.now()};LS.set('rw:games',g)}
+function canAct(){return!!s&&!s.over&&!locked&&(!net||(net.seat===s.cur&&net.turn===s.cur))}
+function setHash(id){try{history.replaceState(null,'','#'+id)}catch(e){}}
+function leaveNet(){if(net&&net.ch&&sb)sb.removeChannel(net.ch);net=null}
+function gamesList(){
+  const g=Object.entries(myGames()).sort((a,b)=>b[1].t-a[1].t).slice(0,5);
+  return g.length?`<p class="dim" style="margin:16px 0 6px">your games</p><div class="row">${g.map(([id,v])=>`<button class="btn p${v.seat}t" data-a="g:${esc(id)}">${esc(id)}</button>`).join('')}</div>`:'';
+}
+async function newOnline(){
+  const c=sbc();if(!c){toast('can’t reach the server');return}
+  leaveNet();fresh(TODAY,'net');render();
+  const st=packObj();
+  const {data,error}=await c.rpc('create_game',{p_state:st});
+  if(error||!data||!data.id){toast('can’t reach the server');s.mode='hot';render();return}
+  saveSeat(data.id,0,data.token);
+  net={id:data.id,seat:0,token:data.token,ver:0,turn:0,last:JSON.stringify(st),busy:false,pend:null};
+  setHash(data.id);subscribe();invite();render();
+}
+function invite(){
+  ov(`<h2>game ${esc(net.id)}</h2><p class="dim">send this link to whoever plays amber</p>
+  <textarea id="codeOut" readonly>${esc(linkOf(net.id))}</textarea>
+  <div class="row" style="margin-top:8px"><button class="btn pri" data-a="copyout">copy link</button><button class="btn" data-a="close">play</button></div>`);
+}
+async function openOnline(id){
+  const c=sbc();if(!c){toast('can’t reach the server');return false}
+  const {data,error}=await c.from('games').select('state,version,turn').eq('id',id).maybeSingle();
+  if(error||!data){toast('game not found');return false}
+  let me=myGames()[id];
+  if(!me){const r=await c.rpc('join_game',{p_id:id});if(r.data&&r.data.token){me={seat:1,token:r.data.token};saveSeat(id,1,me.token)}}
+  else saveSeat(id,me.seat,me.token);
+  leaveNet();
+  if(!unpackObj(data.state)){toast('game data is broken');return false}
+  s.mode='net';
+  net={id,seat:me?me.seat:-1,token:me?me.token:null,ver:data.version,turn:data.turn,last:JSON.stringify(packObj()),busy:false,pend:null};
+  setHash(id);subscribe();closeOv();render();
+  if(canAct())banner(`day ${s.day} · your turn`);
+  else if(net.seat<0)toast('both seats are taken, watching');
+  return true;
+}
+function subscribe(){
+  if(!sb||!net)return;
+  net.ch=sb.channel('g-'+net.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'games',filter:'id=eq.'+net.id},p=>applyRemote(p.new)).subscribe();
+}
+function applyRemote(row){
+  if(!net||!row||!(row.version>net.ver)||!row.state)return;
+  const was=net.turn;net.ver=row.version;net.turn=row.turn;
+  if(!unpackObj(row.state))return;
+  s.mode='net';ui=blank();net.last=JSON.stringify(packObj());render();
+  if(net.turn===net.seat&&was!==net.seat&&!s.over){banner(`day ${s.day} · your turn`);if(document.hidden){unseen=true;document.title='● your turn · regresswars'}}
+}
+async function refetch(force){
+  if(!net||!sb)return;
+  const {data}=await sb.from('games').select('state,version,turn').eq('id',net.id).maybeSingle();
+  if(data){if(force)net.ver=-1;applyRemote(data)}
+}
+function sync(){
+  if(!net||net.seat<0||net.turn!==net.seat||ui.ph==='moved')return;
+  const st=packObj();if(JSON.stringify(st)===net.last)return;
+  net.pend=st;if(!net.busy)flush();
+}
+async function flush(){
+  const n=net;n.busy=true;
+  while(n.pend){
+    const st=n.pend;n.pend=null;
+    const {data,error}=await sb.rpc('submit_turn',{p_id:n.id,p_token:n.token,p_state:st,p_version:n.ver});
+    if(net!==n)return;
+    if(error){n.busy=false;toast('out of sync, reloading');await refetch(true);return}
+    n.ver=data;n.last=JSON.stringify(st);n.turn=st.c;
+  }
+  n.busy=false;
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(unseen){unseen=false;document.title='regresswars'}refetch()}});
+setInterval(()=>{if(net&&net.turn!==net.seat&&!document.hidden)refetch()},15000);
+
 /* overlays */
 function ov(html){$('card').innerHTML=html;$('ov').hidden=false}
 function closeOv(){$('ov').hidden=true}
 function menu(){
   const m=modOf(TODAY);
   ov(`<h2>regresswars</h2><p class="dim">same map for everyone today · ${m.n}</p>
-  <div class="bl"><button class="btn pri" data-a="hot">pass & play</button><button class="btn" data-a="link">play by turn code</button></div>
+  <div class="bl"><button class="btn pri" data-a="online">play online</button><button class="btn" data-a="hot">pass & play</button><button class="btn" data-a="link">play by turn code</button></div>${gamesList()}
   <input id="codeIn" placeholder="paste a turn code" autocomplete="off" style="margin-top:16px">
   <div class="row" style="margin-top:8px"><button class="btn" data-a="load">open</button><button class="btn" data-a="reroll">random map</button></div>`);
 }
@@ -351,7 +438,7 @@ function act(a){
   else if(a==='cap'&&me)capture(me);
   else if(a==='fire'&&me&&ui.fc!=null)attack(me,unit(ui.fc));
   else if(a[0]==='b'&&a.length===2)build(a[1]);
-  else if(a==='hot'||a==='link'){fresh(TODAY,a);closeOv();render()}
+  else if(a==='hot'||a==='link'){leaveNet();fresh(TODAY,a);closeOv();render()}
   else if(a==='reroll'){fresh(TODAY+'-'+Math.floor(Math.random()*1e4).toString(36),'hot');closeOv();render()}
   else if(a==='load'){if(load($('codeIn').value)){ready();render()}else{$('codeIn').value='';$('codeIn').placeholder='couldn’t read that'}}
   else if(a==='play'){closeOv();render();if(!s.over)banner(`day ${s.day} · ${P[s.cur]}`)}
@@ -359,19 +446,22 @@ function act(a){
   else if(a==='copyout')copy($('codeOut').value,$('codeOut'));
   else if(a==='takeover'){s.mode='hot';locked=false;closeOv();render()}
   else if(a==='copyshare')copy(shareText(),null);
-  else if(a==='rematch'){fresh(s.seed,s.mode);render()}
+  else if(a==='rematch'){if(s.mode==='net')newOnline();else{fresh(s.seed,s.mode);render()}}
   else if(a==='menu')menu();
   else if(a==='help')help();
   else if(a==='close')closeOv();
+  else if(a==='online')newOnline();
+  else if(a.startsWith('g:'))openOnline(a.slice(2));
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a)});
 $('board').addEventListener('click',e=>{const c=e.target.closest('[data-i]');if(c)tap(+c.dataset.i)});
 $('endBtn').addEventListener('click',endTurn);
-window.addEventListener('hashchange',()=>{const x=location.hash.slice(1);if(x&&(!s||x!==code())&&load(x)){ready();render()}});
+window.addEventListener('hashchange',()=>{const x=location.hash.slice(1);if(isId(x)){if(!net||net.id!==x)openOnline(x)}else if(x&&(!s||x!==code())&&load(x)){leaveNet();ready();render()}});
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea')||!s)return;if(e.key==='Escape'){if(!$('ov').hidden){if(!$('card').querySelector('[data-a=hot],[data-a=play],[data-a=takeover]'))closeOv();return}back()}else if(e.key==='e'&&$('ov').hidden)endTurn()});
 
 function start(data){
   const h=location.hash.slice(1);
+  if(isId(h)){fresh(TODAY,'hot');render();openOnline(h).then(ok=>{if(!ok)menu()});return}
   if(h&&load(h)){ready();render();return}
   if(data&&data.code&&load(data.code)){s.mode=data.mode==='hot'?'hot':'link';locked=!!data.locked;render();if(locked)handoff();return}
   fresh(TODAY,'hot');render();menu();
