@@ -451,11 +451,13 @@ const linkOf=c=>location.origin+location.pathname+'#'+c;
 /* online */
 const SB_URL='https://kfpfkykobbchrzfcicoq.supabase.co',SB_KEY='sb_publishable_37GunRQM3MeBFfznf-WQUg_ntdhitB_';
 let sb=null,net=null,unseen=false;
-const isId=x=>/^[0-9a-f]{6}$/.test(x||'');
+const parseLink=x=>{const m=/^([0-9a-f]{6})(?:-([01])([0-9a-f]{32}))?$/.exec(x||'');return m?{id:m[1],seat:m[2]==null?null:+m[2],token:m[3]||null}:null};
+const isId=x=>!!parseLink(x);
+const seatLink=(id,seat,token)=>token?`${id}-${seat}${token}`:id;
 function sbc(){try{if(!sb&&window.supabase)sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false}})}catch(e){}return sb}
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const myGames=()=>LS.get('rw:games')||{};
-function saveSeat(id,seat,token){const g=myGames();g[id]={seat,token,t:Date.now()};LS.set('rw:games',g)}
+function saveSeat(id,seat,token,t1){const g=myGames();g[id]={seat,token,t1:t1||g[id]?.t1||null,t:Date.now()};LS.set('rw:games',g)}
 function canAct(){return!!s&&!s.over&&!busy&&(!net||(net.seat===s.cur&&net.turn===s.cur))}
 function setHash(id){try{history.replaceState(null,'',id?'#'+id:location.pathname)}catch(e){}}
 function leaveNet(){if(net&&net.ch&&sb)sb.removeChannel(net.ch);net=null}
@@ -470,28 +472,29 @@ async function newOnline(seed,gp){
   const st=packObj();
   const {data,error}=await c.rpc('create_game',{p_state:st});
   if(error||!data||!data.id){toast('Can’t reach the server');s.mode='hot';render();return}
-  saveSeat(data.id,0,data.token);
-  net={id:data.id,seat:0,token:data.token,ver:0,turn:0,seen:0,last:JSON.stringify(st),busy:false,pend:null};
-  setHash(data.id);subscribe();invite();render();
+  saveSeat(data.id,0,data.token,data.t1);
+  net={id:data.id,seat:0,token:data.token,t1:data.t1||null,ver:0,turn:0,seen:0,last:JSON.stringify(st),busy:false,pend:null};
+  setHash(seatLink(data.id,0,data.token));subscribe();invite();render();
 }
 function invite(){
   ov(`<h2>Game ${esc(net.id)}</h2><p class="desc">You’re <span class="p0t">Red</span>. Send this link to whoever plays <span class="p1t">Blue</span>.</p>
-  <textarea id="codeOut" readonly>${esc(linkOf(net.id))}</textarea>
+  <textarea id="codeOut" readonly>${esc(linkOf(seatLink(net.id,1,net.t1)))}</textarea>
   <div class="row end" style="margin-top:14px"><button class="btn" data-a="copyout">Copy link</button><button class="btn pri" data-a="close">Start playing</button></div>`);
 }
-async function openOnline(id){
+async function openOnline(x){
+  const L=parseLink(x);if(!L)return false;const id=L.id;
   const c=sbc();if(!c){toast('Can’t reach the server');return false}
   const {data,error}=await c.from('games').select('state,version,turn').eq('id',id).maybeSingle();
   if(error||!data){toast(error?`Couldn’t open game ${id}`:`Game ${id} not found`);return false}
-  let me=myGames()[id];
-  if(!me){const r=await c.rpc('join_game',{p_id:id});if(r.data&&r.data.token){me={seat:1,token:r.data.token};saveSeat(id,1,me.token)}}
-  else saveSeat(id,me.seat,me.token);
+  let me=L.token?{seat:L.seat,token:L.token}:myGames()[id];
+  if(!me){const r=await c.rpc('join_game',{p_id:id});if(r.data&&r.data.token)me={seat:1,token:r.data.token}}
+  if(me)saveSeat(id,me.seat,me.token);
   leaveNet();
   $('units').innerHTML='';
   if(!unpackObj(data.state)){toast('Game data is broken');return false}
-  net={id,seat:me?me.seat:-1,token:me?me.token:null,ver:data.version,turn:data.turn,seen:maxQ(data.state),last:JSON.stringify(packObj()),busy:false,pend:null};
-  setHash(id);subscribe();closeOv();render();
-  if(canAct())wipe(s.cur);else if(net.seat<0)toast('Both seats are taken. Watching.');
+  net={id,seat:me?me.seat:-1,token:me?me.token:null,t1:myGames()[id]?.t1||null,ver:data.version,turn:data.turn,seen:maxQ(data.state),last:JSON.stringify(packObj()),busy:false,pend:null};
+  setHash(me?seatLink(id,me.seat,me.token):id);subscribe();closeOv();render();
+  if(canAct())wipe(s.cur);else if(net.seat<0)toast('Watching. Open your invite link to play.');
   return true;
 }
 function subscribe(){if(!sb||!net)return;net.ch=sb.channel('g-'+net.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'games',filter:'id=eq.'+net.id},p=>applyRemote(p.new)).subscribe()}
@@ -534,8 +537,8 @@ setInterval(()=>{if(net&&net.turn!==net.seat&&!document.hidden)refetch()},15000)
 function ov(html){$('card').innerHTML=html;$('ov').hidden=false}
 function closeOv(){$('ov').hidden=true}
 function menu(){
-  ov(`<h2>regresswars</h2><p class="desc">A tiny war for two. Same map for everyone each day.</p>
-  <div class="bl"><button class="btn pri" data-a="online">Play online</button><button class="btn" data-a="hot">Pass &amp; play</button></div>${gamesList()}`);
+  ov(`<h2>regresswars</h2><p class="desc">A tiny war for two. Got an invite link? Just open it, you don’t need this menu.</p>
+  <div class="bl"><button class="btn pri" data-a="online">New online game</button><button class="btn" data-a="hot">Pass &amp; play</button></div>${gamesList()}`);
 }
 function help(){
   const L=(k,t)=>`<span>${ICON[k]}${t}</span>`;
@@ -547,7 +550,7 @@ function help(){
   <div class="legend">${Object.keys(U).map(k=>L(k,`${U[k].n[0].toUpperCase()+U[k].n.slice(1)} ¤${cost(k)}`)).join('')}</div>
   <p class="dim" style="font-size:12px;margin-bottom:6px">Icons: <a href="https://tabler.io/icons" style="color:inherit">Tabler</a> (MIT) and <a href="https://game-icons.net" style="color:inherit">game-icons.net</a> by Skoll, Lorc and Quoting (CC BY 3.0).</p>
   <p class="dim num" style="font-size:12px">Score ${score(0)}–${score(1)} · map ${esc(s.seed)}</p>
-  <div class="row end"><button class="btn" data-a="menu">Menu</button><button class="btn pri" data-a="close">Close</button></div>`);
+  <div class="row end">${net&&net.seat===0&&net.t1?'<button class="btn" data-a="invite">Invite link</button>':''}<button class="btn" data-a="menu">Menu</button><button class="btn pri" data-a="close">Close</button></div>`);
 }
 let tt;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,1600)}
 
@@ -566,6 +569,7 @@ function act(a){
   else if(a==='menu')menu();
   else if(a==='help')help();
   else if(a==='close')closeOv();
+  else if(a==='invite')invite();
   else if(a.startsWith('g:'))openOnline(a.slice(2));
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a)});
@@ -577,7 +581,7 @@ $('board').addEventListener('pointermove',e=>{
 });
 $('board').addEventListener('pointerleave',()=>{if(ui.ph==='sel'){ui.hov=null;drawArrow(null)}});
 $('endBtn').addEventListener('click',endTurn);
-window.addEventListener('hashchange',()=>{const x=location.hash.slice(1);if(isId(x)&&(!net||net.id!==x))openOnline(x)});
+window.addEventListener('hashchange',()=>{const x=location.hash.slice(1),L=parseLink(x);if(L&&(!net||net.id!==L.id||(L.token&&L.token!==net.token)))openOnline(x)});
 document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea')||!s)return;if(e.key==='Escape'){if(!$('ov').hidden){if(!$('card').querySelector('[data-a=hot],[data-a=play]'))closeOv();return}back()}else if(e.key==='e'&&$('ov').hidden)endTurn()});
 
 function start(data){

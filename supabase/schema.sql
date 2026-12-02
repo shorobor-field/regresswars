@@ -33,15 +33,16 @@ create or replace function public.create_game(p_state jsonb)
 returns json language plpgsql security definer set search_path = public as $$
 declare
   v_id text;
-  v_tok text := md5(random()::text || clock_timestamp()::text);
+  v_t0 text := md5(random()::text || clock_timestamp()::text);
+  v_t1 text := md5(clock_timestamp()::text || random()::text);
 begin
   loop
     v_id := substr(md5(random()::text || clock_timestamp()::text), 1, 6);
     exit when not exists (select 1 from games where id = v_id);
   end loop;
   insert into games (id, state, turn, version) values (v_id, p_state, 0, 0);
-  insert into game_seats values (v_id, 0, v_tok);
-  return json_build_object('id', v_id, 'token', v_tok);
+  insert into game_seats values (v_id, 0, v_t0), (v_id, 1, v_t1);
+  return json_build_object('id', v_id, 'token', v_t0, 't1', v_t1);
 end $$;
 
 create or replace function public.join_game(p_id text)
