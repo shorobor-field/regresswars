@@ -77,20 +77,20 @@ const SC=49,SR=22,$=id=>document.getElementById(id);
 const TINT={r:'#e8473e',b:'#3fa7ee',y:'#f8d038',g:'#6f5f6e',m:'#c58ee0',f:'#5f5868',n:'#f2e6cf'};
 const R=(a,b)=>Array.from({length:b-a},(_,k)=>a+k);
 const PEOPLE=[...R(24,32),...R(73,81),...R(122,130),...R(171,179),...R(220,228),...R(269,276),...R(318,326),367,...R(465,473)];
-const RIDES=[943,944,989,990,991,992,993,1037,1038,1039,1040,1041,1042,1043,1044,945,994,995,946,942];
+const RIDES=[45,943,944,989,990,991,992,993,1037,1038,1039,1040,1041,1042,1043,1044,945,994,995,946,942];
 const BUILD=[...R(882,894),...R(931,943),...R(980,989),...R(1029,1037)];
 const TREES=[...R(49,57),...R(98,106),...R(307,312)];
 const SLOTS=[
-  {k:'I',n:'Runner',d:'Takes spots, $1',c:PEOPLE,tint:'team',def:25},
-  {k:'R',n:'Ride',d:'Fast car, $2',c:RIDES,tint:'team',def:990},
-  {k:'A',n:'Shooter',d:'Hits from 2–3 away, $3',c:PEOPLE,tint:'team',def:128},
-  {k:'T',n:'Bruiser',d:'Hits hardest, $4',c:PEOPLE,tint:'team',def:324},
-  {k:'C',n:'Shop',d:'Turf you capture',c:BUILD,tint:'prop',def:980},
-  {k:'X',n:'Garage',d:'Recruit here',c:BUILD,tint:'prop',def:985},
-  {k:'H',n:'Hideout',d:'Lose it, lose the game',c:BUILD,tint:'prop',def:1029},
-  {k:'M',n:'High-rise',d:'Purple, ★★★★',c:BUILD,tint:'m',def:892},
-  {k:'F',n:'Park trees',d:'Pick several, mixed at random',c:TREES,tint:'colour',def:[49,50,51,52,53,54],multi:1},
-  {k:'P',n:'Filler blocks',d:'Grey scenery, pick several',c:BUILD,tint:'f',def:[1030,1031,1032,1033,1034,1035,1036,933,934,935,938],multi:1}
+  {k:'I',n:'Runner',d:'Takes spots, $1',c:PEOPLE,tint:'team',def:471},
+  {k:'R',n:'Ride',d:'Fast car, $2',c:RIDES,tint:'team',def:45},
+  {k:'A',n:'Shooter',d:'Hits from 2–3 away, $3',c:PEOPLE,tint:'team',def:222},
+  {k:'T',n:'Bruiser',d:'Hits hardest, $4',c:PEOPLE,tint:'team',def:466},
+  {k:'C',n:'Shop',d:'Turf you capture',c:BUILD,tint:'prop',def:1029},
+  {k:'X',n:'Garage',d:'Recruit here',c:BUILD,tint:'prop',def:1034},
+  {k:'H',n:'Hideout',d:'Lose it, lose the game',c:BUILD,tint:'prop',def:935},
+  {k:'M',n:'High-rise',d:'Purple, ★★★★',c:BUILD,tint:'m',def:1032},
+  {k:'F',n:'Park trees',d:'Pick several, mixed at random',c:TREES,tint:'colour',def:[52,101,102],multi:1},
+  {k:'P',n:'Filler blocks',d:'Grey scenery, pick several',c:BUILD,tint:'f',def:[1030,1031,1032,1033,1034,1035,1036,938,981,983,984,939,986,987,988],multi:1}
 ];
 const blank=()=>Object.fromEntries(SLOTS.map(s=>[s.k,Array.isArray(s.def)?[...s.def]:s.def]));
 let pick=blank(),cur=SLOTS[0],all=false;

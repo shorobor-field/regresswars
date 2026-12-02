@@ -202,11 +202,19 @@ function gen(seed,gp,strict){
   for(let k=0;k<300;k++){
     const r=mul(hash(key+'#'+k)),ri=n=>Math.floor(r()*n),t=Array(N).fill('P'),road=Array(N).fill(0);
     const id=(x,y)=>y*W+x;
-    /* street grid: one avenue per half (its mirror makes the second), one or two cross streets per half */
-    const av=ri(4);for(let y=0;y<H;y++){road[id(av,y)]=1;road[id(W-1-av,y)]=1}
-    const rows=[1+ri(3)];if(r()<.6){const r2=1+ri(4);if(Math.abs(r2-rows[0])>1)rows.push(r2)}
-    for(const ry of rows)for(let x=0;x<W;x++){road[id(x,ry)]=1;road[id(W-1-x,H-1-ry)]=1}
-    if(r()<.5)for(let x=0;x<W;x++){road[id(x,HH-1)]=1;road[id(W-1-x,HH)]=1}
+    /* streets: random walks from a centre crossing, with turns, dead ends and T-junctions (top half, mirrored) */
+    const inT=(x,y)=>x>=0&&x<W&&y>=0&&y<HH,D4=[[1,0],[-1,0],[0,1],[0,-1]];
+    road[id(3,HH-1)]=1;road[id(4,HH-1)]=1;
+    const walks=3+ri(3);
+    for(let n=0;n<walks;n++){
+      const rs=[];for(let i=0;i<N/2;i++)if(road[i])rs.push(i);
+      let[x,y]=xy(rs[ri(rs.length)]),d=D4[ri(4)];const len=2+ri(5);
+      for(let st=0;st<len;st++){
+        if(st>0&&r()<.3){const o=D4.filter(q=>q[0]!==d[0]&&q[1]!==d[1]);d=o[ri(o.length)]}
+        const nx=x+d[0],ny=y+d[1];if(!inT(nx,ny))break;
+        const hit=road[id(nx,ny)];x=nx;y=ny;road[id(x,y)]=1;if(hit&&st>0)break;
+      }
+    }
     const top=[];for(let i=0;i<N/2;i++)if(!road[i])top.push(i);
     const free=()=>top.filter(i=>t[i]==='P');
     for(let n=0;n<gp.forest;n++){const f=free();if(!f.length)break;const c=f[ri(f.length)];t[c]='F';
@@ -387,9 +395,9 @@ function buildTints(){
   groundFor=null;if(s)render();
 }
 const sp=(id,k)=>`<span class="spr sk-${k||'c'}" style="background-position:${(id%SC)/(SC-1)*100}% ${((id/SC)|0)/(SR-1)*100}%"></span>`;
-const UT={I:25,R:990,A:128,T:324};
-const PROPT={C:980,X:985,H:1029};
-let TREES=[49,50,51,52,53,54],FILLER=[1030,1031,1032,1033,1034,1035,1036,933,934,935,938],TOWER=892;
+const UT={I:471,R:45,A:222,T:466};
+const PROPT={C:1029,X:1034,H:935};
+let TREES=[52,101,102],FILLER=[1030,1031,1032,1033,1034,1035,1036,938,981,983,984,939,986,987,988],TOWER=1032;
 /* tile picker overrides (picker.html writes these) */
 try{const o=JSON.parse(localStorage.getItem('rw:tiles')||'null'),ok=v=>Number.isInteger(v)&&v>=0&&v<SC*SR;
   if(o){for(const k in UT)if(ok(o[k]))UT[k]=o[k];for(const k in PROPT)if(ok(o[k]))PROPT[k]=o[k];if(ok(o.M))TOWER=o.M;
