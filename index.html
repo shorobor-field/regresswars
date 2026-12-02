@@ -121,14 +121,10 @@ body{background:#1a1420}
 #ground{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:0}
 .board{position:relative;z-index:1}
 .layer{z-index:2}.wipe{z-index:3}
-.spr{display:block;width:100%;height:100%;background:url(tiles.png) 0 0/1800% 1100% no-repeat;image-rendering:pixelated}
 .c{background:transparent!important}
 .c.occ .spr{visibility:hidden}
 .c::before,.c::after{pointer-events:none}
-.rch::before{content:'';position:absolute;inset:0;background:url(tiles.png) 41.1765% 40%/1800% 1100%;image-rendering:pixelated;opacity:.75}
 .thr::before{content:'';position:absolute;inset:0;background:rgb(224 60 49/.28)}
-.csel::before{content:'';position:absolute;inset:0;background:url(tiles.png) 41.1765% 30%/1800% 1100%;image-rendering:pixelated}
-.tgt::after{content:'';position:absolute;inset:0;border:0;background:url(tiles.png) 41.1765% 30%/1800% 1100%;image-rendering:pixelated;animation:blink .6s steps(1) infinite}
 .fc::after{background-color:rgb(248 208 56/.35)}
 @keyframes blink{50%{opacity:.35}}
 .un .bob{width:100%;height:100%}
@@ -140,16 +136,31 @@ body{background:#1a1420}
 #arrow polygon{fill:#1fa2ff}
 .pips i{background:#2b1d2e}
 .pips i.h{background:linear-gradient(90deg,#fff 50%,#2b1d2e 50%)}
-.pips{left:auto;right:-6%;bottom:-6%;top:auto;width:54%;height:54%;display:block;gap:0}
+.pips{left:auto;right:-2%;bottom:-2%;top:auto;width:36%;height:36%;display:block;gap:0}
 .pips .spr{width:100%;height:100%}
 #arrow{filter:none}
+
+/* 1-bit urban theme */
+body{background:#1e1520}
+.wrap{background:#3a2836;border:4px solid #120c14;border-radius:6px}
+.spr{display:block;width:100%;height:100%;background:none 0 0/4900% 2200% no-repeat;image-rendering:pixelated}
+.sk-c{background-image:url(onebit.png)}
+.c .spr{width:100%;height:100%}
+.rch::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgb(248 208 56/.5) 0 3px,transparent 3px 8px);opacity:1}
+.csel::before{content:'';position:absolute;inset:4%;background:none;border:3px solid #fff4e0}
+.tgt::after{content:'';position:absolute;inset:4%;background:none;border:3px dashed #f8d038;animation:blink .6s steps(1) infinite}
+.fc::after{background:rgb(248 208 56/.3)}
+.pips .spr{background-color:#120c14;border-radius:2px}
+#arrow polyline{stroke:#fff4e0;stroke-width:.15;stroke-linecap:square;stroke-linejoin:miter}
+#arrow polygon{fill:#fff4e0}
+#arrow{filter:drop-shadow(0 0 .03px #120c14)}
 @media(prefers-reduced-motion:reduce){.un.rdy .bob,.nudge,.die.roll,.shake{animation:none}.wipe.go span{animation-duration:.01s}}
 </style></head><body>
 <main id="main">
   <div class="wrap" id="wrap">
     <canvas id="ground" width="128" height="160"></canvas>
     <div class="board" id="board" role="grid" aria-label="battlefield"></div>
-    <div class="layer" id="arrow"></div>
+    <div class="layer"><svg id="arrow" viewBox="0 0 8 10" preserveAspectRatio="none"></svg></div>
     <div class="layer" id="units"></div>
     <div class="layer" id="fx"></div>
     <div class="wipe" id="wipe"><span></span></div>
@@ -162,10 +173,10 @@ body{background:#1a1420}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 {
-const W=8,H=10,N=W*H,HH=H/2,CAPPTS=20,P=['Red','Blue'];
-const T={P:{n:'plain',def:1},F:{n:'forest',def:2},M:{n:'mountain',def:4},W:{n:'water',def:0},B:{n:'bridge',def:0},C:{n:'city',def:3,prop:1},X:{n:'factory',def:3,prop:1},H:{n:'hq',def:4,prop:1}};
+const W=8,H=10,N=W*H,HH=H/2,CAPPTS=20,P=['Fangs','Saints'];
+const T={P:{n:'street',def:1},F:{n:'park',def:2},M:{n:'tower block',def:4},W:{n:'canal',def:0},B:{n:'bridge',def:0},C:{n:'shop',def:3,prop:1},X:{n:'garage',def:3,prop:1},H:{n:'hideout',def:4,prop:1}};
 const MC={foot:{P:1,F:1,M:2,B:1,C:1,X:1,H:1},tread:{P:1,F:2,B:1,C:1,X:1,H:1},tire:{P:1,F:3,B:1,C:1,X:1,H:1}};
-const U={I:{n:'infantry',cost:1,mv:3,mt:'foot',r:[1,1],cap:1},R:{n:'recon',cost:2,mv:6,mt:'tire',r:[1,1]},A:{n:'artillery',cost:3,mv:3,mt:'tread',r:[2,3],ind:1},T:{n:'tank',cost:4,mv:4,mt:'tread',r:[1,1]}};
+const U={I:{n:'runner',cost:1,mv:3,mt:'foot',r:[1,1],cap:1},R:{n:'ride',cost:2,mv:6,mt:'tire',r:[1,1]},A:{n:'shooter',cost:3,mv:3,mt:'tread',r:[2,3],ind:1},T:{n:'bruiser',cost:4,mv:4,mt:'tread',r:[1,1]}};
 const BASE={I:{I:55,R:12,T:5,A:15},R:{I:70,R:35,T:6,A:45},T:{I:75,R:85,T:55,A:70},A:{I:90,R:80,T:70,A:75}};
 const MODS=[{id:'calm',n:'clear skies',d:'no twist today'},{id:'guns',n:'long guns',d:'artillery range +1'},{id:'boom',n:'boom town',d:'cities pay ¤2'},{id:'woods',n:'thick woods',d:'forest gives ★★★'},{id:'march',n:'forced march',d:'infantry move +1'},{id:'scrap',n:'scrap yard',d:'units cost ¤1 less'},{id:'short',n:'short war',d:'game ends after day 7'},{id:'armor',n:'iron age',d:'tanks take 20% less damage'}];
 /* daily twist disabled for now. to re-enable: const modOf=seed=>MODS[hash(seed+'@mod')%MODS.length]; */
@@ -365,59 +376,57 @@ async function playEv(e){
 }
 function drawArrow(p){
   const a=$('arrow');if(!p||p.length<2){a.innerHTML='';return}
-  const dir=(a_,b_)=>b_-a_===1?'R':b_-a_===-1?'L':b_-a_===W?'D':'U',opp={R:'L',L:'R',U:'D',D:'U'};
-  const piece=s2=>{const k=[...s2].sort().join('');return{LR:42,DU:58,DL:60,DR:59,RU:77,LU:78,L:42,R:42,U:58,D:58}[k]};
-  let o='';
-  p.forEach((c,k)=>{
-    let id;
-    if(k===p.length-1)id={R:43,L:41,U:40,D:76}[dir(p[k-1],c)];
-    else{const out=dir(c,p[k+1]),sides=k===0?out:opp[dir(p[k-1],c)]+out;id=piece(sides)}
-    const[x,y]=xy(c);o+=`<span class="spr" style="position:absolute;left:${x*100/W}%;top:${y*100/H}%;width:${100/W}%;height:${100/H}%;background-position:${(id%18)/17*100}% ${((id/18)|0)/10*100}%"></span>`;
-  });
-  a.innerHTML=o;
+  const pts=p.map(i=>{const[x,y]=xy(i);return[x+.5,y+.5]}),[ex,ey]=pts[pts.length-1],[px,py]=pts[pts.length-2],dx=ex-px,dy=ey-py;
+  const line=pts.slice(0,-1).concat([[ex-dx*.2,ey-dy*.2]]).map(q=>q.join(',')).join(' ');
+  const tip=[ex+dx*.18,ey+dy*.18],b1=[ex-dx*.2-dy*.26,ey-dy*.2+dx*.26],b2=[ex-dx*.2+dy*.26,ey-dy*.2-dx*.26];
+  a.innerHTML=`<polyline points="${line}"/><polygon points="${[tip,b1,b2].map(q=>q.join(',')).join(' ')}"/>`;
 }
 
 /* drawing */
 const SV=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const FILL=d=>`<g fill="currentColor" stroke="none">${d}</g>`;
-/* graphics: Kenney "Tiny Battle" tilesheet (CC0), 18x11 tiles of 16px */
-const SHEET=new Image();SHEET.src='tiles.png';
-const sp=(id,cls)=>`<span class="spr${cls?' '+cls:''}" style="background-position:${(id%18)/17*100}% ${((id/18)|0)/10*100}%"></span>`;
-const UBASE={I:142,R:131,T:134,A:135};            // blue row; red is +18, grey (spent) is -36
-const PROPT={C:[8,62,44],X:[11,65,47],H:[14,68,50]}; // neutral, red, blue
-const uid=(t,p,spent)=>UBASE[t]+(spent?-36:p===0?18:0);
-const usp=(t,p,spent)=>sp(uid(t,p,spent));
-const ICON={P:sp(0),F:sp(112),M:sp(5),W:sp(37),B:sp(130),C:sp(8),X:sp(11),H:sp(14),I:usp('I',1),R:usp('R',1),T:usp('T',1),A:usp('A',1)};
+/* graphics: Kenney "1-Bit Pack" (CC0), 49x22 tiles of 16px. Colour sheet for scenery,
+   tinted copies of the mono sheet for anything that shows whose it is */
+const SC=49,SR=22,SHEET=new Image(),MONO=new Image();SHEET.src='onebit.png';MONO.src='onebit-mono.png';
+const TINT={r:'#e8473e',b:'#3fa7ee',n:'#f2e6cf',g:'#6f5f6e',w:'#fff4e0',y:'#f8d038',m:'#7d6878'};
+let tintCSS='';
+function buildTints(){
+  if(!MONO.complete||!MONO.naturalWidth)return;
+  const cv=document.createElement('canvas');cv.width=MONO.naturalWidth;cv.height=MONO.naturalHeight;const g=cv.getContext('2d');
+  for(const[k,c]of Object.entries(TINT)){g.globalCompositeOperation='source-over';g.clearRect(0,0,cv.width,cv.height);g.drawImage(MONO,0,0);g.globalCompositeOperation='source-in';g.fillStyle=c;g.fillRect(0,0,cv.width,cv.height);tintCSS+=`.sk-${k}{background-image:url(${cv.toDataURL()})}`}
+  const st=document.createElement('style');st.textContent=tintCSS;document.head.appendChild(st);
+}
+const sp=(id,k)=>`<span class="spr sk-${k||'c'}" style="background-position:${(id%SC)/(SC-1)*100}% ${((id/SC)|0)/(SR-1)*100}%"></span>`;
+const UT={I:25,R:990,A:128,T:324};
+const PROPT={C:980,X:985,H:1029};
+const TOWERS=[1034,1035,1036],TREES=[49,50,51,52,53,54];
+const uid=(t,p,spent)=>UT[t]+'|'+(spent?'g':p===0?'r':'b');
+const usp=(t,p,spent)=>sp(UT[t],spent?'g':p===0?'r':'b');
+const ICON={P:sp(2),F:sp(52),M:sp(1034,'m'),W:sp(253),B:sp(261),C:sp(980,'n'),X:sp(985,'n'),H:sp(1029,'n'),I:usp('I',1),R:usp('R',1),T:usp('T',1),A:usp('A',1)};
 const tileIcon=(t,i)=>{
-  if(t==='F')return sp(hash('f'+i)%3?112:94);
-  if(t==='M')return sp(5);
-  if(PROPT[t]){const o=s.own[i];return sp(PROPT[t][o===0?1:o===1?2:0])}
+  if(t==='F')return sp(TREES[hash('f'+i)%TREES.length]);
+  if(t==='M')return sp(TOWERS[hash('m'+i)%TOWERS.length],'m');
+  if(PROPT[t]){const o=s.own[i];return sp(PROPT[t],o===0?'r':o===1?'b':'n')}
   return'';
 };
-/* ground layer: grass everywhere, water autotiled from quadrants, bridges as roads */
 let groundFor=null;
 function drawGround(){
   const cv=$('ground');if(!cv||!M||!SHEET.complete||!SHEET.naturalWidth)return;
   if(groundFor===M)return;groundFor=M;
-  const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,cv.width,cv.height);
-  const blit=(id,dx,dy,sx=0,sy=0,w=16,h=16)=>g.drawImage(SHEET,(id%18)*16+sx,((id/18)|0)*16+sy,w,h,dx+sx,dy+sy,w,h);
+  const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#3a2836';g.fillRect(0,0,cv.width,cv.height);
+  const blit=(id,dx,dy)=>g.drawImage(SHEET,(id%SC)*16,((id/SC)|0)*16,16,16,dx,dy,16,16);
   const wet=i=>M.t[i]==='W'||M.t[i]==='B';
-  const land=(x,y)=>x>=0&&x<W&&y>=0&&y<H&&!wet(y*W+x);
   for(let i=0;i<N;i++){
     const[x,y]=xy(i),dx=x*16,dy=y*16;
-    if(!wet(i)){const r=hash('g'+i)%9;blit(r<6?0:r<8?1:2,dx,dy);continue}
-    const T_=land(x,y-1),B_=land(x,y+1),L_=land(x-1,y),R_=land(x+1,y);
-    blit(T_&&L_?18:T_?19:L_?36:37,dx,dy,0,0,8,8);
-    blit(T_&&R_?20:T_?19:R_?38:37,dx,dy,8,0,8,8);
-    blit(B_&&L_?54:B_?55:L_?36:37,dx,dy,0,8,8,8);
-    blit(B_&&R_?56:B_?55:R_?38:37,dx,dy,8,8,8,8);
-    if(M.t[i]==='B'){
-      if(L_||R_||!(T_||B_))blit(130,dx,dy);
-      else{g.save();g.translate(dx+8,dy+8);g.rotate(Math.PI/2);g.drawImage(SHEET,(130%18)*16,((130/18)|0)*16,16,16,-8,-8,16,16);g.restore()}
-    }
+    if(wet(i)){blit(253,dx,dy);
+      if(M.t[i]==='B'){const horiz=(x>0&&!wet(i-1))||(x<W-1&&!wet(i+1));
+        if(horiz)blit(261,dx,dy);else{g.save();g.translate(dx+8,dy+8);g.rotate(Math.PI/2);g.drawImage(SHEET,(261%SC)*16,((261/SC)|0)*16,16,16,-8,-8,16,16);g.restore()}}
+      continue}
+    const r=hash('g'+i)%10;if(r===0)blit(1,dx,dy);else if(r===1)blit(3,dx,dy);else if(r===2)blit(5,dx,dy);
   }
 }
 SHEET.onload=()=>{groundFor=null;if(s)render()};
+MONO.onload=()=>{buildTints()};
 const wet=v=>v==='W'||v==='B';
 function shore(i){
   if(!wet(M.t[i]))return'';const[x,y]=xy(i),C='var(--shore)',sh=[];
@@ -427,13 +436,13 @@ function shore(i){
   if(x<W-1&&!wet(M.t[i+1]))sh.push(`inset -1.5px 0 0 ${C}`);
   return sh.length?` style="box-shadow:${sh.join(',')}"`:'';
 }
-function pipsHTML(hp){return hp>=10?'':sp(180+Math.max(0,Math.min(9,hp)))}
+function pipsHTML(hp){return hp>=10?'':sp(868+Math.max(0,Math.min(9,hp)),'w')}
 function ctxHTML(){
   const p=s.cur,me=ui.id!=null?unit(ui.id):null;
   if(net&&!s.over&&!canAct())return`<span class="dim">${net.seat<0?'Watching':'Waiting for '+P[s.cur]+'…'}</span>`;
   if(s.over){const o=s.over;
     return`<span class="p${o.w}t" style="font-weight:600">${o.w<0?'Draw':P[o.w]+' wins'}</span><button class="btn" data-a="copyshare">Copy result</button><button class="btn" data-a="rematch">Rematch</button><button class="btn" data-a="menu">Menu</button>`}
-  if(ui.ph==='bld')return Object.keys(U).map(k=>`<button class="btn ic" data-a="b${k}" aria-label="${U[k].n} ¤${cost(k)}" title="${U[k].n}" ${s.funds[p]<cost(k)?'disabled':''}>${usp(k,p)}${cost(k)}</button>`).join('');
+  if(ui.ph==='bld')return Object.keys(U).map(k=>`<button class="btn ic" data-a="b${k}" aria-label="${U[k].n} $${cost(k)}" title="${U[k].n}" ${s.funds[p]<cost(k)?'disabled':''}>${usp(k,p)}${cost(k)}</button>`).join('');
   if(ui.ph==='sel')return'<button class="btn" data-a="back">Back</button>';
   if(ui.ph==='moved'&&me){
     const canCap=U[me.t].cap&&T[M.t[me.i]].prop&&s.own[me.i]!==p;
@@ -468,13 +477,13 @@ function render(){
     el.classList.toggle('done',!!u.d&&u.p===s.cur&&!s.over);
     el.classList.toggle('rdy',!u.d&&u.p===s.cur&&!s.over&&mine);
     el.classList.toggle('sel',!!me&&me.id===u.id&&(ui.ph==='sel'||ui.ph==='moved'));
-    {const k=uid(u.t,u.p,!!u.d&&u.p===s.cur&&!s.over);if(el._t!==k){el.firstChild.innerHTML=sp(k);el._t=k}}
+    {const sp_=!!u.d&&u.p===s.cur&&!s.over,k=uid(u.t,u.p,sp_);if(el._t!==k){el.firstChild.innerHTML=usp(u.t,u.p,sp_);el._t=k}}
     if(el._hp!==u.hp){el.lastChild.innerHTML=pipsHTML(u.hp);el._hp=u.hp}
     if(!el.classList.contains('moving')){const[x,y]=xy(u.i);el.style.transform=`translate(${x*100}%,${y*100}%)`}
   }
   for(const el of [...layer.children])if(!seen.has(+el.dataset.u)&&!el.classList.contains('gone')){el.classList.add('gone');setTimeout(()=>el.remove(),320)}
   drawArrow(ui.ph==='sel'&&ui.hov!=null&&ui.reach.has(ui.hov)&&ui.hov!==ui.from?pathTo(ui.reach,ui.from,ui.hov):null);
-  $('stat').innerHTML=[0,1].map(p=>`<span class="chip p${p}${s.cur===p&&!s.over?' on':''}"><span class="dot"></span>${P[p]} <span class="num">¤${s.funds[p]}</span>${net&&net.seat===p?'<span class="you">you</span>':''}</span>`).join('')+`<span class="chip"><span class="num">Day ${Math.min(s.day,dayCap())}/${dayCap()}</span></span>`;
+  $('stat').innerHTML=[0,1].map(p=>`<span class="chip p${p}${s.cur===p&&!s.over?' on':''}"><span class="dot"></span>${P[p]} <span class="num">$${s.funds[p]}</span>${net&&net.seat===p?'<span class="you">you</span>':''}</span>`).join('')+`<span class="chip"><span class="num">Day ${Math.min(s.day,dayCap())}/${dayCap()}</span></span>`;
   $('ctx').innerHTML=ctxHTML();
   const eb=$('endBtn');eb.disabled=!canAct();
   eb.classList.toggle('nudge',canAct()&&!ui.ph&&!s.units.some(u=>u.p===s.cur&&!u.d)&&!(M.fac.some(i=>s.own[i]===s.cur&&!unitAt(i))&&s.funds[s.cur]>=1));
@@ -496,7 +505,7 @@ function unpackObj(d){
 function copy(text,ta){try{navigator.clipboard.writeText(text).then(()=>toast('Copied'),()=>sel(ta))}catch(e){sel(ta)}}
 function sel(ta){if(ta){ta.focus();ta.select()}toast('Selected. Press Ctrl/Cmd+C')}
 function shareText(){const o=s.over;
-  const how=o.w<0?`draw on day ${o.d}`:o.why==='hq'?`${P[o.w]} took the flag on day ${o.d}`:o.why==='rout'?`${P[o.w]} routed ${P[1-o.w]} on day ${o.d}`:`${P[o.w]} won on points`;
+  const how=o.w<0?`draw on day ${o.d}`:o.why==='hq'?`the ${P[o.w]} took the hideout on day ${o.d}`:o.why==='rout'?`the ${P[o.w]} ran the ${P[1-o.w]} out on day ${o.d}`:`the ${P[o.w]} won on rep`;
   const bar=M.props.map(i=>s.own[i]===0?'🟥':s.own[i]===1?'🟦':'⬛').join('');
   return`regresswars ${s.seed}\n${how}\nRed ${score(0)} · Blue ${score(1)}\n${bar}`;
 }
@@ -531,7 +540,7 @@ async function newOnline(seed,gp){
   setHash(seatLink(data.id,0,data.token));subscribe();invite();render();
 }
 function invite(){
-  ov(`<h2>Game ${esc(net.id)}</h2><p class="desc">You’re <span class="p0t">Red</span>. Send this link to whoever plays <span class="p1t">Blue</span>.</p>
+  ov(`<h2>Game ${esc(net.id)}</h2><p class="desc">You run the <span class="p0t">Fangs</span>. Send this link to whoever runs the <span class="p1t">Saints</span>.</p>
   <textarea id="codeOut" readonly>${esc(linkOf(seatLink(net.id,1,net.t1)))}</textarea>
   <div class="row end" style="margin-top:14px"><button class="btn" data-a="copyout">Copy link</button><button class="btn pri" data-a="close">Start playing</button></div>`);
 }
@@ -591,18 +600,18 @@ setInterval(()=>{if(net&&net.turn!==net.seat&&!document.hidden)refetch()},15000)
 function ov(html){$('card').innerHTML=html;$('ov').hidden=false}
 function closeOv(){$('ov').hidden=true}
 function menu(){
-  ov(`<h2>regresswars</h2><p class="desc">A tiny war for two. Got an invite link? Just open it, you don’t need this menu.</p>
+  ov(`<h2>regresswars</h2><p class="desc">A tiny turf war for two. Got an invite link? Just open it, you don’t need this menu.</p>
   <div class="bl"><button class="btn pri" data-a="online">New online game</button><button class="btn" data-a="hot">Pass &amp; play</button></div>${gamesList()}`);
 }
 function help(){
   const L=(k,t)=>`<span>${ICON[k]}${t}</span>`;
   ov(`<h2>Rules</h2>
-  <p class="desc">Take their flag, or have them end a turn with no units. Otherwise most points after day ${dayCap()} wins (3 per property plus units left).</p>
-  <p class="dim">Properties pay ¤1 a turn and heal your units by 2. Only infantry captures. Artillery shoots 2–3 tiles away, never after moving. Every hit rolls a d6: 1 is −2 damage, 6 is +2.</p>
+  <p class="desc">Take their hideout, or leave them with no crew at the end of their turn. Otherwise the most rep after day ${dayCap()} wins (3 per spot you hold plus your crew).</p>
+  <p class="dim">Every spot you hold pays $1 a turn and patches your crew up by 2. Only runners take spots. Shooters hit from 2–3 tiles away, never after moving. Every hit rolls a d6: 1 is −2 damage, 6 is +2.</p>
   <div class="sep"></div>
-  <div class="legend">${L('P','Plain ★')}${L('F','Forest ★★')}${L('M','Mountain ★★★★')}${L('W','Water')}${L('B','Bridge')}${L('C','City ★★★')}${L('X','Factory')}${L('H','HQ')}</div>
-  <div class="legend">${Object.keys(U).map(k=>L(k,`${U[k].n[0].toUpperCase()+U[k].n.slice(1)} ¤${cost(k)}`)).join('')}</div>
-  <p class="dim" style="font-size:12px;margin-bottom:6px">Art: <a href="https://kenney.nl/assets/tiny-battle">Tiny Battle</a> by Kenney (CC0).</p>
+  <div class="legend">${L('P','Street ★')}${L('F','Park ★★')}${L('M','Tower block ★★★★')}${L('W','Canal')}${L('B','Bridge')}${L('C','Shop ★★★')}${L('X','Garage')}${L('H','Hideout ★★★★')}</div>
+  <div class="legend">${Object.keys(U).map(k=>L(k,`${U[k].n[0].toUpperCase()+U[k].n.slice(1)} $${cost(k)}`)).join('')}</div>
+  <p class="dim" style="font-size:12px;margin-bottom:6px">Art: <a href="https://kenney.nl/assets/1-bit-pack">1-Bit Pack</a> by Kenney (CC0).</p>
   <p class="dim num" style="font-size:12px">Score ${score(0)}–${score(1)} · map ${esc(s.seed)}</p>
   <div class="row end">${net&&net.seat===0&&net.t1?'<button class="btn" data-a="invite">Invite link</button>':''}<button class="btn" data-a="menu">Menu</button><button class="btn pri" data-a="close">Close</button></div>`);
 }

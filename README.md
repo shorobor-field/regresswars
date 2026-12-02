@@ -12,4 +12,4 @@ it's a single static `index.html` with no build step and no backend. the whole g
 
 ## credits
 
-Art: [Tiny Battle](https://kenney.nl/assets/tiny-battle) by Kenney, CC0.
+Art: [1-Bit Pack](https://kenney.nl/assets/1-bit-pack) by Kenney, CC0.
