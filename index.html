@@ -208,49 +208,43 @@ const cleanGp=g=>{const o={};for(const[k,,lo,hi]of GPDEF){const v=Math.round(+((
 function path(t,mt,a,b){const seen=new Set([a]),q=[a];while(q.length){const i=q.shift();if(i===b)return true;for(const j of nb(i))if(!seen.has(j)&&MC[mt][t[j]]!=null){seen.add(j);q.push(j)}}return false}
 function gen(seed,gp,strict){
   gp=cleanGp(gp);
-  const key=`city|${seed}|${gp.mtn}${gp.forest}${gp.cities}`;
+  const key=`city2|${seed}|${gp.mtn}${gp.forest}${gp.cities}`;
   for(let k=0;k<300;k++){
     const r=mul(hash(key+'#'+k)),ri=n=>Math.floor(r()*n),t=Array(N).fill('P'),road=Array(N).fill(0);
-    const id=(x,y)=>y*W+x;
-    /* streets: random walks from a centre crossing, with turns, dead ends and T-junctions (top half, mirrored) */
-    const inT=(x,y)=>x>=0&&x<W&&y>=0&&y<HH,D4=[[1,0],[-1,0],[0,1],[0,-1]];
-    road[id(W/2-1,HH-1)]=1;road[id(W/2,HH-1)]=1;
-    const walks=5+ri(3);
-    for(let n=0;n<walks;n++){
-      const rs=[];for(let i=0;i<N/2;i++)if(road[i])rs.push(i);
-      let x,y,d,len;
-      if(n%2){const e=ri(3);if(e===0){x=0;y=1+ri(HH-1);d=[1,0]}else if(e===1){x=W-1;y=1+ri(HH-1);d=[-1,0]}else{x=1+ri(W-2);y=0;d=[0,1]}road[id(x,y)]=1;len=W}
-      else{[x,y]=xy(rs[ri(rs.length)]);d=D4[ri(4)];len=2+ri(6)}
-      for(let st=0;st<len;st++){
-        if(st>0&&r()<.3){const o=D4.filter(q=>q[0]!==d[0]&&q[1]!==d[1]);d=o[ri(o.length)]}
-        const nx=x+d[0],ny=y+d[1];if(!inT(nx,ny))break;
-        const hit=road[id(nx,ny)];x=nx;y=ny;road[id(x,y)]=1;if(hit&&st>0)break;
-      }
-    }
-    /* rail tracks: impassable, crossed only at level crossings (W = track, B = crossing) */
-    /* one line only: left half runs along row HH-1, the mirror carries it along row HH on the right, with a jog in the middle */
-    {const ry=HH-1,c1=1+ri(W/2-2);
-      for(let x=0;x<W/2;x++){t[id(x,ry)]='W';road[id(x,ry)]=0}
-      t[id(c1,ry)]='B';road[id(c1,ry)]=1;road[id(c1,ry-1)]=1}
-    const top=[];for(let i=0;i<N/2;i++)if(!road[i]&&t[i]==='P')top.push(i);
-    const free=()=>top.filter(i=>t[i]==='P');
-    for(let n=0;n<gp.forest;n++){const f=free();if(!f.length)break;const c=f[ri(f.length)];t[c]='F';
-      if(r()<.6){const o=nb(c).filter(j=>j<N/2&&!road[j]&&t[j]==='P');if(o.length)t[o[ri(o.length)]]='F'}}
-    for(let n=0;n<gp.mtn;n++){const f=free();if(f.length)t[f[ri(f.length)]]='M'}
-    {const f=free().filter(i=>xy(i)[1]>=2);if(f.length)t[f[ri(f.length)]]='S'}
-    const hq=1+ri(W-2);
-    const facs=[hq-1,hq+1,hq+W];const fac=facs[ri(facs.length)];
-    for(const i of [hq,fac,...nb(hq),...nb(fac)])if(xy(i)[1]<HH&&t[i]!=='P'&&t[i]!=='W'&&t[i]!=='B')t[i]='P';
-    if(t[hq]==='W'||t[hq]==='B'||t[fac]==='W'||t[fac]==='B')continue;
-    t[hq]='H';t[fac]='X';road[hq]=0;road[fac]=0;
+    const id=(x,y)=>y*W+x,mir=i=>N-1-i,top=i=>i<N/2;
+    /* 1. what matters is mirrored: the railway and its crossings, hideouts, garages, shops, subway */
+    const ry=HH-1,c1=1+ri(W/2-2);
+    for(let x=0;x<W/2;x++)t[id(x,ry)]='W';t[id(c1,ry)]='B';
+    const hq=1+ri(W-2),fac=[hq-1,hq+1,hq+W][ri(3)];t[hq]='H';t[fac]='X';
     let c=0,tries=0;const cs=[];
-    while(c<gp.cities&&tries++<400){const i=c===0?W+ri(W*2):W+ri(W*(HH-1));
-      if(t[i]==='P'&&!road[i]&&dist(i,fac)>1&&dist(i,hq)>1&&cs.every(j=>dist(i,j)>1)&&nb(i).some(j=>road[j])){t[i]='C';cs.push(i);c++}}
+    while(c<gp.cities&&tries++<400){const i=c===0?W+ri(W*2):W+ri(W*(HH-2));
+      if(t[i]==='P'&&dist(i,fac)>1&&dist(i,hq)>1&&cs.every(j=>dist(i,j)>1)){t[i]='C';cs.push(i);c++}}
     if(c<gp.cities)continue;
-    for(let i=0;i<N/2;i++){t[N-1-i]=t[i];road[N-1-i]=road[i]}
-    const h0=N-1-hq,f0=N-1-fac;
+    {const f=[];for(let i=W*2;i<W*(HH-1);i++)if(t[i]==='P'&&dist(i,hq)>2&&!nb(i).some(j=>t[j]!=='P'))f.push(i);if(f.length)t[f[ri(f.length)]]='S'}
+    for(let i=0;i<N/2;i++)if(t[i]!=='P')t[mir(i)]=t[i];
+    /* 2. streets are free-form over the whole board: from both sides of every crossing, from the edges, and branching */
+    const D4=[[1,0],[-1,0],[0,1],[0,-1]],ok=(x,y)=>x>=0&&x<W&&y>=0&&y<H&&t[id(x,y)]!=='W';
+    const walk=(x,y,d,len)=>{for(let st=0;st<len;st++){if(st>0&&r()<.3){const o=D4.filter(q=>q[0]!==d[0]&&q[1]!==d[1]);d=o[ri(o.length)]}
+      const nx=x+d[0],ny=y+d[1];if(!ok(nx,ny))break;const hit=road[id(nx,ny)];x=nx;y=ny;if(t[id(x,y)]==='P'||t[id(x,y)]==='B')road[id(x,y)]=1;if(hit&&st>1)break}};
+    for(let i=0;i<N;i++)if(t[i]==='B'){road[i]=1;const[x,y]=xy(i);walk(x,y,[0,-1],4+ri(5));walk(x,y,[0,1],4+ri(5))}
+    for(let n=0;n<4+ri(3);n++){const e=ri(4);if(e===0)walk(-1,ri(H),[1,0],W);else if(e===1)walk(W,ri(H),[-1,0],W);else if(e===2)walk(ri(W),-1,[0,1],H);else walk(ri(W),H,[0,-1],H)}
+    for(let n=0;n<3+ri(3);n++){const rs=[];for(let i=0;i<N;i++)if(road[i])rs.push(i);if(!rs.length)break;const[x,y]=xy(rs[ri(rs.length)]);walk(x,y,D4[ri(4)],2+ri(5))}
+    for(let i=0;i<N;i++)if(road[i]&&t[i]==='P'&&!nb(i).some(j=>road[j]))road[i]=0;
+    /* 3. parks and high-rises: same count in each half, placed independently */
+    const near=i=>nb(i).some(j=>t[j]==='H'||t[j]==='X');
+    for(const half of [top,i=>!top(i)]){
+      const free=()=>{const f=[];for(let i=0;i<N;i++)if(half(i)&&t[i]==='P'&&!road[i]&&!near(i))f.push(i);return f};
+      for(let n=0;n<gp.forest;n++){const f=free();if(!f.length)break;const p0=f[ri(f.length)];t[p0]='F';
+        if(r()<.6){const o=nb(p0).filter(j=>half(j)&&t[j]==='P'&&!road[j]);if(o.length)t[o[ri(o.length)]]='F'}}
+      for(let n=0;n<gp.mtn;n++){const f=free();if(f.length)t[f[ri(f.length)]]='M'}
+    }
+    const h0=mir(hq),f0=mir(fac),hs=[h0,hq],fs=[f0,fac];
     if(!path(t,'foot',h0,hq)||!path(t,'tread',f0,fac))continue;
     if(t.some((v,i)=>v==='C'&&!path(t,'tread',f0,i)))continue;
+    /* 4. fairness check: both garages about as far from the enemy hideout and from their nearest shops */
+    const costFrom=(src,mt)=>{const d=Array(N).fill(1e9),q=[src];d[src]=0;while(q.length){const i=q.shift();for(const j of nb(i)){const c2=MC[mt][t[j]];if(c2==null)continue;if(d[i]+c2<d[j]){d[j]=d[i]+c2;q.push(j)}}}return d};
+    const score=p=>{const d=costFrom(fs[p],'tread'),df=costFrom(fs[p],'foot'),shops=t.map((v,i)=>v==='C'?d[i]:1e9).sort((a,b)=>a-b);return[d[hs[1-p]],shops[0]+shops[1]+shops[2],df[hs[1-p]]]};
+    const a=score(0),b=score(1);if(Math.abs(a[0]-b[0])>1||Math.abs(a[1]-b[1])>2||Math.abs(a[2]-b[2])>1)continue;
     const props=[];t.forEach((v,i)=>{if(T[v].prop)props.push(i)});
     return{t,road,hq:[h0,hq],fac:[f0,fac],props,gp};
   }
