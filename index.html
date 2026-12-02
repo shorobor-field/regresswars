@@ -114,10 +114,37 @@ textarea{font:13px/1.4 "Pixelify Sans",monospace;width:100%;background:#000;colo
 .games .btn .dot{width:8px;height:8px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000;color:#fff;border:3px solid var(--frame);border-radius:8px;padding:10px 14px;font:14px Silkscreen,monospace;z-index:6}
 a{color:inherit}
+
+/* Kenney tiles */
+body{background:#1a1420}
+.wrap{background:#5fb94b;border:4px solid #2b1d2e;border-radius:6px}
+#ground{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:0}
+.board{position:relative;z-index:1}
+.layer{z-index:2}.wipe{z-index:3}
+.spr{display:block;width:100%;height:100%;background:url(tiles.png) 0 0/1800% 1100% no-repeat;image-rendering:pixelated}
+.c{background:transparent!important}
+.c.occ .spr{visibility:hidden}
+.c::before,.c::after{pointer-events:none}
+.rch::before{content:'';position:absolute;inset:0;background:url(tiles.png) 41.1765% 40%/1800% 1100%;image-rendering:pixelated;opacity:.75}
+.thr::before{content:'';position:absolute;inset:0;background:rgb(224 60 49/.28)}
+.csel::before{content:'';position:absolute;inset:0;background:url(tiles.png) 41.1765% 30%/1800% 1100%;image-rendering:pixelated}
+.tgt::after{content:'';position:absolute;inset:0;border:0;background:url(tiles.png) 41.1765% 30%/1800% 1100%;image-rendering:pixelated;animation:blink .6s steps(1) infinite}
+.fc::after{background-color:rgb(248 208 56/.35)}
+@keyframes blink{50%{opacity:.35}}
+.un .bob{width:100%;height:100%}
+.un.done{filter:none}
+.btn.ic .spr{width:32px;height:32px}
+.legend .spr{width:24px;height:24px;flex:none}
+#arrow{filter:drop-shadow(0 0 .02px #2b1d2e)}
+#arrow polyline{stroke:#1fa2ff}
+#arrow polygon{fill:#1fa2ff}
+.pips i{background:#2b1d2e}
+.pips i.h{background:linear-gradient(90deg,#fff 50%,#2b1d2e 50%)}
 @media(prefers-reduced-motion:reduce){.un.rdy .bob,.nudge,.die.roll,.shake{animation:none}.wipe.go span{animation-duration:.01s}}
 </style></head><body>
 <main id="main">
   <div class="wrap" id="wrap">
+    <canvas id="ground" width="128" height="160"></canvas>
     <div class="board" id="board" role="grid" aria-label="battlefield"></div>
     <div class="layer"><svg id="arrow" viewBox="0 0 8 10" preserveAspectRatio="none"></svg></div>
     <div class="layer" id="units"></div>
@@ -344,35 +371,44 @@ function drawArrow(p){
 /* drawing */
 const SV=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const FILL=d=>`<g fill="currentColor" stroke="none">${d}</g>`;
-/* pixel sprites: each row is a string, each letter a palette colour, '.' is empty */
-const PAL={c:'currentColor',s:'#f4c89a',k:'#8a8a8a',w:'#e8e8e8',g:'#3fa34d',G:'#25702f',t:'#8b5a2b',L:'#a8d830',m:'#bdbdbd',M:'#7c7c7c',o:'#f08a24',b:'#3b78d8',B:'#7fb2f0',n:'#a0682f',N:'#6b4420',d:'#2e2e2e',h:'#3a6b3a',y:'#f8d038'};
-function spr(rows){
-  const H=rows.length,W=Math.max(...rows.map(r=>r.length));let o='';
-  rows.forEach((r,y)=>{let x=0;while(x<r.length){const ch=r[x];if(ch==='.'||!PAL[ch]){x++;continue}let e=x;while(e<r.length&&r[e]===ch)e++;o+=`<rect x="${x}" y="${y}" width="${e-x}" height="1" fill="${PAL[ch]}"/>`;x=e}});
-  return`<svg viewBox="0 0 ${W} ${H}" shape-rendering="crispEdges" aria-hidden="true">${o}</svg>`;
-}
-const SPR={
-  P:[spr(['............','............','............','............','............','.....d......','............','............','............','............','............','............']),
-     spr(['............','............','............','............','............','............','...h.....h..','....h...h...','............','............','............','............']),
-     spr(['............','............','............','............','............','............','............','............','............','............','............','............'])],
-  F:[spr(['............','.....g......','....ggg.....','....ggg.....','...ggggg....','...gGggg....','..ggggggg...','..gGgggGg...','.ggggggggg..','.....t......','.....t......','............']),
-     spr(['............','..g.....g...','.ggg...ggg..','.ggg...ggg..','ggggg.ggggg.','gGggg.gGggg.','ggggg.ggggg.','..t.....t...','..t.....t...','............','............','............']),
-     spr(['............','...LLLLL....','..LLLLLLL...','.LLLLLLLLL..','.LLLLLLLLL..','.LLLLLLLLL..','..LLLLLLL...','....ttt.....','....ttt.....','....ttt.....','............','............'])],
-  M:[spr(['............','.....m......','....mmM.....','....mmMM....','...mmmMMM...','...mmmMMM...','..mmmmMMMM..','..mmmmMMMM..','.mmmmmMMMMM.','............','............','............']),
-     spr(['............','............','..o.....o...','.o.o...o.o..','o...o.o...o.','............','....o.....o.','...o.o...o.o','..o...o.o...','............','............','............'])],
-  W:[spr(['............','............','.bb...bb....','b..b.b..b...','....b....b..','............','...bb...bb..','..b..b.b..b.','.b....b....b','............','............','............']),
-     spr(['............','..bb....bb..','.b..b..b..b.','.b..b..b..b.','..bb....bb..','............','.....bb.....','....b..b....','....b..b....','.....bb.....','............','............'])],
-  B:[spr(['............','b..b..b..b..','.bb..bb..bb.','............','nnnnnnnnnnnn','nNnNnNnNnNnN','nnnnnnnnnnnn','............','b..b..b..b..','.bb..bb..bb.','............','............'])],
-  C:[spr(['............','.....cc.....','....cccc....','...cccccc...','..cccccccc..','.cccccccccc.','..c......c..','..c.cc.c.c..','..c.cc...c..','..cccccccc..','............','............'])],
-  X:[spr(['............','c...c...c...','cc..cc..cc..','ccc.ccc.ccc.','cccccccccccc','c..........c','c.cc.cc.cc.c','c.cc.cc.cc.c','c..........c','cccccccccccc','............','............'])],
-  H:[spr(['............','.cccccc.....','.ccccccccc..','.cccccccc...','.ccccccccc..','.c..........','.c..........','.c..........','.c..........','ccc.........','............','............'])],
-  I:[spr(['............','....cccc....','...cccccc...','..cccccccc..','....ssss....','....ssss....','...cccccc...','..cccccccc..','..s.cccc.s..','....cccc....','....c..c....','...cc..cc...']),],
-  R:[spr(['............','............','....cccc....','...c..c.c...','..c...c..c..','.cccccccccc.','cccccccccccc','cccccccccccc','.kkk....kkk.','kwwwk..kwwwk','.kkk....kkk.','............'])],
-  T:[spr(['............','............','.....cccc...','....cccccccc','....cccc....','.cccccccccc.','cccccccccccc','............','.kkkkkkkkkk.','kwkwkwkwkwkk','.kkkkkkkkkk.','............'])],
-  A:[spr(['............','..........cc','........ccc.','......ccc...','....ccc.....','..cccc......','..ccccc.....','.kkk.cc.....','kwwwk.cccc..','kwkwk.c..c..','kwwwk.......','.kkk........'])]
+/* graphics: Kenney "Tiny Battle" tilesheet (CC0), 18x11 tiles of 16px */
+const SHEET=new Image();SHEET.src='tiles.png';
+const sp=(id,cls)=>`<span class="spr${cls?' '+cls:''}" style="background-position:${(id%18)/17*100}% ${((id/18)|0)/10*100}%"></span>`;
+const UBASE={I:142,R:131,T:134,A:135};            // blue row; red is +18, grey (spent) is -36
+const PROPT={C:[8,62,44],X:[11,65,47],H:[14,68,50]}; // neutral, red, blue
+const uid=(t,p,spent)=>UBASE[t]+(spent?-36:p===0?18:0);
+const usp=(t,p,spent)=>sp(uid(t,p,spent));
+const ICON={P:sp(0),F:sp(112),M:sp(5),W:sp(37),B:sp(130),C:sp(8),X:sp(11),H:sp(14),I:usp('I',1),R:usp('R',1),T:usp('T',1),A:usp('A',1)};
+const tileIcon=(t,i)=>{
+  if(t==='F')return sp(hash('f'+i)%3?112:94);
+  if(t==='M')return sp(5);
+  if(PROPT[t]){const o=s.own[i];return sp(PROPT[t][o===0?1:o===1?2:0])}
+  return'';
 };
-const ICON=Object.fromEntries(Object.entries(SPR).map(([k,v])=>[k,v[0]]));
-const tileIcon=(t,i)=>{const v=SPR[t];if(!v||v.length<2)return ICON[t];const r=hash('t'+i)%(t==='P'?7:t==='M'?4:3);return v[t==='P'?(r<4?0:r<6?2:1):t==='M'?(r===0?1:0):Math.min(r,v.length-1)]};
+/* ground layer: grass everywhere, water autotiled from quadrants, bridges as roads */
+let groundFor=null;
+function drawGround(){
+  const cv=$('ground');if(!cv||!M||!SHEET.complete||!SHEET.naturalWidth)return;
+  if(groundFor===M)return;groundFor=M;
+  const g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.clearRect(0,0,cv.width,cv.height);
+  const blit=(id,dx,dy,sx=0,sy=0,w=16,h=16)=>g.drawImage(SHEET,(id%18)*16+sx,((id/18)|0)*16+sy,w,h,dx+sx,dy+sy,w,h);
+  const wet=i=>M.t[i]==='W'||M.t[i]==='B';
+  const land=(x,y)=>x>=0&&x<W&&y>=0&&y<H&&!wet(y*W+x);
+  for(let i=0;i<N;i++){
+    const[x,y]=xy(i),dx=x*16,dy=y*16;
+    if(!wet(i)){const r=hash('g'+i)%9;blit(r<6?0:r<8?1:2,dx,dy);continue}
+    const T_=land(x,y-1),B_=land(x,y+1),L_=land(x-1,y),R_=land(x+1,y);
+    blit(T_&&L_?18:T_?19:L_?36:37,dx,dy,0,0,8,8);
+    blit(T_&&R_?20:T_?19:R_?38:37,dx,dy,8,0,8,8);
+    blit(B_&&L_?54:B_?55:L_?36:37,dx,dy,0,8,8,8);
+    blit(B_&&R_?56:B_?55:R_?38:37,dx,dy,8,8,8,8);
+    if(M.t[i]==='B'){
+      if(L_||R_||!(T_||B_))blit(130,dx,dy);
+      else{g.save();g.translate(dx+8,dy+8);g.rotate(Math.PI/2);g.drawImage(SHEET,(130%18)*16,((130/18)|0)*16,16,16,-8,-8,16,16);g.restore()}
+    }
+  }
+}
+SHEET.onload=()=>{groundFor=null;if(s)render()};
 const wet=v=>v==='W'||v==='B';
 function shore(i){
   if(!wet(M.t[i]))return'';const[x,y]=xy(i),C='var(--shore)',sh=[];
@@ -388,7 +424,7 @@ function ctxHTML(){
   if(net&&!s.over&&!canAct())return`<span class="dim">${net.seat<0?'Watching':'Waiting for '+P[s.cur]+'…'}</span>`;
   if(s.over){const o=s.over;
     return`<span class="p${o.w}t" style="font-weight:600">${o.w<0?'Draw':P[o.w]+' wins'}</span><button class="btn" data-a="copyshare">Copy result</button><button class="btn" data-a="rematch">Rematch</button><button class="btn" data-a="menu">Menu</button>`}
-  if(ui.ph==='bld')return Object.keys(U).map(k=>`<button class="btn ic" data-a="b${k}" aria-label="${U[k].n} ¤${cost(k)}" title="${U[k].n}" ${s.funds[p]<cost(k)?'disabled':''}>${ICON[k]}${cost(k)}</button>`).join('');
+  if(ui.ph==='bld')return Object.keys(U).map(k=>`<button class="btn ic" data-a="b${k}" aria-label="${U[k].n} ¤${cost(k)}" title="${U[k].n}" ${s.funds[p]<cost(k)?'disabled':''}>${usp(k,p)}${cost(k)}</button>`).join('');
   if(ui.ph==='sel')return'<button class="btn" data-a="back">Back</button>';
   if(ui.ph==='moved'&&me){
     const canCap=U[me.t].cap&&T[M.t[me.i]].prop&&s.own[me.i]!==p;
@@ -400,6 +436,7 @@ function ctxHTML(){
   return'';
 }
 function render(){
+  drawGround();
   const R=document.documentElement.style;R.setProperty('--cur',`var(--p${s.cur})`);R.setProperty('--oth',`var(--p${1-s.cur})`);
   const me=ui.id!=null?unit(ui.id):null,tgU=new Set(ui.tg.map(id=>unit(id)?.i));let h='';
   for(let i=0;i<N;i++){
@@ -422,7 +459,7 @@ function render(){
     el.classList.toggle('done',!!u.d&&u.p===s.cur&&!s.over);
     el.classList.toggle('rdy',!u.d&&u.p===s.cur&&!s.over&&mine);
     el.classList.toggle('sel',!!me&&me.id===u.id&&(ui.ph==='sel'||ui.ph==='moved'));
-    if(el._t!==u.t){el.firstChild.innerHTML=ICON[u.t];el._t=u.t}
+    {const k=uid(u.t,u.p,!!u.d&&u.p===s.cur&&!s.over);if(el._t!==k){el.firstChild.innerHTML=sp(k);el._t=k}}
     if(el._hp!==u.hp){el.lastChild.innerHTML=pipsHTML(u.hp);el._hp=u.hp}
     if(!el.classList.contains('moving')){const[x,y]=xy(u.i);el.style.transform=`translate(${x*100}%,${y*100}%)`}
   }
@@ -556,7 +593,7 @@ function help(){
   <div class="sep"></div>
   <div class="legend">${L('P','Plain ★')}${L('F','Forest ★★')}${L('M','Mountain ★★★★')}${L('W','Water')}${L('B','Bridge')}${L('C','City ★★★')}${L('X','Factory')}${L('H','HQ')}</div>
   <div class="legend">${Object.keys(U).map(k=>L(k,`${U[k].n[0].toUpperCase()+U[k].n.slice(1)} ¤${cost(k)}`)).join('')}</div>
-  <p class="dim" style="font-size:12px;margin-bottom:6px">Icons: <a href="https://tabler.io/icons" style="color:inherit">Tabler</a> (MIT) and <a href="https://game-icons.net" style="color:inherit">game-icons.net</a> by Skoll, Lorc and Quoting (CC BY 3.0).</p>
+  <p class="dim" style="font-size:12px;margin-bottom:6px">Art: <a href="https://kenney.nl/assets/tiny-battle">Tiny Battle</a> by Kenney (CC0).</p>
   <p class="dim num" style="font-size:12px">Score ${score(0)}–${score(1)} · map ${esc(s.seed)}</p>
   <div class="row end">${net&&net.seat===0&&net.t1?'<button class="btn" data-a="invite">Invite link</button>':''}<button class="btn" data-a="menu">Menu</button><button class="btn pri" data-a="close">Close</button></div>`);
 }

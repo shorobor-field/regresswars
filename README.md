@@ -12,4 +12,4 @@ it's a single static `index.html` with no build step and no backend. the whole g
 
 ## credits
 
-Icons: [Tabler Icons](https://tabler.io/icons) (MIT). Unit icons from [game-icons.net](https://game-icons.net) by Skoll (helmet, jeep), Lorc (tank) and Quoting (field gun), licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+Art: [Tiny Battle](https://kenney.nl/assets/tiny-battle) by Kenney, CC0.
