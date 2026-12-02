@@ -212,9 +212,7 @@ function gen(seed,gp,strict){
   for(let k=0;k<300;k++){
     const r=mul(hash(key+'#'+k)),ri=n=>Math.floor(r()*n),t=Array(N).fill('P'),road=Array(N).fill(0);
     const id=(x,y)=>y*W+x,mir=i=>N-1-i,top=i=>i<N/2;
-    /* 1. what matters is mirrored: the railway and its crossings, hideouts, garages, shops, subway */
-    const ry=HH-1,c1=1+ri(W/2-2);
-    for(let x=0;x<W/2;x++)t[id(x,ry)]='W';t[id(c1,ry)]='B';
+    /* 1. what matters is mirrored: hideouts, garages, shops, subway */
     const hq=1+ri(W-2),fac=[hq-1,hq+1,hq+W][ri(3)];t[hq]='H';t[fac]='X';
     let c=0,tries=0;const cs=[];
     while(c<gp.cities&&tries++<400){const i=c===0?W+ri(W*2):W+ri(W*(HH-2));
@@ -226,8 +224,7 @@ function gen(seed,gp,strict){
     const D4=[[1,0],[-1,0],[0,1],[0,-1]],ok=(x,y)=>x>=0&&x<W&&y>=0&&y<H&&t[id(x,y)]!=='W';
     const walk=(x,y,d,len)=>{for(let st=0;st<len;st++){if(st>0&&r()<.3){const o=D4.filter(q=>q[0]!==d[0]&&q[1]!==d[1]);d=o[ri(o.length)]}
       const nx=x+d[0],ny=y+d[1];if(!ok(nx,ny))break;const hit=road[id(nx,ny)];x=nx;y=ny;if(t[id(x,y)]==='P'||t[id(x,y)]==='B')road[id(x,y)]=1;if(hit&&st>1)break}};
-    for(let i=0;i<N;i++)if(t[i]==='B'){road[i]=1;const[x,y]=xy(i);walk(x,y,[0,-1],4+ri(5));walk(x,y,[0,1],4+ri(5))}
-    for(let n=0;n<4+ri(3);n++){const e=ri(4);if(e===0)walk(-1,ri(H),[1,0],W);else if(e===1)walk(W,ri(H),[-1,0],W);else if(e===2)walk(ri(W),-1,[0,1],H);else walk(ri(W),H,[0,-1],H)}
+    for(let n=0;n<6+ri(3);n++){const e=ri(4);if(e===0)walk(-1,ri(H),[1,0],W);else if(e===1)walk(W,ri(H),[-1,0],W);else if(e===2)walk(ri(W),-1,[0,1],H);else walk(ri(W),H,[0,-1],H)}
     for(let n=0;n<3+ri(3);n++){const rs=[];for(let i=0;i<N;i++)if(road[i])rs.push(i);if(!rs.length)break;const[x,y]=xy(rs[ri(rs.length)]);walk(x,y,D4[ri(4)],2+ri(5))}
     for(let i=0;i<N;i++)if(road[i]&&t[i]==='P'&&!nb(i).some(j=>road[j]))road[i]=0;
     /* 3. parks and high-rises: same count in each half, placed independently */
@@ -664,9 +661,9 @@ function help(){
   const L=(k,t)=>`<span>${ICON[k]}${t}</span>`;
   ov(`<h2>Rules</h2>
   <p class="desc">Take their hideout, or leave them with no crew at the end of their turn. Otherwise the most rep after day ${dayCap()} wins (3 per spot you hold plus your crew).</p>
-  <p class="dim">Every spot you hold pays $1 a turn and patches your crew up by 2. Only runners take spots. Shooters hit from 2–3 tiles away, never after moving. Rail tracks can only be crossed at level crossings. Rides get +2 move if they stay on streets the whole way. Runners and shooters who can reach a subway entrance can come out of the other one in the same move. Every hit rolls a d6: 1 is −2 damage, 6 is +2.</p>
+  <p class="dim">Every spot you hold pays $1 a turn and patches your crew up by 2. Only runners take spots. Shooters hit from 2–3 tiles away, never after moving. Rides get +2 move if they stay on streets the whole way. Runners and shooters who can reach a subway entrance can come out of the other one in the same move. Every hit rolls a d6: 1 is −2 damage, 6 is +2.</p>
   <div class="sep"></div>
-  <div class="legend">${L('P','Streets &amp; blocks ★')}${L('F','Park ★★')}${L('M','High-rise ★★★★')}${L('S','Subway')}${L('W','Rail tracks (no crossing)')}${L('B','Level crossing')}${L('C','Shop ★★★')}${L('X','Garage ★★★')}${L('H','Hideout ★★★★')}</div>
+  <div class="legend">${L('P','Streets &amp; blocks ★')}${L('F','Park ★★')}${L('M','High-rise ★★★★')}${L('S','Subway')}${L('C','Shop ★★★')}${L('X','Garage ★★★')}${L('H','Hideout ★★★★')}</div>
   <div class="legend">${Object.keys(U).map(k=>L(k,`${U[k].n[0].toUpperCase()+U[k].n.slice(1)} $${cost(k)}`)).join('')}</div>
   <p class="dim" style="font-size:12px;margin-bottom:6px">Art: <a href="https://kenney.nl/assets/1-bit-pack">1-Bit Pack</a> by Kenney (CC0).</p>
   <p class="dim num" style="font-size:12px">Score ${score(0)}–${score(1)} · map ${esc(s.seed)}</p>
