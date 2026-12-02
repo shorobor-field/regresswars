@@ -82,7 +82,7 @@ svg[shape-rendering]{stroke:none}
 .act{display:flex;gap:8px;align-items:center;min-height:44px}
 .ctx{flex:1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:Silkscreen,monospace}
 .fcx{font:12px "Press Start 2P",monospace;color:var(--ring);padding:0 4px}
-.btn{font:15px/1 Silkscreen,monospace;background:#000;color:var(--fg);border:3px solid var(--frame);border-radius:8px;padding:0 14px;height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn{text-decoration:none;font:15px/1 Silkscreen,monospace;background:#000;color:var(--fg);border:3px solid var(--frame);border-radius:8px;padding:0 14px;height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .btn:hover:not(:disabled){border-color:#fff}
 .btn:focus-visible{outline:2px dashed var(--fg);outline-offset:3px}
 .btn:disabled{opacity:.4;cursor:default}
@@ -389,10 +389,14 @@ function buildTints(){
 const sp=(id,k)=>`<span class="spr sk-${k||'c'}" style="background-position:${(id%SC)/(SC-1)*100}% ${((id/SC)|0)/(SR-1)*100}%"></span>`;
 const UT={I:25,R:990,A:128,T:324};
 const PROPT={C:980,X:985,H:1029};
-const TREES=[49,50,51,52,53,54],FILLER=[1030,1031,1032,1033,1034,1035,1036,933,934,935,938],TOWER=892;
+let TREES=[49,50,51,52,53,54],FILLER=[1030,1031,1032,1033,1034,1035,1036,933,934,935,938],TOWER=892;
+/* tile picker overrides (picker.html writes these) */
+try{const o=JSON.parse(localStorage.getItem('rw:tiles')||'null'),ok=v=>Number.isInteger(v)&&v>=0&&v<SC*SR;
+  if(o){for(const k in UT)if(ok(o[k]))UT[k]=o[k];for(const k in PROPT)if(ok(o[k]))PROPT[k]=o[k];if(ok(o.M))TOWER=o.M;
+    if(Array.isArray(o.F)&&o.F.filter(ok).length)TREES=o.F.filter(ok);if(Array.isArray(o.P)&&o.P.filter(ok).length)FILLER=o.P.filter(ok)}}catch(e){}
 const uid=(t,p,spent)=>UT[t]+'|'+(spent?'g':p===0?'r':'b');
 const usp=(t,p,spent)=>sp(UT[t],spent?'g':p===0?'r':'b');
-const ICON={P:sp(1033,'f'),F:sp(52),M:sp(TOWER,'m'),C:sp(980,'y'),X:sp(985,'y'),H:sp(1029,'y'),I:usp('I',1),R:usp('R',1),T:usp('T',1),A:usp('A',1)};
+const ICON={P:sp(FILLER[0],'f'),F:sp(TREES[0]),M:sp(TOWER,'m'),C:sp(PROPT.C,'y'),X:sp(PROPT.X,'y'),H:sp(PROPT.H,'y'),I:usp('I',1),R:usp('R',1),T:usp('T',1),A:usp('A',1)};
 const tileIcon=(t,i)=>{
   if(t==='F')return sp(TREES[hash('f'+i)%TREES.length]);
   if(t==='M')return sp(TOWER,'m');
@@ -607,7 +611,7 @@ function closeOv(){$('ov').hidden=true}
 function menu(){
   pruneGames();
   ov(`<h2>regresswars</h2><p class="desc">A tiny turf war for two. Got an invite link? Just open it, you don’t need this menu.</p>
-  <div class="bl"><button class="btn pri" data-a="online">New online game</button><button class="btn" data-a="hot">Pass &amp; play</button></div>${gamesList()}`);
+  <div class="bl"><button class="btn pri" data-a="online">New online game</button><button class="btn" data-a="hot">Pass &amp; play</button></div>${gamesList()}<div class="sep" style="margin-top:20px"></div><p class="dim" style="font-size:13px;margin-bottom:8px">Testing</p><div class="row"><button class="btn" data-a="rand">Random map</button><a class="btn" href="picker.html">Tile picker</a></div>`);
 }
 function help(){
   const L=(k,t)=>`<span>${ICON[k]}${t}</span>`;
@@ -619,7 +623,7 @@ function help(){
   <div class="legend">${Object.keys(U).map(k=>L(k,`${U[k].n[0].toUpperCase()+U[k].n.slice(1)} $${cost(k)}`)).join('')}</div>
   <p class="dim" style="font-size:12px;margin-bottom:6px">Art: <a href="https://kenney.nl/assets/1-bit-pack">1-Bit Pack</a> by Kenney (CC0).</p>
   <p class="dim num" style="font-size:12px">Score ${score(0)}–${score(1)} · map ${esc(s.seed)}</p>
-  <div class="row end">${net&&net.seat===0&&net.t1?'<button class="btn" data-a="invite">Invite link</button>':''}<button class="btn" data-a="menu">Menu</button><button class="btn pri" data-a="close">Close</button></div>`);
+  <div class="row end">${net&&net.seat===0&&net.t1?'<button class="btn" data-a="invite">Invite link</button>':''}${!net?'<button class="btn" data-a="rand">Random map</button>':''}<button class="btn" data-a="menu">Menu</button><button class="btn pri" data-a="close">Close</button></div>`);
 }
 let tt;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,1600)}
 
@@ -631,6 +635,7 @@ function act(a){
   else if(a==='fire'&&me&&ui.fc!=null)attack(me,unit(ui.fc));
   else if(a[0]==='b'&&a.length===2)build(a[1]);
   else if(a==='hot'){leaveNet();setHash('');fresh(TODAY,'hot');closeOv();render();wipe(0)}
+  else if(a==='rand'){leaveNet();setHash('');fresh(Math.floor(Math.random()*36**6).toString(36),'hot');closeOv();render();wipe(0)}
   else if(a==='online')newOnline(TODAY,DEFGP);
   else if(a==='copyout')copy($('codeOut').value,$('codeOut'));
   else if(a==='copyshare')copy(shareText(),null);

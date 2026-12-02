@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>regresswars tile picker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  a workbench for the game's art, same pixel world as the game
+   IDEA   a sprite cabinet: drawers of candidate tiles, one drawer per piece
+   PICTURE a live preview street with every current pick in place, candidates below
+   COLOUR black, grey frames, gang red and blue, shop yellow, scenery grey
+   TYPE   Press Start 2P titles, Silkscreen controls, Pixelify Sans prose
+   LAYOUT laptop: slots column left, preview and candidates right; phone: preview, slots strip, candidates */
+:root{color-scheme:dark;--frame:#8a8a8a;--r:#e8473e;--b:#3fa7ee;--y:#f8d038}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#1e1520;color:#fff;font:16px/1.45 "Pixelify Sans",ui-monospace,monospace;overflow-x:clip}
+main{max-width:1180px;margin:0 auto;padding:20px max(16px,3vw) 40px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:20px 24px;align-items:start}
+h1{grid-column:1/-1;margin:0;font:18px/1.4 "Press Start 2P",monospace}
+.lead{grid-column:1/-1;margin:-8px 0 0;color:#cfc4d2;max-width:70ch}
+.box{background:#000;border:4px solid var(--frame);border-radius:12px;padding:14px}
+.slots{display:grid;gap:6px;position:sticky;top:16px}
+.slot{all:unset;cursor:pointer;display:grid;grid-template-columns:92px 1fr;gap:10px;align-items:center;padding:6px 8px;border:3px solid #333;border-radius:8px;min-height:44px}
+.slot:hover{border-color:#777}.slot[aria-pressed=true]{border-color:#fff;background:#141016}
+.slot:focus-visible{outline:2px dashed #fff;outline-offset:2px}
+.slot b{display:block;font:14px/1.2 Silkscreen,monospace}.slot small{color:#a99cad;font-size:13px}
+.picks{display:flex;gap:2px;flex-wrap:wrap}
+canvas{image-rendering:pixelated;display:block}
+.right{display:grid;gap:18px}
+.prev{display:grid;grid-template-columns:minmax(0,384px) minmax(0,1fr);gap:16px;align-items:center}
+#scene{width:100%;height:auto;border:4px solid #120c14;border-radius:6px;background:#16121a}
+.prev p{margin:0 0 8px;color:#cfc4d2}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.bar h2{margin:0 auto 0 0;font:13px/1.4 "Press Start 2P",monospace}
+.btn{font:14px/1 Silkscreen,monospace;background:#000;color:#fff;border:3px solid var(--frame);border-radius:8px;padding:0 14px;height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn:hover{border-color:#fff}.btn:focus-visible{outline:2px dashed #fff;outline-offset:3px}
+.btn.pri{background:#fff;color:#000;border-color:#fff}.btn.on{border-color:var(--y);color:var(--y)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:6px}
+.grid.all{grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:3px}
+.cand{all:unset;cursor:pointer;position:relative;display:grid;place-items:center;aspect-ratio:1;border:3px solid #262028;border-radius:6px;background:#16121a}
+.cand:hover{border-color:#888}.cand:focus-visible{outline:2px dashed #fff}
+.cand[aria-pressed=true]{border-color:var(--y);background:#2a2410}
+.cand canvas{width:80%;height:80%}
+.cand i{position:absolute;right:3px;bottom:1px;font:9px "Press Start 2P",monospace;font-style:normal;color:#8d8091}
+.grid.all .cand i{display:none}
+.tip{color:#a99cad;font-size:14px;margin:10px 0 0}
+textarea{width:100%;height:84px;background:#000;color:#fff;border:3px solid #444;border-radius:8px;padding:8px;font:13px/1.4 ui-monospace,Menlo,monospace;resize:vertical}
+.out .bar{margin:10px 0 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000;border:3px solid var(--frame);border-radius:8px;padding:10px 14px;font:14px Silkscreen,monospace}
+.toast[hidden]{display:none}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}.slots{position:static;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.right{order:-1}.prev{grid-template-columns:minmax(0,1fr)}h1,.lead{order:-2}}
+</style></head><body>
+<main>
+  <h1>Tile picker</h1>
+  <p class="lead">Pick the sprite for each piece. The street at the top redraws as you click. Copy the result and send it to me, or press Apply if you opened this from the game.</p>
+  <nav class="slots box" id="slots" aria-label="Pieces"></nav>
+  <div class="right">
+    <section class="box prev">
+      <canvas id="scene" width="128" height="96" aria-label="Preview street with current picks"></canvas>
+      <div><p id="prevNote">Fangs on the left, Saints on the right, one spent crew member in grey. Yellow shop is untaken.</p>
+      <div class="bar" style="margin:0"><button class="btn" id="reset">Reset all</button></div></div>
+    </section>
+    <section class="box">
+      <div class="bar"><h2 id="slotTitle">Runner</h2><button class="btn" id="allBtn" aria-pressed="false">All 1,078 tiles</button></div>
+      <div class="grid" id="cands"></div>
+      <p class="tip" id="tip"></p>
+    </section>
+    <section class="box out">
+      <div class="bar" style="margin-top:0"><h2>Your picks</h2></div>
+      <textarea id="json" readonly aria-label="Picks as JSON"></textarea>
+      <div class="bar"><button class="btn pri" id="copy">Copy</button><button class="btn" id="apply" hidden>Apply to game</button><a class="btn" id="back" href="./" hidden>Back to game</a></div>
+    </section>
+  </div>
+</main>
+<div class="toast" id="toast" hidden></div>
+<script>
+{
+const SC=49,SR=22,$=id=>document.getElementById(id);
+const TINT={r:'#e8473e',b:'#3fa7ee',y:'#f8d038',g:'#6f5f6e',m:'#c58ee0',f:'#5f5868',n:'#f2e6cf'};
+const R=(a,b)=>Array.from({length:b-a},(_,k)=>a+k);
+const PEOPLE=[...R(24,32),...R(73,81),...R(122,130),...R(171,179),...R(220,228),...R(269,276),...R(318,326),367,...R(465,473)];
+const RIDES=[943,944,989,990,991,992,993,1037,1038,1039,1040,1041,1042,1043,1044,945,994,995,946,942];
+const BUILD=[...R(882,894),...R(931,943),...R(980,989),...R(1029,1037)];
+const TREES=[...R(49,57),...R(98,106),...R(307,312)];
+const SLOTS=[
+  {k:'I',n:'Runner',d:'Takes spots, $1',c:PEOPLE,tint:'team',def:25},
+  {k:'R',n:'Ride',d:'Fast car, $2',c:RIDES,tint:'team',def:990},
+  {k:'A',n:'Shooter',d:'Hits from 2–3 away, $3',c:PEOPLE,tint:'team',def:128},
+  {k:'T',n:'Bruiser',d:'Hits hardest, $4',c:PEOPLE,tint:'team',def:324},
+  {k:'C',n:'Shop',d:'Turf you capture',c:BUILD,tint:'prop',def:980},
+  {k:'X',n:'Garage',d:'Recruit here',c:BUILD,tint:'prop',def:985},
+  {k:'H',n:'Hideout',d:'Lose it, lose the game',c:BUILD,tint:'prop',def:1029},
+  {k:'M',n:'High-rise',d:'Purple, ★★★★',c:BUILD,tint:'m',def:892},
+  {k:'F',n:'Park trees',d:'Pick several, mixed at random',c:TREES,tint:'colour',def:[49,50,51,52,53,54],multi:1},
+  {k:'P',n:'Filler blocks',d:'Grey scenery, pick several',c:BUILD,tint:'f',def:[1030,1031,1032,1033,1034,1035,1036,933,934,935,938],multi:1}
+];
+const blank=()=>Object.fromEntries(SLOTS.map(s=>[s.k,Array.isArray(s.def)?[...s.def]:s.def]));
+let pick=blank(),cur=SLOTS[0],all=false;
+try{const o=JSON.parse(localStorage.getItem('rw:tiles')||'null');if(o)for(const s of SLOTS){const v=o[s.k];if(s.multi?Array.isArray(v)&&v.length:Number.isInteger(v))pick[s.k]=v}}catch(e){}
+const mono=new Image(),col=new Image();let ready=0;const TC={};
+mono.onload=col.onload=()=>{if(++ready<2)return;
+  for(const[k,c]of Object.entries(TINT)){const cv=document.createElement('canvas');cv.width=mono.width;cv.height=mono.height;const g=cv.getContext('2d');g.drawImage(mono,0,0);g.globalCompositeOperation='source-in';g.fillStyle=c;g.fillRect(0,0,cv.width,cv.height);TC[k]=cv}
+  TC.colour=col;drawAll()};
+mono.src='onebit-mono.png';col.src='onebit.png';
+const srcFor=(s,id,side)=>s.tint==='team'?TC[side||'r']:s.tint==='prop'?TC[side||'y']:s.tint==='colour'?TC.colour:TC[s.tint];
+function tileCanvas(src,id,S=16){const c=document.createElement('canvas');c.width=c.height=16;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(src,(id%SC)*16,((id/SC)|0)*16,16,16,0,0,16,16);return c}
+const ids=v=>Array.isArray(v)?v:[v];
+function drawSlots(){
+  const el=$('slots');el.innerHTML='';
+  for(const s of SLOTS){
+    const b=document.createElement('button');b.className='slot';b.setAttribute('aria-pressed',s===cur);b.id='slot-'+s.k;
+    const pk=document.createElement('div');pk.className='picks';
+    const show=s.tint==='team'?[[ids(pick[s.k])[0],'r'],[ids(pick[s.k])[0],'b']]:s.tint==='prop'?[[pick[s.k],'y'],[pick[s.k],'r'],[pick[s.k],'b']]:ids(pick[s.k]).slice(0,3).map(i=>[i]);
+    for(const[i,side]of show){const c=tileCanvas(srcFor(s,i,side),i);c.style.width=c.style.height='28px';pk.appendChild(c)}
+    const t=document.createElement('div');t.innerHTML=`<b>${s.n}</b><small>${s.d}</small>`;
+    b.append(pk,t);b.onclick=()=>{cur=s;drawAll();$('cands').firstElementChild?.focus()};el.appendChild(b);
+  }
+}
+function drawCands(){
+  const el=$('cands');el.innerHTML='';el.className='grid'+(all?' all':'');
+  $('slotTitle').textContent=cur.n;$('allBtn').setAttribute('aria-pressed',all);$('allBtn').classList.toggle('on',all);
+  $('tip').textContent=cur.multi?'Click to add or remove. At least one stays picked.':'Click a tile to use it. Team pieces are shown in Fangs red; the preview shows both gangs.';
+  const list=all?R(0,SC*SR):cur.c;const sel=new Set(ids(pick[cur.k]));
+  for(const id of list){
+    const b=document.createElement('button');b.className='cand';b.setAttribute('aria-pressed',sel.has(id));b.setAttribute('aria-label','tile '+id);b.title='tile '+id;
+    b.appendChild(tileCanvas(srcFor(cur,id),id));const n=document.createElement('i');n.textContent=id;b.appendChild(n);
+    b.onclick=()=>{if(cur.multi){const a=new Set(pick[cur.k]);a.has(id)?a.size>1&&a.delete(id):a.add(id);pick[cur.k]=[...a]}else pick[cur.k]=id;save();drawSlots();drawCands();drawScene();document.querySelector(`.cand[title="tile ${id}"]`)?.focus()};
+    el.appendChild(b);
+  }
+}
+/* a little street: roads, filler, a park, a high-rise, shop, garage, hideout, both gangs */
+const LAY=['HXppMpXH','=r==C===','pFF=pApp','pFp=pptp','IpCRpCpI','p======p'];
+function drawScene(){
+  const cv=$('scene'),g=cv.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#16121a';g.fillRect(0,0,cv.width,cv.height);
+  const blit=(src,id,x,y)=>g.drawImage(src,(id%SC)*16,((id/SC)|0)*16,16,16,x*16,y*16,16,16);
+  const S=k=>SLOTS.find(s=>s.k===k);let fi=0,ti=0;
+  LAY.forEach((row,y)=>[...row].forEach((ch,x)=>{
+    const left=x<4,side=left?'r':'b';
+    if('=rR'.includes(ch)||ch==='t'){g.fillStyle='#24202a';g.fillRect(x*16,y*16,16,16);g.fillStyle='#5a5262';for(let k=1;k<16;k+=5)g.fillRect(x*16+k,y*16+7,3,1)}
+    else if(ch==='F'){g.fillStyle='#1c2e20';g.fillRect(x*16,y*16,16,16);const t=pick.F[ti++%pick.F.length];blit(TC.colour,t,x,y)}
+    else if(ch==='M'){g.fillStyle='#2c1f38';g.fillRect(x*16,y*16,16,16);blit(TC.m,pick.M,x,y)}
+    else if(ch==='C'){g.fillStyle='#120e16';g.fillRect(x*16,y*16,16,16);blit(TC[x===4&&y===1?'y':side],pick.C,x,y)}
+    else if(ch==='X'||ch==='H'){g.fillStyle='#120e16';g.fillRect(x*16,y*16,16,16);blit(TC[side],pick[ch],x,y)}
+    else{g.fillStyle='#2e2934';g.fillRect(x*16,y*16,16,16);blit(TC.f,pick.P[fi++%pick.P.length],x,y)}
+    const unit={r:'R',R:'R',A:'A',t:'T',I:'I'}[ch];
+    if(unit&&ch!=='R'||ch==='r'){blit(TC[side],ids(pick[unit])[0],x,y)}
+    if(ch==='R'){blit(TC.g,pick.R,x,y)}
+  }));
+}
+function save(){const s=JSON.stringify(pick);$('json').value=s;try{localStorage.setItem('rw:tiles',s)}catch(e){}}
+function drawAll(){if(ready<2)return;drawSlots();drawCands();drawScene();save()}
+let tt;const toast=t=>{const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,1600)};
+$('allBtn').onclick=()=>{all=!all;drawCands()};
+$('reset').onclick=()=>{pick=blank();drawAll();toast('Back to defaults')};
+$('copy').onclick=()=>{try{navigator.clipboard.writeText($('json').value).then(()=>toast('Copied'),()=>{$('json').select();toast('Selected, press Ctrl/Cmd+C')})}catch(e){$('json').select();toast('Selected, press Ctrl/Cmd+C')}};
+const inGame=/github\.io$|localhost$/.test(location.hostname);
+$('apply').hidden=$('back').hidden=!inGame;
+$('apply').onclick=()=>{save();toast('Saved. Reload the game to see it')};
+}
+</script>
+</body></html>
