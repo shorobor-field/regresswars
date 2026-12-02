@@ -240,7 +240,7 @@ function gen(seed,gp,strict){
 
 let M,s,mod,ui=blank(),busy=false;
 function blank(){return{ph:null,id:null,from:null,reach:null,tg:[],fc:null,bld:null,thr:null,hov:null,path:null,mvRec:0}}
-const dayCap=()=>mod.id==='short'?7:10;
+const dayCap=()=>mod.id==='short'?7:21;
 const unitAt=i=>s.units.find(u=>u.i===i);
 const unit=id=>s.units.find(u=>u.id===id);
 const cost=t=>Math.max(1,U[t].cost-(mod.id==='scrap'?1:0));
