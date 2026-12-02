@@ -24,6 +24,8 @@ alter table public.game_seats enable row level security;
 drop policy if exists "games are readable" on public.games;
 create policy "games are readable" on public.games for select to anon, authenticated using (true);
 
+grant usage on schema public to anon, authenticated;
+grant select on public.games to anon, authenticated;
 revoke insert, update, delete on public.games from anon, authenticated;
 revoke all on public.game_seats from anon, authenticated;
 
