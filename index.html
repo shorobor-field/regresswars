@@ -140,13 +140,16 @@ body{background:#1a1420}
 #arrow polygon{fill:#1fa2ff}
 .pips i{background:#2b1d2e}
 .pips i.h{background:linear-gradient(90deg,#fff 50%,#2b1d2e 50%)}
+.pips{left:auto;right:-6%;bottom:-6%;top:auto;width:54%;height:54%;display:block;gap:0}
+.pips .spr{width:100%;height:100%}
+#arrow{filter:none}
 @media(prefers-reduced-motion:reduce){.un.rdy .bob,.nudge,.die.roll,.shake{animation:none}.wipe.go span{animation-duration:.01s}}
 </style></head><body>
 <main id="main">
   <div class="wrap" id="wrap">
     <canvas id="ground" width="128" height="160"></canvas>
     <div class="board" id="board" role="grid" aria-label="battlefield"></div>
-    <div class="layer"><svg id="arrow" viewBox="0 0 8 10" preserveAspectRatio="none"></svg></div>
+    <div class="layer" id="arrow"></div>
     <div class="layer" id="units"></div>
     <div class="layer" id="fx"></div>
     <div class="wipe" id="wipe"><span></span></div>
@@ -362,10 +365,16 @@ async function playEv(e){
 }
 function drawArrow(p){
   const a=$('arrow');if(!p||p.length<2){a.innerHTML='';return}
-  const pts=p.map(i=>{const[x,y]=xy(i);return[x+.5,y+.5]}),[ex,ey]=pts[pts.length-1],[px,py]=pts[pts.length-2],dx=ex-px,dy=ey-py;
-  const line=pts.slice(0,-1).concat([[ex-dx*.2,ey-dy*.2]]).map(q=>q.join(',')).join(' ');
-  const tip=[ex+dx*.15,ey+dy*.15],b1=[ex-dx*.22-dy*.24,ey-dy*.22+dx*.24],b2=[ex-dx*.22+dy*.24,ey-dy*.22-dx*.24];
-  a.innerHTML=`<polyline points="${line}"/><polygon points="${[tip,b1,b2].map(q=>q.join(',')).join(' ')}"/>`;
+  const dir=(a_,b_)=>b_-a_===1?'R':b_-a_===-1?'L':b_-a_===W?'D':'U',opp={R:'L',L:'R',U:'D',D:'U'};
+  const piece=s2=>{const k=[...s2].sort().join('');return{LR:42,DU:58,DL:60,DR:59,RU:77,LU:78,L:42,R:42,U:58,D:58}[k]};
+  let o='';
+  p.forEach((c,k)=>{
+    let id;
+    if(k===p.length-1)id={R:43,L:41,U:40,D:76}[dir(p[k-1],c)];
+    else{const out=dir(c,p[k+1]),sides=k===0?out:opp[dir(p[k-1],c)]+out;id=piece(sides)}
+    const[x,y]=xy(c);o+=`<span class="spr" style="position:absolute;left:${x*100/W}%;top:${y*100/H}%;width:${100/W}%;height:${100/H}%;background-position:${(id%18)/17*100}% ${((id/18)|0)/10*100}%"></span>`;
+  });
+  a.innerHTML=o;
 }
 
 /* drawing */
@@ -418,7 +427,7 @@ function shore(i){
   if(x<W-1&&!wet(M.t[i+1]))sh.push(`inset -1.5px 0 0 ${C}`);
   return sh.length?` style="box-shadow:${sh.join(',')}"`:'';
 }
-function pipsHTML(hp){if(hp>=10)return'';let o='';for(let k=0;k<5;k++){const v=hp-k*2;o+=`<i class="${v>=2?'f':v===1?'h':''}"></i>`}return o}
+function pipsHTML(hp){return hp>=10?'':sp(180+Math.max(0,Math.min(9,hp)))}
 function ctxHTML(){
   const p=s.cur,me=ui.id!=null?unit(ui.id):null;
   if(net&&!s.over&&!canAct())return`<span class="dim">${net.seat<0?'Watching':'Waiting for '+P[s.cur]+'…'}</span>`;
