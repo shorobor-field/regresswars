@@ -176,7 +176,6 @@ body{background:#1e1520}
 .hint::after{content:'';position:absolute;inset:6%;border:3px solid var(--ring);animation:blink .7s steps(1) infinite;pointer-events:none}
 
 /* printed ludo board */
-main{grid-template-columns:min(calc(var(--bw) + 40px),calc(100vw - 16px))}
 .frame{position:relative;padding:30px 16px 30px;background:
   linear-gradient(#e8473e,#e8473e) left 0 bottom 0/30px 30px no-repeat,
   linear-gradient(#2fa84f,#2fa84f) left 0 top 0/30px 30px no-repeat,
@@ -256,7 +255,7 @@ main{grid-template-columns:min(calc(var(--bw) + 40px),calc(100vw - 16px))}
 .efront p{margin:6px 0 0;font:14px/1.3 "Pixelify Sans",sans-serif}
 .c i.chips{top:auto;font:inherit}
 .c b.flag{bottom:auto;font:inherit}
-.frame{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out;transform-style:flat}
+.wrap{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out}
 .c.mine{touch-action:none;cursor:grab}
 .ghost{position:fixed;z-index:9;pointer-events:none;transform:translate(-50%,-62%) scale(1.15);filter:drop-shadow(0 10px 6px rgb(0 0 0/.55))}
 .ghost .tok{inset:0}
@@ -272,11 +271,15 @@ main{grid-template-columns:min(calc(var(--bw) + 40px),calc(100vw - 16px))}
 .card.booklet .p0t{color:#c0302a}.card.booklet .p1t{color:#1f73b7}
 .tut{border-color:#120c14;transform:rotate(-.3deg)}
 .tut p{color:#2a1f22}.tut .dim{color:#7a6a5c}.tut b{color:#120c14}.tut .p0t{color:#c0302a}.tut .p1t{color:#1f73b7}.tut .ok{color:#1f8a3a}
+.coin{position:absolute;inset:4%;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.4,1.6,.5,1)}
+.un.flip .coin{transform:rotateY(180deg)}
+.tok.side{inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.tok.back{transform:rotateY(180deg)}
+.un .bob{perspective:240px}
+.ghost .coin{inset:0}
 @media(prefers-reduced-motion:reduce){.un.rdy .bob,.nudge,.die.roll,.shake{animation:none}.wipe.go span{animation-duration:.01s}}
 </style></head><body>
 <main id="main">
-  <div class="frame" id="frame">
-  <div class="frame-top"><span class="ttl">REGRESSWARS</span><span class="bn">ঢাকা</span></div>
   <div class="wrap" id="wrap">
     <canvas id="ground" width="192" height="192"></canvas>
     <div class="board" id="board" role="grid" aria-label="battlefield"></div>
@@ -287,8 +290,6 @@ main{grid-template-columns:min(calc(var(--bw) + 40px),calc(100vw - 16px))}
     <div class="wipe" id="wipe"><span></span></div>
     <div class="bubble" id="bubble" hidden></div>
     <div class="evcard" id="evcard" hidden></div>
-  </div>
-  <div class="frame-bot" id="track" aria-label="Day track"></div>
   </div>
   <div class="bar"><span id="stat" style="display:contents"></span><span class="sp"></span><button class="btn q" data-a="snd" id="sndBtn" aria-label="Sound" title="Sound and vibration"></button><button class="btn q" data-a="help" aria-label="Rules">?</button></div>
   <div class="act"><div class="ctx" id="ctx" aria-live="polite"></div><button class="btn pri" id="endBtn">End turn</button></div>
@@ -694,8 +695,8 @@ function drawTrack(){
 }
 function coins(n){const k=Math.min(6,n);return`<span class="coins">${Array.from({length:k},(_,q)=>`<i style="--q:${q}"></i>`).join('')}</span>`}
 function tokenHTML(t,p,spent,hp){
-  const n=Math.min(5,Math.ceil((10-hp)/2)),ang=[-56,-28,0,28,56].slice(0,n);
-  return`<span class="tok ${spent?'tg':p===0?'t0':'t1'}">${sp(UT[t],spent?'g':'w')}${ang.map(a=>`<i class="notch" style="--a:${a}deg"></i>`).join('')}</span>`;
+  const n=Math.min(5,Math.ceil((10-hp)/2)),ang=[-56,-28,0,28,56].slice(0,n),nt=ang.map(a=>`<i class="notch" style="--a:${a}deg"></i>`).join('');
+  return`<span class="coin"><span class="tok side ${p===0?'t0':'t1'}">${sp(UT[t],'w')}${nt}</span><span class="tok side back tg">${sp(UT[t],'g')}${nt}</span></span>`;
 }
 function pipsHTML(hp){return hp>=10?'':sp(868+Math.max(0,Math.min(9,hp)),'w')}
 function infoHTML(i){
@@ -752,12 +753,11 @@ function render(){
     el.classList.toggle('done',!!u.d&&u.p===s.cur&&!s.over);
     el.classList.toggle('rdy',!u.d&&u.p===s.cur&&!s.over&&mine);
     el.classList.toggle('sel',!!me&&me.id===u.id&&(ui.ph==='sel'||ui.ph==='moved'));
-    {const sp_=!!u.d&&u.p===s.cur&&!s.over,k=uid(u.t,u.p,sp_)+'|'+u.hp;if(el._t!==k){el.firstChild.innerHTML=tokenHTML(u.t,u.p,sp_,u.hp);el._t=k}}
+    {const sp_=!!u.d&&u.p===s.cur&&!s.over,k=u.t+'|'+u.p+'|'+u.hp;if(el._t!==k){el.firstChild.innerHTML=tokenHTML(u.t,u.p,sp_,u.hp);el._t=k}el.classList.toggle('flip',sp_)}
     if(!el.classList.contains('moving')){const[x,y]=xy(u.i);el.style.transform=`translate(${x*100}%,${y*100}%)`}
   }
   for(const el of [...layer.children])if(!seen.has(+el.dataset.u)&&!el.classList.contains('gone')){el.classList.add('gone');setTimeout(()=>el.remove(),320)}
   drawArrow(ui.ph==='sel'&&ui.hov!=null&&ui.reach.has(ui.hov)&&ui.hov!==ui.from?pathTo(ui.reach,ui.from,ui.hov):null);
-  drawTrack();
   $('stat').innerHTML=[0,1].map(p=>`<span class="chip p${p}${s.cur===p&&!s.over?' on':''}"><span class="dot"></span>${P[p]} ${coins(s.funds[p])}<span class="num">৳${s.funds[p]}</span>${net&&net.seat===p?'<span class="you">you</span>':''}</span>`).join('')+`<span class="chip"><span class="num">Day ${Math.min(s.day,dayCap())}/${dayCap()}</span></span>`+(()=>{const e=todayEv(),n=eventFor(s.day+1),k=e||n;return k&&!s.over?`<button class="chip ev" data-a="evinfo">${e?'Today':'Tomorrow'}: ${EVENTS[k].n}</button>`:''})()+(strikeOn()&&todayEv()!=='strike'?'<span class="chip">Subway shut</span>':'');
   $('ctx').innerHTML=ctxHTML();
   {const tb=$('taunts'),on=!!(net&&net.seat>=0);tb.hidden=!on;if(on&&!tb.children.length)tb.innerHTML=TAUNTS.map((t,k)=>`<button class="btn tb" data-a="t:${k}">${t}</button>`).join('')}
@@ -1010,7 +1010,7 @@ function act(a){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a)});
 /* the board leans a touch toward the pointer or with the phone, like a real board on a table */
-{const fr=$('frame'),rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+{const fr=$('wrap'),rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
   const lean=(rx,ry)=>{if(rm||drag)return;fr.style.setProperty('--rx',rx.toFixed(2)+'deg');fr.style.setProperty('--ry',ry.toFixed(2)+'deg')};
   window.addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;lean(-(e.clientY/innerHeight-.5)*4,(e.clientX/innerWidth-.5)*5)});
   window.addEventListener('deviceorientation',e=>{if(e.beta==null)return;lean(Math.max(-3,Math.min(3,-(e.beta-45)/12)),Math.max(-3,Math.min(3,e.gamma/12)))})}
