@@ -164,7 +164,7 @@ body{background:#1e1520}
 .lg-rail.x{background:linear-gradient(#9a8f9c,#9a8f9c) 0 7px/100% 2px no-repeat,linear-gradient(#9a8f9c,#9a8f9c) 0 15px/100% 2px no-repeat,repeating-linear-gradient(90deg,#f8d038 0 3px,#120e16 3px 6px) 0 0/100% 3px no-repeat,repeating-linear-gradient(90deg,#f8d038 0 3px,#120e16 3px 6px) 0 21px/100% 3px no-repeat,#24202a}
 .info{flex-basis:100%;font:14px/1.35 "Pixelify Sans",monospace;color:#d9cfdc}
 .info b{font-weight:600;color:#fff}
-.lg-alley{width:24px;height:24px;flex:none;background:linear-gradient(#4a4352,#4a4352) 0 5px/100% 2px no-repeat,linear-gradient(#4a4352,#4a4352) 0 17px/100% 2px no-repeat,linear-gradient(#17131b,#17131b) 0 7px/100% 10px no-repeat,#3a3440}
+.lg-alley{width:24px;height:24px;flex:none;background:repeating-linear-gradient(90deg,#5a5262 0 3px,transparent 3px 6px) 0 11px/100% 3px no-repeat,linear-gradient(#2a2530,#2a2530) 0 5px/100% 2px no-repeat,linear-gradient(#2a2530,#2a2530) 0 17px/100% 2px no-repeat,linear-gradient(#0c0a0f,#0c0a0f) 0 7px/100% 10px no-repeat,#1a161e}
 @media(prefers-reduced-motion:reduce){.un.rdy .bob,.nudge,.die.roll,.shake{animation:none}.wipe.go span{animation-duration:.01s}}
 </style></head><body>
 <main id="main">
@@ -507,9 +507,9 @@ function drawGround(){
       if(!isR(x-1,y))rect('#3c3644',dx,dy,1,16);if(!isR(x+1,y))rect('#3c3644',dx+15,dy,1,16);
     }else if(t==='P'){const D=M.dist?DISTRICTS[M.dist[i]]:null,set=D?D.set:FILLER;rect(D?D.bg:'#2e2934',dx,dy,16,16);blit(D?TCV[D.k]:TCV.f,set[hash('b'+i)%set.length],dx,dy)}
     else if(t==='L'){const hz=(x>0&&(road[i-1]||M.t[i-1]==='L'))||(x<W-1&&(road[i+1]||M.t[i+1]==='L'));
-      rect('#3a3440',dx,dy,16,16);
-      if(hz){rect('#17131b',dx,dy+4,16,8);rect('#4a4352',dx,dy+3,16,1);rect('#4a4352',dx,dy+12,16,1);rect('#2b2531',dx+3+hash('a'+i)%8,dy+6,3,3)}
-      else{rect('#17131b',dx+4,dy,8,16);rect('#4a4352',dx+3,dy,1,16);rect('#4a4352',dx+12,dy,1,16);rect('#2b2531',dx+6,dy+3+hash('a'+i)%8,3,3)}}
+      rect('#1a161e',dx,dy,16,16);
+      if(hz){rect('#0c0a0f',dx,dy+4,16,8);rect('#2a2530',dx,dy+3,16,1);rect('#2a2530',dx,dy+12,16,1);for(let q=0;q<16;q+=4)rect('#5a5262',dx+q,dy+7,2,2)}
+      else{rect('#0c0a0f',dx+4,dy,8,16);rect('#2a2530',dx+3,dy,1,16);rect('#2a2530',dx+12,dy,1,16);for(let q=0;q<16;q+=4)rect('#5a5262',dx+7,dy+q,2,2)}}
     else if(t==='F')rect('#1c2e20',dx,dy,16,16);
     else if(t==='M')rect('#2c1f38',dx,dy,16,16);
     else if(t==='S')rect('#0f2a2c',dx,dy,16,16);
