@@ -205,7 +205,7 @@ body{background:#1e1520}
 .tok.t1{background:radial-gradient(circle at 34% 28%,#b3e0ff 0 14%,#3fa7ee 52%,#1b5f93 100%)}
 .tok.tg{background:radial-gradient(circle at 34% 28%,#b7aeb8 0 14%,#7d727e 55%,#4a4250 100%)}
 .tok .spr{width:62%;height:62%}
-.notch{position:absolute;left:50%;top:-2%;width:11%;height:16%;background:#120c14;border-radius:0 0 40% 40%;transform:translateX(-50%) rotate(var(--a));transform-origin:50% 330%}
+.notch{position:absolute;left:50%;top:-3%;width:9%;height:14%;background:#120c14;border-radius:0 0 40% 40%;transform:translateX(-50%) rotate(var(--a));transform-origin:50% 382%}
 .un.rdy .bob{animation:none}
 .un.rdy .tok{box-shadow:inset 0 -3px 0 rgb(0 0 0/.32),inset 0 2px 0 rgb(255 255 255/.4),0 0 0 2px #120c14,0 2px 0 2px #120c14,0 0 0 4px rgb(255 244 224/.55)}
 .un.sel .bob{animation:none;transform:translateY(-16%) scale(1.14)}
@@ -303,7 +303,16 @@ body{background:#1e1520}
 .card.booklet .games .btn{background:#fffaf0}
 /* unfold */
 .wrap.unfold{animation:unfold .75s cubic-bezier(.25,.9,.3,1.15) both;transform-origin:50% 50%}
-@keyframes unfold{0%{transform:perspective(900px) rotateX(78deg) scale(.86);opacity:0}35%{opacity:1}70%{transform:perspective(900px) rotateX(-4deg) scale(1.01)}100%{transform:perspective(900px) rotateX(0) scale(1)}}
+@keyframes unfold-old{0%{transform:perspective(900px) rotateX(78deg) scale(.86);opacity:0}35%{opacity:1}70%{transform:perspective(900px) rotateX(-4deg) scale(1.01)}100%{transform:perspective(900px) rotateX(0) scale(1)}}
+.dice3d{position:absolute;transform:translate(-50%,-62%);pointer-events:none;z-index:4;transition:opacity .35s}
+.dice3d.out{opacity:0}
+.wrap.folding>#ground,.wrap.folding>.board,.wrap.folding>.paper,.wrap.folding>.gloss,.wrap.folding>.layer{clip-path:inset(0 0 0 50%)}
+.flap{position:absolute;left:0;top:0;width:50%;height:100%;z-index:6;transform-origin:100% 50%;transform-style:preserve-3d;animation:flap .78s cubic-bezier(.35,.05,.25,1.12) both;pointer-events:none}
+@keyframes flap{0%{transform:perspective(1600px) rotateY(180deg)}100%{transform:perspective(1600px) rotateY(0deg)}}
+.flap .ff,.flap .fb{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.flap .ff{background:#16121a center/100% 100% no-repeat;image-rendering:pixelated;box-shadow:inset -3px 0 6px rgb(0 0 0/.35)}
+.flap .fb{transform:rotateY(180deg);background:repeating-conic-gradient(#fffaf0 0 25%,#f1e4c4 0 50%) 0 0/16.66% 8.33%,#fffaf0;box-shadow:inset 0 0 0 6px #e8473e,inset 0 0 0 9px #120c14}
+.flap .fb::after{content:'';position:absolute;inset:18%;border:3px solid #120c14;background:linear-gradient(45deg,#2fa84f 25%,#f2c230 25% 50%,#3fa7ee 50% 75%,#e8473e 75%);opacity:.85}
 @media(prefers-reduced-motion:reduce){.un.rdy .bob,.nudge,.die.roll,.shake{animation:none}.wipe.go span{animation-duration:.01s}}
 </style></head><body>
 <main id="main">
@@ -327,6 +336,7 @@ body{background:#1e1520}
 <div class="ov" id="ov" hidden><div class="card" id="card"></div></div>
 <div class="toast" id="toast" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
 <script>
 {
 let W=12,H=12,N=W*H,HH=H/2;const CAPPTS=20,P=['Fangs','Saints'];
@@ -461,7 +471,20 @@ const score=p=>M.props.filter(i=>s.own[i]===p).length*3+s.units.filter(u=>u.p===
 function lg(t){s.log.push(t);if(s.log.length>30)s.log.shift()}
 function pushEv(e){s.eq=(s.eq||0)+1;e.q=s.eq;s.evs=(s.evs||[]).concat(e).slice(-12)}
 
-function unfold(){const w=$('wrap');if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;w.classList.remove('unfold');void w.offsetWidth;w.classList.add('unfold');SFX.swish();setTimeout(()=>w.classList.remove('unfold'),800)}
+function unfold(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{const w=$('wrap'),cv=$('ground');let url='';
+    try{const c=document.createElement('canvas');c.width=cv.width/2;c.height=cv.height;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(cv,0,0,c.width,c.height,0,0,c.width,c.height);
+      /* paint the printed buildings and parks onto the flap too, so the half that swings over looks complete */
+      for(let i=0;i<N;i++){const[x,y]=xy(i);if(x>=W/2)continue;const t=M.t[i];let src=null,id=null;
+        if(t==='F'){src=SHEET;id=TREES[hash('f'+i)%TREES.length]}else if(t==='M'){src=TCV.m;id=TOWER}else if(t==='S'){src=TCV.s;id=929}
+        else if(PROPT[t]){const o=s.own[i];src=TCV[o===0?'r':o===1?'b':'y'];id=t==='C'?dset(i)[hash('b'+i)%dset(i).length]:PROPT[t]}
+        if(src&&src.width)g.drawImage(src,(id%SC)*16,((id/SC)|0)*16,16,16,x*16,y*16,16,16)}
+      url=c.toDataURL()}catch(e){}
+    w.querySelector('.flap')?.remove();const f=document.createElement('div');f.className='flap';f.innerHTML=`<div class="ff" style="background-image:url(${url})"></div><div class="fb"></div>`;
+    w.appendChild(f);w.classList.add('folding');SFX.swish();
+    clearTimeout(unfold.t1);clearTimeout(unfold.t2);unfold.t1=setTimeout(()=>{SFX.land();buzz(15)},720);unfold.t2=setTimeout(()=>{w.classList.remove('folding');f.remove()},900)}));
+}
 function fresh(seed,mode,gp){
   M=gen(seed,gp||DEFGP);applyDims();groundFor=null;mod=modOf(seed);ui=blank();$('units').innerHTML='';
   const own=Array(N).fill(-2);for(const i of M.props)own[i]=-1;
@@ -602,13 +625,56 @@ const SFX={pick:()=>noise(.04,2600,5,.3),hop:()=>noise(.025,1900,6,.14),land:()=
   stamp:()=>{noise(.11,320,1,.7);tone(150,.12,.35,0,'square');buzz(30)},swish:()=>noise(.28,3200,.7,.13),pop:()=>tone(660,.08,.18,0,'square'),chokka:()=>{tone(523,.12,.18,0,'square');tone(784,.18,.18,.1,'square')}};
 /* 3D dice: a cube drops in, tumbles, and settles on the rolled face */
 const FACEROT={1:'rotateX(0deg) rotateY(0deg)',6:'rotateY(180deg)',3:'rotateY(-90deg)',4:'rotateY(90deg)',5:'rotateX(-90deg)',2:'rotateX(90deg)'};
-async function dice(i,v){
+async function diceCSS(i,v){
   const d=document.createElement('div'),[x,y]=pos(i);d.className='die3 drop';d.style.left=x+'%';d.style.top=y+'%';
   d.innerHTML=`<div class="cube">${[1,2,3,4,5,6].map(f=>`<div class="face f${f}${v===f&&f===6?' hi':v===f&&f===1?' lo':''}">${dieHTML(f)}</div>`).join('')}</div>`;
   $('fx').appendChild(d);const c=d.firstChild;c.style.transform=`rotateX(${200+Math.random()*300}deg) rotateY(${200+Math.random()*300}deg)`;
   SFX.rattle();await wait(30);c.style.transform=`rotateX(720deg) rotateY(720deg) ${FACEROT[v]}`;await wait(620);SFX.settle();
   if(v===6){flt(i,'ছক্কা!','y');SFX.chokka()}else if(v===1)flt(i,'ধুর!','y');
   await wait(260);setTimeout(()=>{d.classList.add('out');setTimeout(()=>d.remove(),350)},300);
+}
+/* real 3D dice with three.js: a die is thrown in, bounces on the board and comes to rest on the rolled face */
+const D3={r:null,scene:null,cam:null,die:null,cv:null};
+function d3Init(){
+  if(D3.r)return true;if(!window.THREE)return false;
+  try{
+    const T3=THREE,cv=document.createElement('canvas');cv.className='dice3d';
+    const r=new T3.WebGLRenderer({canvas:cv,alpha:true,antialias:true});r.setPixelRatio(Math.min(2,devicePixelRatio||1));r.shadowMap.enabled=true;
+    const scene=new T3.Scene(),cam=new T3.PerspectiveCamera(32,1,.1,50);cam.position.set(0,7.5,5.2);cam.lookAt(0,0,0);
+    scene.add(new T3.AmbientLight(0xffffff,1.05));const sun=new T3.DirectionalLight(0xffffff,1.1);sun.position.set(-3,8,4);sun.castShadow=true;sun.shadow.mapSize.set(512,512);
+    Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4});scene.add(sun);
+    const ground=new T3.Mesh(new T3.PlaneGeometry(20,20),new T3.ShadowMaterial({opacity:.38}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+    const face=v=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');g.fillStyle='#fffaf0';g.fillRect(0,0,128,128);
+      g.strokeStyle='#d8ccb0';g.lineWidth=6;g.strokeRect(3,3,122,122);const P={1:[[64,64]],2:[[34,34],[94,94]],3:[[34,34],[64,64],[94,94]],4:[[34,34],[94,34],[34,94],[94,94]],5:[[34,34],[94,34],[64,64],[34,94],[94,94]],6:[[34,30],[94,30],[34,64],[94,64],[34,98],[94,98]]}[v];
+      g.fillStyle=v===1||v===4?'#d8342b':'#120c14';for(const[x,y]of P){g.beginPath();g.arc(x,y,v===1?17:12,0,7);g.fill()}
+      const t=new T3.CanvasTexture(c);if(T3.SRGBColorSpace)t.colorSpace=T3.SRGBColorSpace;return new T3.MeshStandardMaterial({map:t,roughness:.55})};
+    /* box faces: +x,-x,+y,-y,+z,-z hold 3,4,1,6,2,5 */
+    const die=new T3.Mesh(new T3.BoxGeometry(1,1,1),[3,4,1,6,2,5].map(face));die.castShadow=true;scene.add(die);
+    Object.assign(D3,{r,scene,cam,die,cv});return true;
+  }catch(e){return false}
+}
+const UPQ={1:[0,0,0],6:[Math.PI,0,0],3:[0,0,Math.PI/2],4:[0,0,-Math.PI/2],2:[-Math.PI/2,0,0],5:[Math.PI/2,0,0]};
+async function dice(i,v){
+  if(!d3Init())return diceCSS(i,v);
+  const T3=THREE,{r,scene,cam,die,cv}=D3,[x,y]=pos(i),fx=$('fx');
+  const tile=fx.clientWidth/W,size=Math.max(140,tile*4.2);cv.style.width=cv.style.height=size+'px';cv.style.left=x+'%';cv.style.top=y+'%';fx.appendChild(cv);cv.classList.remove('out');
+  r.setSize(size,size,false);cam.aspect=1;cam.updateProjectionMatrix();
+  const rnd=mul(hash('d'+i+'|'+v+'|'+(s.rc||0))),side=rnd()<.5?-1:1;
+  let px=-2.6*side,py=3.2,pz=-1.6+rnd()*.6,vx=3.1*side,vy=0,vz=1.9,wx=10+rnd()*8,wy=6+rnd()*6,wz=8+rnd()*8;
+  const target=new T3.Quaternion().setFromEuler(new T3.Euler(...UPQ[v])),yaw=new T3.Quaternion().setFromAxisAngle(new T3.Vector3(0,1,0),(rnd()-.5)*1.2);target.premultiply(yaw);
+  die.position.set(px,py,pz);die.quaternion.setFromEuler(new T3.Euler(rnd()*6,rnd()*6,rnd()*6));
+  SFX.rattle();let t=0,last=performance.now(),bounces=0;const dur=1050;
+  await new Promise(res=>{const tick=now=>{const dt=Math.min(.033,(now-last)/1000);last=now;t+=dt*1000;
+      vy-=24*dt;px+=vx*dt;py+=vy*dt;pz+=vz*dt;
+      if(py<.5){py=.5;if(vy<-1.2){vy=-vy*.42;bounces++;if(bounces<4)SFX.hop()}else vy=0;vx*=.62;vz*=.62;wx*=.6;wy*=.6;wz*=.6}
+      const k=Math.min(1,Math.max(0,(t-dur*.45)/(dur*.5)));
+      if(k<1){const q=new T3.Quaternion().setFromEuler(new T3.Euler(wx*dt,wy*dt,wz*dt));die.quaternion.multiply(q)}
+      if(k>0)die.quaternion.slerp(target,k*k);
+      px+=(0-px)*k*.25;pz+=(0-pz)*k*.25;die.position.set(px,py,pz);r.render(scene,cam);
+      if(t<dur)requestAnimationFrame(tick);else{die.quaternion.copy(target);die.position.set(0,.5,0);r.render(scene,cam);res()}};requestAnimationFrame(tick)});
+  SFX.settle();
+  if(v===6){flt(i,'ছক্কা!','y');SFX.chokka()}else if(v===1)flt(i,'ধুর!','y');
+  await wait(320);cv.classList.add('out');setTimeout(()=>{if(cv.classList.contains('out'))cv.remove()},400);
 }
 function flt(i,txt,cls){const f=document.createElement('div'),[x,y]=pos(i);f.className='flt'+(cls?' '+cls:'');f.textContent=txt;f.style.left=x+'%';f.style.top=y+'%';$('fx').appendChild(f);setTimeout(()=>f.remove(),1000)}
 function hit(id){const el=elU(id);if(!el)return;el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');setTimeout(()=>el.classList.remove('hit'),760)}
@@ -733,7 +799,7 @@ function drawTrack(){
 }
 function coins(n){const k=Math.min(6,n);return`<span class="coins">${Array.from({length:k},(_,q)=>`<i style="--q:${q}"></i>`).join('')}</span>`}
 function tokenHTML(t,p,spent,hp){
-  const n=Math.min(5,Math.ceil((10-hp)/2)),ang=[-56,-28,0,28,56].slice(0,n),nt=ang.map(a=>`<i class="notch" style="--a:${a}deg"></i>`).join('');
+  const n=Math.max(0,Math.min(9,10-hp)),ang=Array.from({length:n},(_,q)=>q*36),nt=ang.map(a=>`<i class="notch" style="--a:${a}deg"></i>`).join('');
   return`<span class="coin"><span class="tok side ${p===0?'t0':'t1'}">${sp(UT[t],'w')}${nt}</span><span class="tok side back tg">${sp(UT[t],'g')}${nt}</span></span>`;
 }
 function pipsHTML(hp){return hp>=10?'':sp(868+Math.max(0,Math.min(9,hp)),'w')}
