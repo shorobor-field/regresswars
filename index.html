@@ -209,7 +209,7 @@ body{background:#1e1520}
 /* physical tiles */
 .wrap{background:#0b090d;border:0;border-radius:10px;box-shadow:0 0 0 6px #0b090d}
 #ground{image-rendering:auto}
-.c{transform:translate(var(--jx,0),var(--jy,0)) rotate(var(--jr,0deg)) scale(.925);border-radius:14%}
+.c{transform:translate(var(--jx,0),var(--jy,0)) rotate(var(--jr,0deg)) scale(var(--js,1));border-radius:14%}
 .c::before,.c::after{border-radius:14%}
 .c .spr{border-radius:14%}
 @media(prefers-reduced-motion:reduce){.un.rdy .bob,.nudge,.die.roll,.shake{animation:none}.wipe.go span{animation-duration:.01s}}
@@ -587,22 +587,20 @@ function drawGround(){
   composeTiles(cv,G);
 }
 /* physical tiles: each square is a slightly rounded chip, nudged and turned a hair off the grid */
-function jit(i){const h=hash((s&&s.seed||'')+'|tile'+i+'|'+N);const f=k=>((h>>>k)&255)/255-.5;return{x:f(0)*.05,y:f(8)*.05,r:f(16)*2.4,l:f(24)}}
+function jit(i){const h=hash((s&&s.seed||'')+'|tile'+i+'|'+N);const f=k=>((h>>>k)&255)/255-.5;const g=hash('g'+h);return{x:f(0)*.03,y:f(8)*.03,r:f(16)*1.8,l:f(24),k:1-((g&255)/255)*.035}}
 function composeTiles(cv,G){
   const B=document.createElement('canvas');B.width=G.width*GS;B.height=G.height*GS;const b=B.getContext('2d');b.imageSmoothingEnabled=false;b.drawImage(G,0,0,B.width,B.height);
-  const c=cv.getContext('2d'),T=16*GS,gap=T*.075,R=T*.14;
+  const c=cv.getContext('2d'),T=16*GS,R=T*.13;
   c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   const rr=(x,y,w,h,r)=>{c.beginPath();c.roundRect(x,y,w,h,r)};
   for(let pass=0;pass<2;pass++)for(let i=0;i<N;i++){
-    const[x,y]=xy(i),j=jit(i),cx=(x+.5+j.x)*T,cy=(y+.5+j.y)*T,sz=T-gap,hs=sz/2;
+    const[x,y]=xy(i),j=jit(i),cx=(x+.5+j.x)*T,cy=(y+.5+j.y)*T,sz=T*j.k,gap=T-sz,hs=sz/2;
     c.save();c.translate(cx,cy);c.rotate(j.r*Math.PI/180);
-    if(pass===0){c.fillStyle='rgb(0 0 0/.55)';rr(-hs+T*.01,-hs+T*.045,sz,sz,R);c.fill();c.restore();continue}
+    if(pass===0){c.fillStyle='rgb(0 0 0/.55)';rr(-hs,-hs+T*.025,sz,sz,R);c.fill();c.restore();continue}
     rr(-hs,-hs,sz,sz,R);c.save();c.clip();
     c.drawImage(B,x*T+gap/2,y*T+gap/2,sz,sz,-hs,-hs,sz,sz);
-    c.fillStyle=j.l>0?`rgb(255 245 230/${(j.l*.07).toFixed(3)})`:`rgb(0 0 0/${(-j.l*.12).toFixed(3)})`;c.fillRect(-hs,-hs,sz,sz);
-    const gr=c.createLinearGradient(-hs,-hs,hs,hs);gr.addColorStop(0,'rgb(255 250 240/.07)');gr.addColorStop(.5,'rgb(255 250 240/0)');gr.addColorStop(1,'rgb(0 0 0/.14)');c.fillStyle=gr;c.fillRect(-hs,-hs,sz,sz);
+    c.fillStyle=j.l>0?`rgb(255 245 230/${(j.l*.04).toFixed(3)})`:`rgb(0 0 0/${(-j.l*.07).toFixed(3)})`;c.fillRect(-hs,-hs,sz,sz);
     c.restore();
-    c.lineWidth=GS*.5;c.strokeStyle='rgb(255 250 240/.10)';rr(-hs+c.lineWidth/2,-hs+c.lineWidth/2,sz-c.lineWidth,sz-c.lineWidth,R);c.stroke();
     c.restore();
   }
 }
@@ -659,7 +657,7 @@ function render(){
     if(tgU.has(i))cls+=ui.fc!=null&&unit(ui.fc)?.i===i?' tgt fc':' tgt';
     if((me&&me.i===i&&(ui.ph==='sel'||ui.ph==='moved'))||(ui.ph==='bld'&&ui.bld===i))cls+=' csel';
     if(tut&&TSTEPS[tut.k].hl&&TSTEPS[tut.k].hl().includes(i))cls+=' hint';
-    {const j=jit(i);h+=`<button class="${cls}" data-i="${i}" style="--jx:${(j.x*100).toFixed(2)}%;--jy:${(j.y*100).toFixed(2)}%;--jr:${j.r.toFixed(2)}deg" aria-label="${ti.n}${u?`, ${P[u.p]} ${U[u.t].n} ${u.hp}`:''}">${tileIcon(t,i)}${s.cap[i]?`<i>${s.cap[i].p}</i>`:''}</button>`;}
+    {const j=jit(i);h+=`<button class="${cls}" data-i="${i}" style="--jx:${(j.x*100).toFixed(2)}%;--jy:${(j.y*100).toFixed(2)}%;--jr:${j.r.toFixed(2)}deg;--js:${j.k.toFixed(3)}" aria-label="${ti.n}${u?`, ${P[u.p]} ${U[u.t].n} ${u.hp}`:''}">${tileIcon(t,i)}${s.cap[i]?`<i>${s.cap[i].p}</i>`:''}</button>`;}
   }
   $('board').innerHTML=h;
   const layer=$('units'),seen=new Set(),mine=!net||net.seat===s.cur;
