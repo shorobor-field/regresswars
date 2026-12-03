@@ -18,7 +18,7 @@ body{margin:0;background:#000;color:var(--fg);font:16px/1.4 "Pixelify Sans",ui-m
 .num{font-family:"Press Start 2P",monospace;font-size:.72em}
 main{min-height:100%;display:grid;place-content:center;grid-template-columns:var(--bw);gap:12px;padding:16px 0}
 .wrap{position:relative;container-type:inline-size;background:#000}
-.board{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(12,minmax(0,1fr));aspect-ratio:1;width:100%;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.board{display:grid;grid-template-columns:repeat(var(--n,12),minmax(0,1fr));grid-template-rows:repeat(var(--n,12),minmax(0,1fr));aspect-ratio:1;width:100%;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .layer{position:absolute;inset:0;pointer-events:none}
 .c{all:unset;position:relative;display:grid;place-items:center;cursor:pointer;background:var(--tb,#000);color:var(--tg,#c8c8c8)}
 .c:focus-visible{outline:2px dashed var(--fg);outline-offset:-3px}
@@ -36,7 +36,7 @@ svg[shape-rendering]{stroke:none}
 .fc::after{background:color-mix(in srgb,var(--ring) 22%,transparent);border-style:solid}
 .csel{background:color-mix(in srgb,var(--cur) 40%,var(--tb,#000))}
 .c i{position:absolute;left:6%;top:5%;font:max(8px,2.2cqw)/1 "Press Start 2P",monospace;font-style:normal;color:var(--ring);text-shadow:1px 1px 0 #000}
-.un{position:absolute;left:0;top:0;width:calc(100%/12);height:calc(100%/12);display:grid;place-items:center;color:var(--p0);transition:opacity .3s}
+.un{position:absolute;left:0;top:0;width:calc(100%/var(--n,12));height:calc(100%/var(--n,12));display:grid;place-items:center;color:var(--p0);transition:opacity .3s}
 .un.p1{color:var(--p1)}
 .un.done{color:var(--done)}
 .un .bob{width:80%;height:80%}
@@ -165,6 +165,9 @@ body{background:#1e1520}
 .info{flex-basis:100%;font:14px/1.35 "Pixelify Sans",monospace;color:#d9cfdc}
 .info b{font-weight:600;color:#fff}
 .lg-alley{width:24px;height:24px;flex:none;background:repeating-linear-gradient(90deg,#5a5262 0 3px,transparent 3px 6px) 0 11px/100% 3px no-repeat,linear-gradient(#2a2530,#2a2530) 0 5px/100% 2px no-repeat,linear-gradient(#2a2530,#2a2530) 0 17px/100% 2px no-repeat,linear-gradient(#0c0a0f,#0c0a0f) 0 7px/100% 10px no-repeat,#1a161e}
+.chip.ev{cursor:pointer;color:var(--ring);border-color:var(--ring);background:#000}
+.sizes .btn{flex:1;font-size:13px;padding:0 8px}
+.sizes .btn.on{border-color:var(--ring);color:var(--ring)}
 @media(prefers-reduced-motion:reduce){.un.rdy .bob,.nudge,.die.roll,.shake{animation:none}.wipe.go span{animation-duration:.01s}}
 </style></head><body>
 <main id="main">
@@ -186,7 +189,7 @@ body{background:#1e1520}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 {
-const W=12,H=12,N=W*H,HH=H/2,CAPPTS=20,P=['Fangs','Saints'];
+let W=12,H=12,N=W*H,HH=H/2;const CAPPTS=20,P=['Fangs','Saints'];
 const T={P:{n:'street',def:1},F:{n:'park',def:2},M:{n:'high-rise',def:4},W:{n:'rail tracks',def:0},B:{n:'level crossing',def:0},S:{n:'subway',def:1},L:{n:'alley',def:1},C:{n:'shop',def:3,prop:1},X:{n:'garage',def:3,prop:1},H:{n:'hideout',def:4,prop:1}};
 const MC={foot:{P:1,F:1,M:2,B:1,S:1,L:1,C:1,X:1,H:1},tread:{P:1,F:2,B:1,S:1,C:1,X:1,H:1},tire:{P:1,F:3,B:1,S:1,C:1,X:1,H:1}};
 const U={I:{n:'runner',cost:1,mv:3,mt:'foot',r:[1,1],cap:1},R:{n:'ride',cost:2,mv:4,mt:'tire',r:[1,1]},A:{n:'shooter',cost:3,mv:3,mt:'tread',r:[2,3],ind:1},T:{n:'bruiser',cost:4,mv:4,mt:'tread',r:[1,1]}};
@@ -195,7 +198,10 @@ const MODS=[{id:'calm',n:'clear skies',d:'no twist today'},{id:'guns',n:'long gu
 /* daily twist disabled for now. to re-enable: const modOf=seed=>MODS[hash(seed+'@mod')%MODS.length]; */
 const modOf=()=>MODS[0];
 const GPDEF=[['mtn','mountains',0,4],['forest','forests',0,10],['river','rivers',0,2],['lake','lakes',0,3],['cities','cities',2,6]];
-const DEFGP={mtn:3,forest:5,river:0,lake:0,cities:6};
+const DEFGP={sz:12};
+const SIZEP={8:{cities:4,forest:3,mtn:2,alley:1},12:{cities:6,forest:5,mtn:3,alley:2},16:{cities:8,forest:8,mtn:5,alley:3}};
+function setDims(n){W=H=n;N=n*n;HH=n/2}
+function applyDims(){document.documentElement.style.setProperty('--n',W);const cv=$('ground');if(cv.width!==W*16){cv.width=cv.height=W*16}$('arrow').setAttribute('viewBox',`0 0 ${W} ${H}`)}
 const $=id=>document.getElementById(id);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const hash=str=>{let h=2166136261;for(const ch of str)h=Math.imul(h^ch.codePointAt(0),16777619);return h>>>0};
@@ -205,7 +211,7 @@ const dist=(a,b)=>{const[ax,ay]=xy(a),[bx,by]=xy(b);return Math.abs(ax-bx)+Math.
 const nb=i=>{const[x,y]=xy(i),o=[];if(x>0)o.push(i-1);if(x<W-1)o.push(i+1);if(y>0)o.push(i-W);if(y<H-1)o.push(i+W);return o};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const d0=new Date(),TODAY=`${d0.getFullYear()}-${String(d0.getMonth()+1).padStart(2,'0')}-${String(d0.getDate()).padStart(2,'0')}`;
-const cleanGp=g=>{const o={};for(const[k,,lo,hi]of GPDEF){const v=Math.round(+((g||{})[k]??DEFGP[k]));o[k]=Math.min(hi,Math.max(lo,isNaN(v)?DEFGP[k]:v))}return o};
+const cleanGp=g=>({sz:[8,12,16].includes(+(g&&g.sz))?+g.sz:12});
 
 /* map generation: build the top half, then mirror it so both sides are equal */
 function path(t,mt,a,b){const seen=new Set([a]),q=[a];while(q.length){const i=q.shift();if(i===b)return true;for(const j of nb(i))if(!seen.has(j)&&MC[mt][t[j]]!=null){seen.add(j);q.push(j)}}return false}
@@ -214,9 +220,9 @@ const LAYOUTS=[['organic','Organic streets',.35],['grid','Grid',.25],['ring','Ri
    downtown = tall blocks + high-rises, suburbs = houses + parks, industrial = mixed blocks + alleys */
 const DISTRICTS=[{n:'Downtown',set:[1032,1033,1034,1035,1036,938,939],bg:'#2e2934',k:'f'},{n:'Suburbs',set:[1030,1031,981,983,984,986,987,988],bg:'#2e2934',k:'f'},{n:'Industrial',set:[1030,1031,1032,1033,1034,1035,1036,938,981,983,984,939,986,987,988],bg:'#2e2934',k:'f'}];
 function gen(seed,gp,strict){
-  gp=cleanGp(gp);
+  gp=cleanGp(gp);setDims(gp.sz);const SP=SIZEP[gp.sz];gp={...gp,...SP};
   let pick=mul(hash(seed+'|layout'))(),layout=LAYOUTS[0][0];for(const[n,,w]of LAYOUTS){if(pick<w){layout=n;break}pick-=w}
-  const key=`city3|${seed}|${layout}|${gp.mtn}${gp.forest}${gp.cities}`;
+  const key=`city4|${gp.sz}|${seed}|${layout}`;
   for(let k=0;k<300;k++){
     const r=mul(hash(key+'#'+k)),ri=n=>Math.floor(r()*n),t=Array(N).fill('P'),road=Array(N).fill(0);
     const id=(x,y)=>y*W+x,mir=i=>N-1-i,top=i=>i<N/2,inB=(x,y)=>x>=0&&x<W&&y>=0&&y<H;
@@ -227,9 +233,9 @@ function gen(seed,gp,strict){
     const line=(x0,y0,x1,y1)=>{const dx=Math.sign(x1-x0),dy=Math.sign(y1-y0);let x=x0,y=y0;for(;;){if(!put(x,y))return;if(x===x1&&y===y1)return;x+=dx;y+=dy}};
     const walk=(x,y,d,len,tp=.3)=>{for(let st=0;st<len;st++){if(st>1&&r()<tp){const o=D4.filter(q=>q[0]!==d[0]&&q[1]!==d[1]);d=o[ri(o.length)]}
       const nx=x+d[0],ny=y+d[1];if(!inB(nx,ny))break;const hit=road[id(nx,ny)];if(!hit&&square(nx,ny))break;x=nx;y=ny;road[id(x,y)]=1;if(hit&&st>0)break}};
-    const branch=n=>{for(let q=0;q<n;q++){const rs=[];for(let i=0;i<N;i++)if(road[i])rs.push(i);if(!rs.length)return;const[x,y]=xy(rs[ri(rs.length)]);walk(x,y,D4[ri(4)],W*2,.2)}};
+    const branch=n=>{n=Math.round(n*W/12);for(let q=0;q<n;q++){const rs=[];for(let i=0;i<N;i++)if(road[i])rs.push(i);if(!rs.length)return;const[x,y]=xy(rs[ri(rs.length)]);walk(x,y,D4[ri(4)],W*2,.2)}};
     if(layout==='organic'){
-      for(let n=0;n<5+ri(2);n++){const e=n%4;if(e===0)walk(-1,1+ri(H-2),[1,0],W+2,.12);else if(e===1)walk(W,1+ri(H-2),[-1,0],W+2,.12);else if(e===2)walk(1+ri(W-2),-1,[0,1],H+2,.12);else walk(1+ri(W-2),H,[0,-1],H+2,.12)}
+      for(let n=0;n<Math.round((5+ri(2))*W/12);n++){const e=n%4;if(e===0)walk(-1,1+ri(H-2),[1,0],W+2,.12);else if(e===1)walk(W,1+ri(H-2),[-1,0],W+2,.12);else if(e===2)walk(1+ri(W-2),-1,[0,1],H+2,.12);else walk(1+ri(W-2),H,[0,-1],H+2,.12)}
       branch(6+ri(4));
     }else if(layout==='grid'){
       const sp=3+ri(2),ox=1+ri(sp-1),oy=1+ri(sp-1);
@@ -243,7 +249,7 @@ function gen(seed,gp,strict){
       line(x0,y0,x1,y0);line(x1,y0,x1,y1);line(x1,y1,x0,y1);line(x0,y1,x0,y0);
       const sx=x0+1+ri(x1-x0-1),sy=y0+1+ri(y1-y0-1);
       line(sx,0,sx,y0);line(W-1-sx,y1,W-1-sx,H-1);line(0,sy,x0,sy);line(x1,H-1-sy,W-1,H-1-sy);
-      if(r()<.5)line(x0,Math.round((y0+y1)/2),x1,Math.round((y0+y1)/2));
+      if(r()<.5||W>12)line(x0,Math.round((y0+y1)/2),x1,Math.round((y0+y1)/2));
       branch(2+ri(3));
     }else{
       const vert=r()<.5,c=W/2-1+ri(2);
@@ -275,7 +281,7 @@ function gen(seed,gp,strict){
     const blockOk=i=>t[i]==='P'&&!road[i];
     for(const half of [top,i=>!top(i)]){let placed=0,tr=0;
       const ind=[];for(let i=0;i<N;i++)if(half(i)&&dist_[i]===2&&blockOk(i))ind.push(i);
-      while(placed<2&&tr++<200){const i0=ind.length&&tr<120&&r()<.75?ind[ri(ind.length)]:ri(N);if(!half(i0)||!blockOk(i0))continue;const[x,y]=xy(i0),hz=r()<.5,len=1+ri(3);
+      while(placed<gp.alley&&tr++<200){const i0=ind.length&&tr<120&&r()<.75?ind[ri(ind.length)]:ri(N);if(!half(i0)||!blockOk(i0))continue;const[x,y]=xy(i0),hz=r()<.5,len=1+ri(3);
         const cells=[];for(let q=0;q<len;q++){const xx=hz?x+q:x,yy=hz?y:y+q;if(!inB(xx,yy))break;cells.push(id(xx,yy))}
         if(cells.length<len||!cells.every(j=>half(j)&&blockOk(j)&&!nb(j).some(n2=>t[n2]==='L')))continue;
         const[ax,ay]=xy(cells[0]),[bx,by]=xy(cells[cells.length-1]);const e1=hz?[ax-1,ay]:[ax,ay-1],e2=hz?[bx+1,by]:[bx,by+1];
@@ -296,7 +302,7 @@ function gen(seed,gp,strict){
     const score=p=>{const d=costFrom(fs[p],'tread'),df=costFrom(fs[p],'foot'),shops=t.map((v,i)=>v==='C'?d[i]:1e9).sort((a,b)=>a-b);return[d[hs[1-p]],shops[0]+shops[1]+shops[2],df[hs[1-p]]]};
     const a=score(0),b=score(1);if(Math.abs(a[0]-b[0])>1||Math.abs(a[1]-b[1])>2||Math.abs(a[2]-b[2])>1)continue;
     const props=[];t.forEach((v,i)=>{if(T[v].prop)props.push(i)});
-    return{t,road,hq:[h0,hq],fac:[f0,fac],props,gp,layout,dist:dist_,dnames:types.map(q=>DISTRICTS[q].n)};
+    return{t,road,hq:[h0,hq],fac:[f0,fac],props,gp:{sz:gp.sz},layout,dist:dist_,dnames:types.map(q=>DISTRICTS[q].n)};
   }
   return strict?null:gen(seed,DEFGP,true)||gen('fallback',DEFGP,true);
 }
@@ -316,18 +322,25 @@ function lg(t){s.log.push(t);if(s.log.length>30)s.log.shift()}
 function pushEv(e){s.eq=(s.eq||0)+1;e.q=s.eq;s.evs=(s.evs||[]).concat(e).slice(-12)}
 
 function fresh(seed,mode,gp){
-  M=gen(seed,gp||DEFGP);mod=modOf(seed);ui=blank();$('units').innerHTML='';
+  M=gen(seed,gp||DEFGP);applyDims();groundFor=null;mod=modOf(seed);ui=blank();$('units').innerHTML='';
   const own=Array(N).fill(-2);for(const i of M.props)own[i]=-1;
   own[M.hq[0]]=own[M.fac[0]]=0;own[M.hq[1]]=own[M.fac[1]]=1;
   s={seed,gp:M.gp,mode,day:1,cur:0,funds:[0,1],own,units:[{id:1,t:'I',p:0,i:M.hq[0],hp:10,d:0},{id:2,t:'I',p:1,i:M.hq[1],hp:10,d:0}],cap:{},nid:3,over:null,log:[],rc:0,eq:0,evs:[]};
   startTurn(true);
 }
+/* city events: days 7 and 14 each roll one, everyone can see it coming a day ahead */
+const EVENTS={pay:{n:'Payday',d:'Income is doubled today.'},sweep:{n:'Police sweep',d:'Crew standing on streets take 1 damage at the start of their turn (never below 1).'},party:{n:'Street party',d:'Nobody can attack today.'},strike:{n:'Subway strike',d:'Subways are shut for the whole week.'}};
+const EVKEYS=['pay','sweep','party','strike'];
+function eventFor(day){if(!s||day%7!==0||day>=dayCap())return null;const a=hash(s.seed+'|ev')%4;return EVKEYS[day===7?a:(a+1+hash(s.seed+'|ev2')%3)%4]}
+const todayEv=()=>s?eventFor(s.day):null;
+function strikeOn(){if(!s)return false;for(const d of [7,14])if(eventFor(d)==='strike'&&s.day>=d&&s.day<d+7)return true;return false}
 function startTurn(quiet){
-  const p=s.cur,inc=income(p);s.funds[p]+=inc;
-  for(const u of s.units)if(u.p===p){u.d=0;if(s.own[u.i]===p&&u.hp<10)u.hp=Math.min(10,u.hp+2)}
+  const p=s.cur,ev=todayEv(),inc=income(p)*(ev==='pay'?2:1);s.funds[p]+=inc;
+  for(const u of s.units)if(u.p===p){u.d=0;if(s.own[u.i]===p&&u.hp<10)u.hp=Math.min(10,u.hp+2);
+    if(ev==='sweep'&&M.road&&M.road[u.i]&&M.t[u.i]==='P')u.hp=Math.max(1,u.hp-1)}
   if(!quiet)wipe(p);
 }
-function wipe(p){const w=$('wipe'),sp=w.firstElementChild;sp.textContent=`Day ${s.day} · ${P[p]}`;sp.style.background=`var(--p${p})`;w.classList.remove('go');void w.offsetWidth;w.classList.add('go')}
+function wipe(p){const w=$('wipe'),sp=w.firstElementChild;sp.textContent=`Day ${s.day} · ${P[p]}${todayEv()?' · '+EVENTS[todayEv()].n:''}`;sp.style.background=`var(--p${p})`;w.classList.remove('go');void w.offsetWidth;w.classList.add('go')}
 function endTurn(){
   if(!canAct())return;resetUI();const p=s.cur;
   if(!s.units.some(u=>u.p===p)){finish(1-p,'rout');return}
@@ -340,20 +353,18 @@ function scoreEnd(){const a=score(0),b=score(1);finish(a===b?-1:a>b?0:1,'score')
 /* movement and combat */
 function reachable(u){
   const mt=U[u.t].mt,best=new Map([[u.i,0]]),prev=new Map(),q=[u.i];
-  /* zone of control: stepping next to an enemy ends the move there */
-  const zoc=j=>nb(j).some(k=>{const o=unitAt(k);return o&&o.p!==u.p});
-  const walk=(lim,ok)=>{while(q.length){const i=q.shift(),c=best.get(i);if(i!==u.i&&zoc(i))continue;
+  const walk=(lim,ok)=>{while(q.length){const i=q.shift(),c=best.get(i);
     for(const j of nb(i)){const k=MC[mt][M.t[j]];if(k==null||!ok(j))continue;const o=unitAt(j);if(o&&o.p!==u.p)continue;const nc=c+k;if(nc>lim)continue;if(!best.has(j)||best.get(j)>nc){best.set(j,nc);prev.set(j,i);q.push(j)}}}};
   walk(mv(u),()=>true);
   /* rides get +2 if the whole move stays on streets */
   if(mt==='tire'&&M.road){
     const rb=new Map([[u.i,0]]),rp=new Map(),rq=[u.i];
-    while(rq.length){const i=rq.shift(),c=rb.get(i);if(i!==u.i&&zoc(i))continue;
+    while(rq.length){const i=rq.shift(),c=rb.get(i);
       for(const j of nb(i)){if(!((M.road[j]&&M.t[j]==='P')||M.t[j]==='B'))continue;const o=unitAt(j);if(o&&o.p!==u.p)continue;const nc=c+1;if(nc>mv(u)+2)continue;if(!rb.has(j)||rb.get(j)>nc){rb.set(j,nc);rp.set(j,i);rq.push(j)}}}
     for(const[i,c]of rb)if(!best.has(i)){best.set(i,c);prev.set(i,rp.get(i))}
   }
   /* runners and shooters starting on a subway entrance can ride to the other one */
-  if(mt==='foot')for(const[i,c]of[...best]){if(M.t[i]!=='S'||(i!==u.i&&zoc(i)))continue;const o=N-1-i;if(M.t[o]==='S'&&!unitAt(o)&&!best.has(o)){best.set(o,c);prev.set(o,i)}}
+  if(mt==='foot')for(const[i,c]of[...best]){if(M.t[i]!=='S'||strikeOn())continue;const o=N-1-i;if(M.t[o]==='S'&&!unitAt(o)&&!best.has(o)){best.set(o,c);prev.set(o,i)}}
   const out=new Map();for(const[i,c]of best){const o=unitAt(i);if(!o||o.id===u.id)out.set(i,c)}
   out.prev=prev;return out;
 }
@@ -364,7 +375,7 @@ function threat(u){
   for(const j of reachable(u).keys()){out.add(j);for(const k of nb(j))out.add(k)}
   return out;
 }
-function targets(u,moved){if(U[u.t].ind&&moved)return[];const[a,b]=rng(u);return s.units.filter(o=>o.p!==u.p&&dist(o.i,u.i)>=a&&dist(o.i,u.i)<=b).map(o=>o.id)}
+function targets(u,moved){if(U[u.t].ind&&moved)return[];if(todayEv()==='party')return[];const[a,b]=rng(u);return s.units.filter(o=>o.p!==u.p&&dist(o.i,u.i)>=a&&dist(o.i,u.i)<=b).map(o=>o.id)}
 function dmg(a,hp,d){let v=BASE[a.t][d.t]*hp/10*(1-def(d.i)/10);if(mod.id==='armor'&&d.t==='T')v*=.8;return Math.round(v/10)}
 const luck=r=>r===1?-2:r===6?2:0;
 function roll(tag){const v=1+(hash(`${s.seed}|${s.day}|${s.cur}|${s.rc}|${tag}`)%6);s.rc=(s.rc||0)+1;return v}
@@ -596,7 +607,7 @@ function render(){
   }
   for(const el of [...layer.children])if(!seen.has(+el.dataset.u)&&!el.classList.contains('gone')){el.classList.add('gone');setTimeout(()=>el.remove(),320)}
   drawArrow(ui.ph==='sel'&&ui.hov!=null&&ui.reach.has(ui.hov)&&ui.hov!==ui.from?pathTo(ui.reach,ui.from,ui.hov):null);
-  $('stat').innerHTML=[0,1].map(p=>`<span class="chip p${p}${s.cur===p&&!s.over?' on':''}"><span class="dot"></span>${P[p]} <span class="num">$${s.funds[p]}</span>${net&&net.seat===p?'<span class="you">you</span>':''}</span>`).join('')+`<span class="chip"><span class="num">Day ${Math.min(s.day,dayCap())}/${dayCap()}</span></span>`;
+  $('stat').innerHTML=[0,1].map(p=>`<span class="chip p${p}${s.cur===p&&!s.over?' on':''}"><span class="dot"></span>${P[p]} <span class="num">$${s.funds[p]}</span>${net&&net.seat===p?'<span class="you">you</span>':''}</span>`).join('')+`<span class="chip"><span class="num">Day ${Math.min(s.day,dayCap())}/${dayCap()}</span></span>`+(()=>{const e=todayEv(),n=eventFor(s.day+1),k=e||n;return k&&!s.over?`<button class="chip ev" data-a="evinfo">${e?'Today':'Tomorrow'}: ${EVENTS[k].n}</button>`:''})()+(strikeOn()&&todayEv()!=='strike'?'<span class="chip">Subway shut</span>':'');
   $('ctx').innerHTML=ctxHTML();
   {const tb=$('taunts'),on=!!(net&&net.seat>=0);tb.hidden=!on;if(on&&!tb.children.length)tb.innerHTML=TAUNTS.map((t,k)=>`<button class="btn tb" data-a="t:${k}">${t}</button>`).join('')}
   const eb=$('endBtn');eb.disabled=!canAct();
@@ -608,7 +619,7 @@ function render(){
 function packObj(){return{sd:s.seed,gp:s.gp,dy:s.day,c:s.cur,f:s.funds,o:M.props.map(i=>s.own[i]<0?'n':s.own[i]).join(''),u:s.units.map(u=>[u.id,u.t,u.p,u.i,u.hp,u.d]),cp:s.cap,n:s.nid,ov:s.over,rc:s.rc||0,eq:s.eq||0,evs:s.evs||[]}}
 function unpackObj(d){
   if(!d||typeof d.sd!=='string')return false;
-  M=gen(d.sd,d.gp);mod=modOf(d.sd);const own=Array(N).fill(-2);
+  M=gen(d.sd,d.gp);applyDims();groundFor=null;mod=modOf(d.sd);const own=Array(N).fill(-2);
   M.props.forEach((i,k)=>{const ch=(d.o||'')[k];own[i]=ch==='0'?0:ch==='1'?1:-1});
   const units=(d.u||[]).filter(a=>Array.isArray(a)&&U[a[1]]&&(a[2]===0||a[2]===1)&&a[3]>=0&&a[3]<N&&a[4]>0&&a[4]<=10).map(a=>({id:+a[0],t:a[1],p:a[2],i:a[3],hp:a[4],d:a[5]?1:0}));
   const cap={};for(const k in d.cp||{}){const v=d.cp[k];if(+k>=0&&+k<N&&v)cap[k]={p:+v.p||CAPPTS,u:+v.u}}
@@ -725,16 +736,18 @@ setInterval(()=>{if(net&&net.turn!==net.seat&&!document.hidden)refetch()},15000)
 /* overlays */
 function ov(html){$('card').innerHTML=html;$('ov').hidden=false}
 function closeOv(){$('ov').hidden=true}
+let SIZE=(()=>{try{const v=+localStorage.getItem('rw:size');return[8,12,16].includes(v)?v:12}catch(e){return 12}})();
 function menu(){
   pruneGames();
   ov(`<h2>regresswars</h2><p class="desc">A tiny turf war for two. Got an invite link? Just open it, you don’t need this menu.</p>
+  <p class="dim" style="font-size:13px;margin:0 0 8px">Map size</p><div class="row sizes" style="margin-bottom:14px">${[[8,"Small"],[12,"Medium"],[16,"Large"]].map(([n,l])=>`<button class="btn${SIZE===n?" on":""}" data-a="sz:${n}" aria-pressed="${SIZE===n}">${l} ${n}×${n}</button>`).join("")}</div>
   <div class="bl"><button class="btn pri" data-a="online">New online game</button><button class="btn" data-a="hot">Pass &amp; play</button></div>${gamesList()}<div class="sep" style="margin-top:20px"></div><p class="dim" style="font-size:13px;margin-bottom:8px">Testing</p><div class="row"><button class="btn" data-a="rand">Random map</button><a class="btn" href="picker.html">Tile picker</a></div>`);
 }
 function help(){
   const L=(k,t)=>`<span>${ICON[k]}${t}</span>`;
   ov(`<h2>Rules</h2>
   <p class="desc">Take their hideout, or leave them with no crew at the end of their turn. Otherwise the most rep after day ${dayCap()} wins (3 per spot you hold plus your crew).</p>
-  <p class="dim">Every spot you hold pays $1 a turn and patches your crew up by 2. Only runners take spots. Shooters hit from 2–3 tiles away, never after moving. Moving next to an enemy ends your move. Rides get +2 move if they stay on streets the whole way. Alleys are shortcuts for runners and shooters only. Runners and shooters who can reach a subway entrance can come out of the other one in the same move. Every hit rolls a d6: 1 is −2 damage, 6 is +2.</p>
+  <p class="dim">Every spot you hold pays $1 a turn and patches your crew up by 2. Only runners take spots. Shooters hit from 2–3 tiles away, never after moving. Rides get +2 move if they stay on streets the whole way. Alleys are shortcuts for runners and shooters only. Runners and shooters who can reach a subway entrance can come out of the other one in the same move. Every hit rolls a d6: 1 is −2 damage, 6 is +2. Days 7 and 14 bring a city event (payday, police sweep, street party or subway strike), shown the day before.</p>
   <div class="sep"></div>
   <div class="legend">${L('P','Streets &amp; blocks ★')}${L('F','Park ★★')}${L('M','High-rise ★★★★')}${L('S','Subway')}${L('L','Alley (on foot only)')}${L('C','Shop ★★★')}${L('X','Garage ★★★')}${L('H','Hideout ★★★★')}</div>
   <div class="legend">${Object.keys(U).map(k=>L(k,`${U[k].n[0].toUpperCase()+U[k].n.slice(1)} $${cost(k)}`)).join('')}</div>
@@ -752,15 +765,17 @@ function act(a){
   else if(a==='cap'&&me&&!busy)capture(me);
   else if(a==='fire'&&me&&ui.fc!=null)attack(me,unit(ui.fc));
   else if(a[0]==='b'&&a.length===2)build(a[1]);
-  else if(a==='hot'){leaveNet();setHash('');fresh(TODAY,'hot');closeOv();render();wipe(0)}
-  else if(a==='rand'){leaveNet();setHash('');fresh(Math.floor(Math.random()*36**6).toString(36),'hot');closeOv();render();wipe(0)}
-  else if(a==='online')newOnline(TODAY,DEFGP);
+  else if(a.startsWith('sz:')){SIZE=+a.slice(3);try{localStorage.setItem('rw:size',SIZE)}catch(e){}menu()}
+  else if(a==='hot'){leaveNet();setHash('');fresh(TODAY,'hot',{sz:SIZE});closeOv();render();wipe(0)}
+  else if(a==='rand'){leaveNet();setHash('');fresh(Math.floor(Math.random()*36**6).toString(36),'hot',{sz:SIZE});closeOv();render();wipe(0)}
+  else if(a==='online')newOnline(TODAY,{sz:SIZE});
   else if(a==='copyout')copy($('codeOut').value,$('codeOut'));
   else if(a==='copyshare')copy(shareText(),null);
   else if(a==='rematch'){if(s.mode==='net')newOnline(s.seed,s.gp);else{fresh(s.seed,'hot',s.gp);render();wipe(0)}}
   else if(a==='menu')menu();
   else if(a==='help')help();
   else if(a==='close')closeOv();
+  else if(a==='evinfo'){const k=todayEv()||eventFor(s.day+1);if(k)toast(`${EVENTS[k].n}: ${EVENTS[k].d}`)}
   else if(a==='invite')invite();
   else if(a.startsWith('g:'))openOnline(a.slice(2));
   else if(a.startsWith('t:'))sendTaunt(+a.slice(2));
@@ -783,7 +798,7 @@ function start(data){
   if(data&&data.st&&data.mode==='hot'&&unpackObj(data.st)){s.mode='hot';render();return}
   fresh(TODAY,'hot');render();menu();
 }
-if(/[?&]rwtest/.test(location.search))window.__rw={get s(){return s},get M(){return M},render,unit,get ui(){return ui}};
+if(/[?&]rwtest/.test(location.search))window.__rw={get s(){return s},get M(){return M},render,unit,get ui(){return ui},eventFor,startTurn,targets,reachable};
 window.claude?.hot?.snapshot?.(()=>s&&s.mode==='hot'?{st:packObj(),mode:'hot'}:{});
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
