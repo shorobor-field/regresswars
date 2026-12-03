@@ -1,6 +1,6 @@
-# regresswars
+# regress (রিগ্রেস)
 
-a tiny daily war for two. advance wars, shrunk to an 8x10 board and 10 days.
+a tiny daily turf war for two, set in Dhaka. চাঁদা তোলো, এলাকা দখল করো. advance wars, shrunk to an 8x10 board and 10 days.
 
 - same map for everyone each day, plus one rule twist
 - 4 units, no dice, capture the enemy flag or rout them

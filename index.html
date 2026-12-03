@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
-<title>regresswars</title>
+<title>regress</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Hind+Siliguri:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE  a pixel strategy map, quiet and dense like a handheld overworld
    IDEA   1-bit-ish pixel sprites on pure black, white road arrows, chunky framed UI boxes
@@ -206,6 +206,57 @@ body{background:#0b0a0c}
 .legend .lgi{width:24px;height:24px;flex:none;display:block}
 .legend img.lgi{object-fit:contain}
 @media(prefers-reduced-motion:reduce){.un .flip{transition:none}}
+/* ===== xerox chrome: tape buttons, sticker chips, taped-up flyer dialogs ===== */
+:root{--ui:"Special Elite","Hind Siliguri",ui-monospace,monospace;--bn:Subha,"Hind Siliguri",sans-serif;--tape:#6e6e6e;--paper:#ece6d6;--ink:#0b0a0c;
+  --torn:polygon(0 3%,3px 18%,0 34%,4px 50%,1px 67%,4px 83%,0 100%,100% 97%,calc(100% - 3px) 82%,100% 66%,calc(100% - 4px) 50%,100% 35%,calc(100% - 2px) 17%,100% 0)}
+body{font-family:var(--ui);background:linear-gradient(rgb(11 10 12/.9),rgb(11 10 12/.9)),url(art/city-full.png) center/cover fixed #0b0a0c}
+.num{font:400 1.25em/1 var(--bn)}
+.btn{font:17px/1 var(--ui);background:var(--tape);color:var(--ink);border:0;border-radius:0;clip-path:var(--torn);padding:0 18px;height:46px;transition:background .12s,translate .1s}
+.btn:hover:not(:disabled){background:#8a8a8a;border:0}
+.btn:active:not(:disabled){translate:0 1px}
+.btn:disabled{opacity:.35}
+.btn.pri{background:var(--paper);color:var(--ink);border:0}
+.btn.pri:hover:not(:disabled){background:#fff}
+.btn.pri:disabled{background:#3a3a3a;color:#8a8a8a;opacity:1}
+.btn.ic{padding:0 14px 0 8px;gap:8px}
+.btn.ic .num{font-size:20px}
+.btn.tb{height:38px;font-size:14px}
+.q{width:46px;height:40px;padding:0;font-size:20px}
+.nudge{animation:nudge2 .9s steps(1) infinite}
+@keyframes nudge2{50%{background:#f2c230}}
+.sizes .btn{background:#3d3d3d;color:#cfcfcf}
+.sizes .btn.on{background:var(--paper);color:var(--ink)}
+/* team chips are stickers: the side to move shows team paper, the other the grey backing ringed in its colour */
+.chip{height:36px;border:0;border-radius:3px;padding:0 9px;gap:5px;font:16px/1 var(--ui);color:#1a1a1a;background:#b0adb4;filter:drop-shadow(1px 2px 0 rgb(0 0 0/.55))}
+.chip.p0{box-shadow:inset 0 0 0 3px #e0302a}.chip.p1{box-shadow:inset 0 0 0 3px #1f63d6}
+.chip.p0.on{background:#e0302a;box-shadow:none;color:var(--ink)}.chip.p1.on{background:#1f63d6;box-shadow:none;color:var(--ink)}
+.chip .dot{display:none}
+.chip .cd{font:700 11px/1 "Hind Siliguri",sans-serif;opacity:.75;margin-left:2px}
+.chip .num{font-size:20px}
+.chip .you{font:12px/1 var(--ui);padding:3px 5px;background:var(--paper);color:var(--ink);border-radius:2px}
+.chip.day{background:var(--tape);color:var(--ink);border-radius:0;clip-path:var(--torn);filter:none;box-shadow:none}
+.chip.ev{background:#d4a52a;color:var(--ink);border:0;clip-path:var(--torn);filter:none}
+.ctx,.info,.legend,textarea,.toast{font-family:var(--ui)}
+.info{font-size:14px;color:#d9d4cc}
+.fcx{font:400 22px/1 var(--bn);color:var(--paper)}
+/* dialogs: a flyer taped to the wall over the photocopied city */
+.ov{background:linear-gradient(rgb(0 0 0/.62),rgb(0 0 0/.62)),url(art/city-full.png) center/cover}
+.card{position:relative;background:#141315;border:0;border-radius:1px;box-shadow:0 14px 40px rgb(0 0 0/.7);padding:26px 22px 22px;rotate:-.4deg}
+.card::before{content:'';position:absolute;top:-13px;left:50%;width:120px;height:26px;translate:-50% 0;rotate:-3deg;background:rgb(180 180 180/.82);clip-path:var(--torn)}
+.card h2{font:22px/1.3 var(--ui);text-transform:none}
+.card h2::after{height:3px;background:repeating-linear-gradient(90deg,#4a4a4a 0 10px,transparent 10px 16px)}
+.card .desc{color:#e2ddd3}
+.sep{background:repeating-linear-gradient(90deg,#3a3a3a 0 10px,transparent 10px 16px);height:3px}
+.logo{margin:2px 0 8px;line-height:0}.logo img{width:62%;max-width:240px;height:auto;display:block}
+.tag{font:700 17px/1.4 "Hind Siliguri",sans-serif;margin:0 0 18px}.tag .dim{font:14px/1.4 var(--ui)}
+.toast{background:var(--paper);color:var(--ink);border:0;border-radius:0;clip-path:var(--torn);font-size:15px}
+.wipe span{background:var(--cur)!important;border:0;border-radius:2px;box-shadow:0 6px 0 rgb(0 0 0/.5);color:var(--ink);font:400 max(18px,5.4cqw)/1.1 var(--bn);padding:12px 22px}
+.tut{background:var(--paper);color:#151515;border:0;border-radius:1px;box-shadow:0 8px 24px rgb(0 0 0/.5)}
+.tut .dim{color:#5a5650}.tut .ok{color:#2c6b2a;font:15px var(--ui)}
+.tut .btn{background:#3d3d3d;color:#eee}
+.tut .p0t{color:#b8221c}.tut .p1t{color:#1a52b4}
+.legend{color:#d9d4cc}
+@media(prefers-reduced-motion:reduce){.nudge{animation:none}}
 </style></head><body>
 <main id="main">
   <div class="wrap" id="wrap">
@@ -339,6 +390,8 @@ function gen(seed,gp,strict){
     const score=p=>{const d=costFrom(fs[p],'tread'),df=costFrom(fs[p],'foot'),shops=t.map((v,i)=>v==='C'?d[i]:1e9).sort((a,b)=>a-b);return[d[hs[1-p]],shops[0]+shops[1]+shops[2],df[hs[1-p]]]};
     const a=score(0),b=score(1);if(Math.abs(a[0]-b[0])>1||Math.abs(a[1]-b[1])>2||Math.abs(a[2]-b[2])>1)continue;
     const props=[];t.forEach((v,i)=>{if(T[v].prop)props.push(i)});
+    /* high-rises are out for now: generate exactly as before so saved games keep their maps, then pave them */
+    for(let q=0;q<N;q++)if(t[q]==='M')t[q]='P';
     return{t,road,hq:[h0,hq],fac:[f0,fac],props,gp:{sz:gp.sz},layout,dist:dist_,dnames:types.map(q=>DISTRICTS[q].n)};
   }
   return strict?null:gen(seed,DEFGP,true)||gen('fallback',DEFGP,true);
@@ -377,7 +430,7 @@ function startTurn(quiet){
     if(ev==='sweep'&&M.road&&M.road[u.i]&&M.t[u.i]==='P')u.hp=Math.max(1,u.hp-1)}
   if(!quiet)wipe(p);
 }
-function wipe(p){const w=$('wipe'),sp=w.firstElementChild;sp.textContent=`Day ${s.day} · ${P[p]}${todayEv()?' · '+EVENTS[todayEv()].n:''}`;sp.style.background=`var(--p${p})`;w.classList.remove('go');void w.offsetWidth;w.classList.add('go')}
+function wipe(p){const w=$('wipe'),sp=w.firstElementChild;sp.textContent=`দিন ${bn(s.day)} · ${P[p]}${todayEv()?' · '+EVENTS[todayEv()].n:''}`;sp.style.background=`var(--p${p})`;w.classList.remove('go');void w.offsetWidth;w.classList.add('go')}
 function endTurn(){
   if(!canAct())return;resetUI();const p=s.cur;
   if(s.mode!=='tut'&&!s.units.some(u=>u.p===p)){finish(1-p,'rout');return}
@@ -649,7 +702,7 @@ function pipsHTML(hp){return hp>=10?'':`<b>${bn(Math.max(0,hp))}</b>`}
 function infoHTML(i){
   if(i==null||!M)return'';const t=M.t[i],u=unitAt(i),D=M.dist?DISTRICTS[M.dist[i]].n:'';
   const name=t==='P'?(M.road&&M.road[i]?'Street':'Block'):T[t].n[0].toUpperCase()+T[t].n.slice(1);
-  const notes={L:'on foot only, ambush: +2 damage when attacking from here',M:'on foot only, slow',F:'slows rides',S:'walk in, come out at the other M',H:'lose it, lose the game',X:'recruit here',C:'pays $1 a turn'};
+  const notes={L:'on foot only, ambush: +2 damage when attacking from here',M:'on foot only, slow',F:'slows rides',S:'walk in, come out at the other M',H:'lose it, lose the game',X:'recruit here',C:'pays ৳1 চাঁদা a turn'};
   let o=`<b>${name}</b>${t==='P'||t==='C'?' · '+D:''} · cover ${'★'.repeat(def(i))||'none'}`;
   if(notes[t])o+=` · ${notes[t]}`;if(t==='P'&&M.road&&M.road[i])o+=' · rides +2';
   if(T[t].prop)o+=` · ${s.own[i]<0?'nobody’s':P[s.own[i]]+'’'}`;
@@ -662,7 +715,7 @@ function ctxHTML(){
   if(net&&!s.over&&!canAct())return`<span class="dim">${net.seat<0?'Watching':'Waiting for '+P[s.cur]+'…'}</span>${infoHTML(ui.info)}`;
   if(s.over){const o=s.over;
     return`<span class="p${o.w}t" style="font-weight:600">${o.w<0?'Draw':P[o.w]+' wins'}</span><button class="btn" data-a="copyshare">Copy result</button><button class="btn" data-a="rematch">Rematch</button><button class="btn" data-a="menu">Menu</button>`}
-  if(ui.ph==='bld')return Object.keys(U).map(k=>`<button class="btn ic" data-a="b${k}" aria-label="${U[k].n} $${cost(k)}" title="${U[k].n}" ${s.funds[p]<cost(k)?'disabled':''}>${usp(k,p)}${cost(k)}</button>`).join('');
+  if(ui.ph==='bld')return Object.keys(U).map(k=>`<button class="btn ic" data-a="b${k}" aria-label="${U[k].n} ৳${cost(k)}" title="${U[k].n}" ${s.funds[p]<cost(k)?'disabled':''}>${usp(k,p)}<span class="num">৳${bn(cost(k))}</span></button>`).join('');
   if(ui.ph==='sel')return'<button class="btn" data-a="back">Back</button>';
   if(!ui.ph||ui.ph==='thr')return infoHTML(ui.info);
   if(ui.ph==='moved'&&me){
@@ -670,7 +723,7 @@ function ctxHTML(){
     const cp=canCap?(s.cap[me.i]&&s.cap[me.i].u===me.id?s.cap[me.i].p:CAPPTS):0;
     let f='';
     if(ui.fc!=null){const d=unit(ui.fc),b=dmg(me,me.hp,d),lo=Math.max(0,b-2),hi=b+2;
-      f=`<span class="fcx">−${lo}–${hi}${lo>=d.hp?' ✕':hi>=d.hp?' ✕?':''}</span><button class="btn pri" data-a="fire">Fire</button>`}
+      f=`<span class="fcx">-${bn(lo)}–${bn(hi)}${lo>=d.hp?' ✕':hi>=d.hp?' ✕?':''}</span><button class="btn pri" data-a="fire">Fire</button>`}
     return`${f}${canCap?`<button class="btn" data-a="cap">Capture ${cp}→${Math.max(0,cp-me.hp)}</button>`:''}<button class="btn" data-a="wait">Wait</button><button class="btn" data-a="back">Back</button>`}
   return'';
 }
@@ -707,7 +760,7 @@ function render(){
   }
   for(const el of [...layer.children])if(!seen.has(+el.dataset.u)&&!el.classList.contains('gone')){el.classList.add('gone');setTimeout(()=>el.remove(),320)}
   drawArrow(ui.ph==='sel'&&ui.hov!=null&&ui.reach.has(ui.hov)&&ui.hov!==ui.from?pathTo(ui.reach,ui.from,ui.hov):null);
-  $('stat').innerHTML=[0,1].map(p=>`<span class="chip p${p}${s.cur===p&&!s.over?' on':''}"><span class="dot"></span>${P[p]} <span class="num">$${s.funds[p]}</span>${net&&net.seat===p?'<span class="you">you</span>':''}</span>`).join('')+`<span class="chip"><span class="num">Day ${Math.min(s.day,dayCap())}/${dayCap()}</span></span>`+(()=>{const e=todayEv(),n=eventFor(s.day+1),k=e||n;return k&&!s.over?`<button class="chip ev" data-a="evinfo">${e?'Today':'Tomorrow'}: ${EVENTS[k].n}</button>`:''})()+(strikeOn()&&todayEv()!=='strike'?'<span class="chip">Subway shut</span>':'');
+  $('stat').innerHTML=[0,1].map(p=>`<span class="chip p${p}${s.cur===p&&!s.over?' on':''}">${P[p]} <span class="num">৳${bn(s.funds[p])}</span>${net&&net.seat===p?'<span class="you">you</span>':''}</span>`).join('')+`<span class="chip day"><span class="num">দিন ${bn(Math.min(s.day,dayCap()))}/${bn(dayCap())}</span></span>`+(()=>{const e=todayEv(),n=eventFor(s.day+1),k=e||n;return k&&!s.over?`<button class="chip ev" data-a="evinfo">${e?'Today':'Tomorrow'}: ${EVENTS[k].n}</button>`:''})()+(strikeOn()&&todayEv()!=='strike'?'<span class="chip">Subway shut</span>':'');
   $('ctx').innerHTML=ctxHTML();
   const eb=$('endBtn');eb.disabled=!canAct();
   eb.classList.toggle('nudge',canAct()&&!ui.ph&&!s.units.some(u=>u.p===s.cur&&!u.d)&&!(M.fac.some(i=>s.own[i]===s.cur&&!unitAt(i))&&s.funds[s.cur]>=1));
@@ -732,7 +785,7 @@ function sel(ta){if(ta){ta.focus();ta.select()}toast('Selected. Press Ctrl/Cmd+C
 function shareText(){const o=s.over;
   const how=o.w<0?`draw on day ${o.d}`:o.why==='hq'?`the ${P[o.w]} took the hideout on day ${o.d}`:o.why==='rout'?`the ${P[o.w]} ran the ${P[1-o.w]} out on day ${o.d}`:`the ${P[o.w]} won on rep`;
   const bar=M.props.map(i=>s.own[i]===0?'🟥':s.own[i]===1?'🟦':'⬛').join('');
-  return`regresswars ${s.seed}\n${how}\nRed ${score(0)} · Blue ${score(1)}\n${bar}`;
+  return`regress ${s.seed}\n${how}\nRed ${score(0)} · Blue ${score(1)}\n${bar}`;
 }
 const linkOf=c=>location.origin+location.pathname+'#'+c;
 
@@ -798,7 +851,7 @@ async function applyRemote(row,force){
   if(net!==n||n.ver!==v)return;
   if(!unpackObj(row.state))return;
   n.last=JSON.stringify(packObj());render();
-  if(was!==n.turn&&!s.over){wipe(s.cur);if(n.turn===n.seat&&document.hidden){unseen=true;document.title='● your turn · regresswars'}}
+  if(was!==n.turn&&!s.over){wipe(s.cur);if(n.turn===n.seat&&document.hidden){unseen=true;document.title='● your turn · regress'}}
 }
 async function refetch(force){
   if(!net||!sb)return;
@@ -821,11 +874,11 @@ async function flush(){
   }
   n.busy=false;
 }
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(unseen){unseen=false;document.title='regresswars'}refetch()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(unseen){unseen=false;document.title='regress'}refetch()}});
 setInterval(()=>{if(net&&net.turn!==net.seat&&!document.hidden)refetch()},15000);
 
 /* tutorial: a hand-made 8x8 block and a run of short lessons, each finished by doing the thing */
-const TMAP=['FHX=..C.','...=..S.','========','.C.=.MF.','...=L=..','========','.S.=C...','.F.XH..M'];
+const TMAP=['FHX=..C.','...=..S.','========','.C.=..F.','...=L=..','========','.S.=C...','.F.XH...'];
 const tIdx=(x,y)=>y*8+x;
 let tut=null;
 function tutMap(){
@@ -852,11 +905,11 @@ const TSTEPS=[
    set:()=>tutState([R0(5,6)]),hl:()=>[tIdx(4,6)],goal:()=>s.cap[tIdx(4,6)]||s.own[tIdx(4,6)]===0},
   {txt:'Shops take 20; a healthy runner does 10 a turn. <b>End turn</b>, then <b>Capture</b> again.',
    hl:()=>[tIdx(4,6)],goal:()=>s.own[tIdx(4,6)]===0},
-  {txt:'Yours. Each building pays <b>$1 a turn</b>, and crew on your buildings heal 2.',
+  {txt:'Yours. Each building pays <b>৳1 চাঁদা</b> (protection money) a turn, and crew on your buildings heal 2.',
    next:1},
-  {txt:'<b>Recruit.</b> Tap your <b>garage</b> (flashing), buy a <b>bruiser</b> ($4). It can move next turn.',
+  {txt:'<b>Recruit.</b> Tap your <b>garage</b> (flashing), buy a <b>bruiser</b> (৳4). It can move next turn.',
    set:()=>{tutState([],{funds:[6,0]})},hl:()=>[M.fac[0]],goal:()=>s.units.some(u=>u.p===0&&u.t==='T')},
-  {txt:'Crew: <b>runner</b> $1, captures. <b>Ride</b> $2, fast. <b>Grenadier</b> $3, ranged. <b>Bruiser</b> $4, hits hardest. <b>?</b> shows this anytime.',
+  {txt:'Crew: <b>runner</b> ৳1, captures. <b>Ride</b> ৳2, fast. <b>Grenadier</b> ৳3, ranged. <b>Bruiser</b> ৳4, hits hardest. <b>?</b> shows this anytime.',
    next:1},
   {txt:'<b>Attack.</b> Tap the bruiser, tap it again to stay put, then tap the enemy in the dashed box to see the damage. Tap again or <b>Fire</b>.',
    set:()=>tutState([{t:'T',p:0,i:tIdx(3,4)}]),then:()=>s.units.push({id:50,t:'I',p:1,i:tIdx(3,3),hp:10,d:0}),hl:()=>[tIdx(3,4)],goal:()=>{const e=s.units.find(u=>u.id===50);return!e||e.hp<10}},
@@ -870,7 +923,7 @@ const TSTEPS=[
    set:()=>tutState([R0(3,4)]),hl:()=>[tIdx(5,4)],goal:()=>s.units[0].i===tIdx(5,4)},
   {txt:'<b>Subway.</b> Reach one cyan <b>train sign</b> on foot and the other lights up. Ride to the top right.',
    set:()=>tutState([R0(1,5)]),hl:()=>[tIdx(6,1)],goal:()=>s.units[0].i===tIdx(6,1)},
-  {txt:'<b>Pale high-rises</b>: best cover (★★★★), foot only. Dim grey is plain ground. Days 7 and 14 bring an event (payday, sweep, party, strike), flagged a day ahead.',
+  {txt:'Grey city blocks are plain ground (★). Days 7 and 14 bring an event (payday, sweep, party, strike), flagged a day ahead.',
    set:()=>tutState([R0(5,3)]),next:1},
   {txt:'<b>Win.</b> Your runner is halfway into their hideout. Stay put and <b>Capture</b>.',
    set:()=>{tutState([R0(1,1)]);s.units[0].i=M.hq[1];s.cap[M.hq[1]]={p:10,u:1};s.units.find(u=>u.id===90).i=tIdx(7,3)},hl:()=>[M.hq[1]],goal:()=>s.over&&s.over.w===0},
@@ -901,7 +954,7 @@ function closeOv(){$('ov').hidden=true}
 let SIZE=(()=>{try{const v=+localStorage.getItem('rw:size');return[8,12,16].includes(v)?v:12}catch(e){return 12}})();
 function menu(){
   pruneGames();
-  ov(`<h2>regresswars</h2>
+  ov(`<h1 class="logo"><img src="art/logo.svg" alt="regress"></h1><p class="tag">চাঁদা তোলো, এলাকা দখল করো.<br><span class="dim">A tiny daily turf war in Dhaka.</span></p>
   <p class="dim" style="font-size:13px;margin:0 0 8px">Map size</p><div class="row sizes" style="margin-bottom:14px">${[[8,"Small"],[12,"Medium"],[16,"Large"]].map(([n,l])=>`<button class="btn${SIZE===n?" on":""}" data-a="sz:${n}" aria-pressed="${SIZE===n}">${l} ${n}×${n}</button>`).join("")}</div>
   <div class="bl"><button class="btn" data-a="tutorial">How to play</button><button class="btn pri" data-a="online">New online game</button><button class="btn" data-a="hot">Pass &amp; play</button></div>`);
 }
@@ -909,10 +962,10 @@ function help(){
   const L=(k,t)=>`<span>${ICON[k]}${t}</span>`;
   ov(`<h2>Rules</h2>
   <p class="desc">Take their hideout, or leave them with no crew at the end of their turn. Otherwise the most rep after day ${dayCap()} wins (3 per spot you hold plus your crew).</p>
-  <p class="dim">Every spot you hold pays $1 a turn and patches your crew up by 2. Only runners take spots. Grenadiers hit from 2–3 tiles away, never after moving. Rides get +2 move if they stay on streets the whole way. Alleys are shortcuts for runners and grenadiers only, give strong cover (★★★), and anyone attacking from an alley does +2 damage. Runners and grenadiers who can reach a subway entrance can come out of the other one in the same move. Every hit rolls a d6: 1 is −2 damage, 6 is +2. Days 7 and 14 bring a city event (payday, police sweep, street party or subway strike), shown the day before.</p>
+  <p class="dim">Every spot you hold pays ৳1 চাঁদা a turn and patches your crew up by 2. Only runners take spots. Grenadiers hit from 2–3 tiles away, never after moving. Rides get +2 move if they stay on streets the whole way. Alleys are shortcuts for runners and grenadiers only, give strong cover (★★★), and anyone attacking from an alley does +2 damage. Runners and grenadiers who can reach a subway entrance can come out of the other one in the same move. Every hit rolls a d6: 1 is −2 damage, 6 is +2. Days 7 and 14 bring a city event (payday, police sweep, street party or subway strike), shown the day before.</p>
   <div class="sep"></div>
-  <div class="legend">${L('P','Streets &amp; blocks ★')}${L('F','Park ★★')}${L('M','High-rise ★★★★')}${L('S','Subway')}${L('L','Alley ★★★ (on foot only, ambush +2)')}${L('C','Shop ★★★')}${L('X','Garage ★★★')}${L('H','Hideout ★★★★')}</div>
-  <div class="legend">${Object.keys(U).map(k=>L(k,`${U[k].n[0].toUpperCase()+U[k].n.slice(1)} $${cost(k)}`)).join('')}</div>
+  <div class="legend">${L('P','Streets &amp; blocks ★')}${L('F','Park ★★')}${L('S','Subway')}${L('L','Alley ★★★ (on foot only, ambush +2)')}${L('C','Shop ★★★')}${L('X','Garage ★★★')}${L('H','Hideout ★★★★')}</div>
+  <div class="legend">${Object.keys(U).map(k=>L(k,`${U[k].n[0].toUpperCase()+U[k].n.slice(1)} ৳${cost(k)}`)).join('')}</div>
   <p class="dim" style="font-size:12px;margin-bottom:6px">Art: thresholded Dhaka photos. Numerals in Li Subha Letterpress. Grenadier placeholder from the <a href="https://kenney.nl/assets/1-bit-pack">1-Bit Pack</a> by Kenney (CC0).</p>
   <p class="dim" style="font-size:13px;margin-bottom:6px">Map: ${esc((LAYOUTS.find(l=>l[0]===M.layout)||[0,"City"])[1])}${M.dnames?" · "+esc(M.dnames.join(", ")):""}</p>
   <p class="dim num" style="font-size:12px">Score ${score(0)}–${score(1)} · map ${esc(s.seed)}</p>
