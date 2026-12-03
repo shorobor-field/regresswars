@@ -486,7 +486,10 @@ function startTurn(quiet){
 function wipe(p){const w=$('wipe'),sp=w.firstElementChild,ev=todayEv();sp.innerHTML=`<small>দিন ${bn(s.day)}</small>${P[p]}${ev?`<small class="ev">${EVENTS[ev].n}</small>`:''}`;sp.style.setProperty('--tc',`var(--p${p})`);w.classList.remove('go');void w.offsetWidth;w.classList.add('go');sfx('page');
   if(ev)setTimeout(()=>flash(EVCOL[ev],ev==='sweep'?'siren':''),350);collect(p)}
 function endTurn(){
-  if(!canAct()||!tutEndOk())return;resetUI();const p=s.cur;
+  if(!canAct()||!tutEndOk())return;
+  /* moved a unit but went straight to 'দান শেষ'? keep the move, as if 'থামো' was pressed */
+  if(ui.ph==='moved'&&unit(ui.id))commit(unit(ui.id));
+  resetUI();const p=s.cur;
   if(s.mode!=='tut'&&!s.units.some(u=>u.p===p)){finish(1-p,'rout');return}
   if(p===1){if(s.day>=dayCap()){scoreEnd();return}s.day++}
   s.cur=1-p;startTurn();render();
@@ -893,7 +896,7 @@ function ctxHTML(){
     const cp=canCap?(s.cap[me.i]&&s.cap[me.i].u===me.id?s.cap[me.i].p:CAPPTS):0;
     let f='';
     if(ui.fc!=null){const d=unit(ui.fc),b=dmg(me,me.hp,d),lo=Math.max(0,b-2),hi=b+2;
-      f=`<span class="fcx">${bn(lo)}→${bn(hi)}${lo>=d.hp?' · খতম':hi>=d.hp?' · খতম হইতে পারে':''}</span><button class="btn pri" data-a="fire">মারো</button>`}
+      f=`<span class="fcx">${bn(lo)}→${bn(hi)}</span><button class="btn pri" data-a="fire">মারো</button>`}
     return`${f}${canCap?`<button class="btn" data-a="cap">দখল ${bn(cp)}→${bn(Math.max(0,cp-me.hp))}</button>`:''}<button class="btn" data-a="wait">থামো</button><button class="btn" data-a="back">পিছে</button>`}
   return'';
 }
