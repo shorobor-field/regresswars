@@ -13,3 +13,7 @@ it's a single static `index.html` with no build step and no backend. the whole g
 ## credits
 
 Art: [1-Bit Pack](https://kenney.nl/assets/1-bit-pack) by Kenney, CC0.
+
+## Classic
+
+The original simple pixel version is frozen at `/classic/` (https://shorobor-field.github.io/regresswars/classic/) and on the `classic` branch. It shares the same server, so its invite links work like the main game but keep opening in the classic look.
