@@ -504,7 +504,7 @@ function victory(){
   const v=document.createElement('div');v.className='victory';v.style.setProperty('--tc',col);
   v.innerHTML=`<div class="vpaper"><small>দিন ${bn(o.d)}${why?' · '+why:''}</small><b>${o.w<0?'ড্র':P[o.w]+' জিতসে'}</b></div>`;
   $('wrap').appendChild(v);
-  if(o.w>=0)setTimeout(()=>{for(const el of [...$('units').children])if(el.classList.contains('p'+(1-o.w))){el.classList.add('gone');kill(el)}},500);
+  if(o.w>=0)setTimeout(()=>{for(const el of [...$('units').children])if(el.classList.contains('p'+(1-o.w))){el.classList.add('gone');killFx(el)}},500);
   if(!reduced())for(let k=0;k<46;k++){const c=document.createElement('i');c.className='scrap';c.style.left=Math.random()*100+'%';c.style.background=k%3?col:'#ece6d6';
     c.style.width=(5+Math.random()*7)+'px';c.style.height=(8+Math.random()*10)+'px';v.appendChild(c);
     c.animate([{transform:`translateY(-20px) rotate(0deg)`,opacity:1},{transform:`translateY(${300+Math.random()*350}px) rotate(${(Math.random()-.5)*900}deg)`,opacity:.9}],{duration:1600+Math.random()*1400,delay:200+Math.random()*900,easing:'cubic-bezier(.3,.5,.6,1)',fill:'forwards'})}
@@ -562,7 +562,7 @@ async function attack(a,d){
   if(left>0&&!U[d.t].ind&&dist(a.i,d.i)===1){r2=roll(`c${d.id}a${a.id}`);c=Math.max(0,dmg(d,left,a)+luck(r2))}
   const ev={k:'atk',a:a.id,d:d.id,ai:a.i,di:d.i,r1,d1,r2,c};
   ui.tg=[];ui.fc=null;render();
-  await playAtk(ev);
+  try{await playAtk(ev)}catch(e){}   /* an animation hiccup must never stop the hit from counting */
   d.hp=left;if(d.hp<=0)kill(d);
   if(c!=null){a.hp=Math.max(0,a.hp-c);if(a.hp<=0)kill(a)}
   pushEv(ev);busy=false;
@@ -625,7 +625,7 @@ function fxEl(cls,i,html){const d=document.createElement('div');d.className=cls;
 /* a new sticker gets slapped down */
 function slapIn(el){if(reduced())return;el.classList.add('slap');setTimeout(()=>el.classList.remove('slap'),520);if(fxReady){sfx('slap');buzz(12)}}
 /* a dead crew: people peel off, vehicles blow apart into sticker shards */
-function kill(el){
+function killFx(el){
   const ty=el._ty,i=el._i,img=el.querySelector('img.f');
   if(ty==='R'||ty==='T'){
     el.remove();if(i==null||!img)return;
@@ -933,7 +933,7 @@ function render(){
     if(el._hp!==u.hp){el.lastChild.innerHTML=pipsHTML(u.hp);el._hp=u.hp}
     if(!el.classList.contains('moving')){const[x,y]=xy(u.i);el.style.transform=`translate(${x*100}%,${y*100}%)`}
   }
-  for(const el of [...layer.children])if(!seen.has(+el.dataset.u)&&!el.classList.contains('gone')){el.classList.add('gone');kill(el)}
+  for(const el of [...layer.children])if(!seen.has(+el.dataset.u)&&!el.classList.contains('gone')){el.classList.add('gone');killFx(el)}
   drawArrow(ui.ph==='sel'&&ui.hov!=null&&ui.reach.has(ui.hov)&&ui.hov!==ui.from?pathTo(ui.reach,ui.from,ui.hov):null);
   $('stat').innerHTML=[0,1].map(p=>`<span class="chip p${p}${s.cur===p&&!s.over?' on':''}">${P[p]} <span class="num">৳${bn(s.funds[p])}</span>${net&&net.seat===p?'<span class="you">তুমি</span>':''}</span>`).join('')+`<span class="chip day"><span class="num">দিন ${bn(Math.min(s.day,dayCap()))}/${bn(dayCap())}</span></span>`+(()=>{const e=todayEv(),n=eventFor(s.day+1),k=e||n;return k&&!s.over?`<button class="chip ev" data-a="evinfo">${e?'আজকে':'কালকে'}: ${EVENTS[k].n}</button>`:''})()+(strikeOn()&&todayEv()!=='strike'?'<span class="chip day">মেট্রো বন্ধ</span>':'');
   $('ctx').innerHTML=ctxHTML();
