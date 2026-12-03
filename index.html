@@ -168,6 +168,12 @@ body{background:#1e1520}
 .chip.ev{cursor:pointer;color:var(--ring);border-color:var(--ring);background:#000}
 .sizes .btn{flex:1;font-size:13px;padding:0 8px}
 .sizes .btn.on{border-color:var(--ring);color:var(--ring)}
+.tut{background:#000;border:4px solid var(--ring);border-radius:12px;padding:12px 14px}
+.tut[hidden]{display:none}
+.tut p{margin:6px 0 4px;font-size:16px;line-height:1.45}
+.tut .tutbar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
+.tut .ok{color:#7ee08a;font-family:"Press Start 2P",monospace;font-size:11px}
+.hint::after{content:'';position:absolute;inset:6%;border:3px solid var(--ring);animation:blink .7s steps(1) infinite;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.un.rdy .bob,.nudge,.die.roll,.shake{animation:none}.wipe.go span{animation-duration:.01s}}
 </style></head><body>
 <main id="main">
@@ -183,6 +189,7 @@ body{background:#1e1520}
   <div class="bar"><span id="stat" style="display:contents"></span><span class="sp"></span><button class="btn q" data-a="help" aria-label="Rules">?</button></div>
   <div class="act"><div class="ctx" id="ctx" aria-live="polite"></div><button class="btn pri" id="endBtn">End turn</button></div>
   <div class="taunts" id="taunts" hidden></div>
+  <section class="tut box-tut" id="tut" hidden aria-live="polite"></section>
 </main>
 <div class="ov" id="ov" hidden><div class="card" id="card"></div></div>
 <div class="toast" id="toast" hidden></div>
@@ -343,9 +350,10 @@ function startTurn(quiet){
 function wipe(p){const w=$('wipe'),sp=w.firstElementChild;sp.textContent=`Day ${s.day} · ${P[p]}${todayEv()?' · '+EVENTS[todayEv()].n:''}`;sp.style.background=`var(--p${p})`;w.classList.remove('go');void w.offsetWidth;w.classList.add('go')}
 function endTurn(){
   if(!canAct())return;resetUI();const p=s.cur;
-  if(!s.units.some(u=>u.p===p)){finish(1-p,'rout');return}
+  if(s.mode!=='tut'&&!s.units.some(u=>u.p===p)){finish(1-p,'rout');return}
   if(p===1){if(s.day>=dayCap()){scoreEnd();return}s.day++}
   s.cur=1-p;startTurn();render();
+  if(s.mode==='tut'&&s.cur===1)setTimeout(()=>{if(s&&s.mode==='tut'&&s.cur===1&&!busy)endTurn()},1000);
 }
 function finish(w,why){s.over={w,why,d:s.day};ui=blank();render()}
 function scoreEnd(){const a=score(0),b=score(1);finish(a===b?-1:a>b?0:1,'score')}
@@ -589,6 +597,7 @@ function render(){
     if(ui.ph==='thr'&&ui.thr.has(i))cls+=' thr';
     if(tgU.has(i))cls+=ui.fc!=null&&unit(ui.fc)?.i===i?' tgt fc':' tgt';
     if((me&&me.i===i&&(ui.ph==='sel'||ui.ph==='moved'))||(ui.ph==='bld'&&ui.bld===i))cls+=' csel';
+    if(tut&&TSTEPS[tut.k].hl&&TSTEPS[tut.k].hl().includes(i))cls+=' hint';
     h+=`<button class="${cls}" data-i="${i}"${shore(i)} aria-label="${ti.n}${u?`, ${P[u.p]} ${U[u.t].n} ${u.hp}`:''}">${tileIcon(t,i)}${s.cap[i]?`<i>${s.cap[i].p}</i>`:''}</button>`;
   }
   $('board').innerHTML=h;
@@ -613,6 +622,7 @@ function render(){
   const eb=$('endBtn');eb.disabled=!canAct();
   eb.classList.toggle('nudge',canAct()&&!ui.ph&&!s.units.some(u=>u.p===s.cur&&!u.d)&&!(M.fac.some(i=>s.own[i]===s.cur&&!unitAt(i))&&s.funds[s.cur]>=1));
   sync();
+  tutTick();
 }
 
 /* state packing (used for online sync) */
@@ -733,6 +743,77 @@ async function flush(){
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(unseen){unseen=false;document.title='regresswars'}refetch()}});
 setInterval(()=>{if(net&&net.turn!==net.seat&&!document.hidden)refetch()},15000);
 
+/* tutorial: a hand-made 8x8 block and a run of short lessons, each finished by doing the thing */
+const TMAP=['FHX=..C.','...=..S.','========','.C.=.MF.','...=L=..','========','.S.=C...','.F.XH..M'];
+const tIdx=(x,y)=>y*8+x;
+let tut=null;
+function tutMap(){
+  setDims(8);const t=[],road=[];
+  TMAP.forEach(row=>[...row].forEach(ch=>{if(ch==='='){t.push('P');road.push(1)}else{t.push(ch==='.'?'P':ch);road.push(0)}}));
+  const props=[];t.forEach((v,i)=>{if(T[v].prop)props.push(i)});
+  return{t,road,hq:[tIdx(4,7),tIdx(1,0)],fac:[tIdx(3,7),tIdx(2,0)],props,gp:{sz:8},layout:'tutorial',dist:Array(64).fill(0),dnames:['Downtown']};
+}
+function tutState(units,extra){
+  const own=Array(N).fill(-2);for(const i of M.props)own[i]=-1;
+  own[M.hq[0]]=own[M.fac[0]]=0;own[M.hq[1]]=own[M.fac[1]]=1;
+  s={seed:'tutorial',gp:M.gp,mode:'tut',day:1,cur:0,funds:[0,0],own,units:units.map((u,k)=>({id:k+1,hp:10,d:0,...u})).concat([{id:90,t:'I',p:1,i:tIdx(7,0),hp:10,d:1}]),cap:{},nid:100,over:null,log:[],rc:0,eq:0,evs:[],...extra};
+  ui=blank();$('units').innerHTML='';
+}
+const R0=(x,y)=>({t:'I',p:0,i:tIdx(x,y)});
+const TSTEPS=[
+  {txt:'You run the <b class="p0t">Fangs</b>. The <b class="p1t">Saints</b> run the top of the city. You win by <b>taking their hideout</b> (the blue fort-shaped building at the top left), or by leaving them with no crew. If nobody manages that in 21 days, whoever holds more turf wins.',
+   set:()=>tutState([R0(5,6)]),next:1},
+  {txt:'<b>Moving.</b> Tap your runner (bottom right). The tiles it can reach light up. Tap one to walk there, then tap <b>Wait</b> to finish its move.',
+   set:()=>tutState([R0(5,6)]),hl:()=>[tIdx(5,6)],goal:()=>s.units[0].d&&s.units[0].i!==tIdx(5,6)},
+  {txt:'<b>Looking around.</b> Tap any tile to see what it is. Try the green <b>park</b> at the bottom left. Parks give cover (★★), so anyone standing in one takes less damage.',
+   set:()=>tutState([R0(5,6)]),hl:()=>[tIdx(1,7)],goal:()=>ui.info===tIdx(1,7)},
+  {txt:'<b>Taking turf.</b> Yellow buildings are <b>shops</b> nobody owns. Walk your runner onto the shop next to it, then tap <b>Capture</b>. Only runners can capture.',
+   set:()=>tutState([R0(5,6)]),hl:()=>[tIdx(4,6)],goal:()=>s.cap[tIdx(4,6)]||s.own[tIdx(4,6)]===0},
+  {txt:'A shop takes 20 points to capture, and a healthy runner knocks off 10 each turn. Tap <b>End turn</b>, then tap the runner and <b>Capture</b> again to finish the job.',
+   hl:()=>[tIdx(4,6)],goal:()=>s.own[tIdx(4,6)]===0},
+  {txt:'Nice, that shop is yours. Every building you hold pays <b>$1 at the start of your turn</b>, and your crew standing on your own buildings heal 2. Money buys more crew.',
+   next:1},
+  {txt:'<b>Recruiting.</b> Tap your <b>garage</b> (the left one of your two red buildings, flashing yellow), then pick the <b>bruiser</b> for $4. New crew can move from your next turn.',
+   set:()=>{tutState([],{funds:[6,0]})},hl:()=>[M.fac[0]],goal:()=>s.units.some(u=>u.p===0&&u.t==='T')},
+  {txt:'The four kinds of crew: <b>runner</b> $1, cheap, captures. <b>Ride</b> $2, a fast car. <b>Shooter</b> $3, hits from 2–3 tiles away. <b>Bruiser</b> $4, hits hardest. Tap the <b>?</b> button any time to see this again.',
+   next:1},
+  {txt:'<b>Fighting.</b> Your bruiser is next to a Saints runner. Tap the bruiser, tap it again to stay put, then tap the enemy in the yellow box. You’ll see the damage it could do. Tap the enemy again, or <b>Fire</b>.',
+   set:()=>tutState([{t:'T',p:0,i:tIdx(3,4)}]),then:()=>s.units.push({id:50,t:'I',p:1,i:tIdx(3,3),hp:10,d:0}),hl:()=>[tIdx(3,4)],goal:()=>{const e=s.units.find(u=>u.id===50);return!e||e.hp<10}},
+  {txt:'Every hit rolls a die: a <b>1</b> does 2 less damage and a <b>6</b> does 2 more. If the target survives and it’s right next to you, it hits back. Hurt units hit softer, and cover (★) cuts damage.',
+   next:1},
+  {txt:'<b>Shooters</b> hit from 2–3 tiles away and never take a hit back, but they can’t move and shoot in the same turn. Tap your shooter, tap it again to stay put, then fire at the runner two tiles away.',
+   set:()=>tutState([{t:'A',p:0,i:tIdx(0,3)}]),then:()=>s.units.push({id:51,t:'I',p:1,i:tIdx(2,3),hp:10,d:0}),hl:()=>[tIdx(0,3)],goal:()=>{const e=s.units.find(u=>u.id===51);return!e||e.hp<10}},
+  {txt:'<b>Rides</b> move 4 tiles, or <b>6 if they stay on streets</b> the whole way. Drive your car along the street to the far end.',
+   set:()=>tutState([{t:'R',p:0,i:tIdx(0,5)}]),hl:()=>[tIdx(6,5)],goal:()=>s.units[0].i===tIdx(6,5)},
+  {txt:'<b>Alleys</b> are the dark lanes with dots. Only people on foot can use them, so cars have to go the long way round. Walk your runner through the alley.',
+   set:()=>tutState([R0(3,4)]),hl:()=>[tIdx(5,4)],goal:()=>s.units[0].i===tIdx(5,4)},
+  {txt:'<b>Subway.</b> The teal <b>M</b> signs are linked. If a runner or shooter can reach one, the other one lights up too. Tap the far entrance (top right) to ride across.',
+   set:()=>tutState([R0(1,5)]),hl:()=>[tIdx(6,1)],goal:()=>s.units[0].i===tIdx(6,1)},
+  {txt:'<b>Purple high-rises</b> have the best cover (★★★★), but only people on foot can get in. Grey buildings and streets are ordinary ground. On days 7 and 14 the city throws an event (payday, police sweep, street party or subway strike), and a tag warns you the day before.',
+   set:()=>tutState([R0(5,3)]),next:1},
+  {txt:'<b>Winning.</b> Your runner has already done half the work on the Saints hideout. Tap the runner, tap it again to stay put, then <b>Capture</b> to take the hideout and win.',
+   set:()=>{tutState([R0(1,1)]);s.units[0].i=M.hq[1];s.cap[M.hq[1]]={p:10,u:1};s.units.find(u=>u.id===90).i=tIdx(7,3)},hl:()=>[M.hq[1]],goal:()=>s.over&&s.over.w===0},
+  {txt:'That’s everything. Online, send the invite link to a friend. While you wait for their move you can send taunts. Have fun running the city.',
+   next:1,last:1}
+];
+function startTut(){
+  leaveNet();setHash('');closeOv();M=tutMap();applyDims();groundFor=null;mod=modOf('tutorial');
+  tut={k:0,done:false};runStep();
+}
+function runStep(){
+  const st=TSTEPS[tut.k];tut.done=false;
+  if(st.set){st.set();if(st.then)st.then()}
+  render();if(st.set)wipe(0);
+}
+function tutAdvance(){if(!tut)return;if(tut.k>=TSTEPS.length-1){endTut();return}tut.k++;runStep()}
+function endTut(){tut=null;$('tut').hidden=true;fresh(TODAY,'hot',{sz:SIZE});render();menu()}
+function tutTick(){
+  const el=$('tut');if(!tut){el.hidden=true;return}
+  const st=TSTEPS[tut.k];el.hidden=false;
+  el.innerHTML=`<div class="tutbar"><span class="dim">Lesson ${tut.k+1} of ${TSTEPS.length}</span><button class="btn tb" data-a="tutskip">${st.last?'Close':'Skip tutorial'}</button></div><p>${st.txt}</p>${st.next?`<div class="row end"><button class="btn pri" data-a="tutnext">${st.last?'Play a game':'Next'}</button></div>`:tut.done?'<p class="ok">Done!</p>':''}`;
+  if(st.goal&&!tut.done&&st.goal()){tut.done=true;el.querySelector('p:last-of-type')?.insertAdjacentHTML('afterend','<p class="ok">Done!</p>');setTimeout(()=>{if(tut&&TSTEPS[tut.k]===st)tutAdvance()},1100)}
+}
+
 /* overlays */
 function ov(html){$('card').innerHTML=html;$('ov').hidden=false}
 function closeOv(){$('ov').hidden=true}
@@ -741,7 +822,7 @@ function menu(){
   pruneGames();
   ov(`<h2>regresswars</h2><p class="desc">A tiny turf war for two. Got an invite link? Just open it, you don’t need this menu.</p>
   <p class="dim" style="font-size:13px;margin:0 0 8px">Map size</p><div class="row sizes" style="margin-bottom:14px">${[[8,"Small"],[12,"Medium"],[16,"Large"]].map(([n,l])=>`<button class="btn${SIZE===n?" on":""}" data-a="sz:${n}" aria-pressed="${SIZE===n}">${l} ${n}×${n}</button>`).join("")}</div>
-  <div class="bl"><button class="btn pri" data-a="online">New online game</button><button class="btn" data-a="hot">Pass &amp; play</button></div>${gamesList()}<div class="sep" style="margin-top:20px"></div><p class="dim" style="font-size:13px;margin-bottom:8px">Testing</p><div class="row"><button class="btn" data-a="rand">Random map</button><a class="btn" href="picker.html">Tile picker</a></div>`);
+  <div class="bl"><button class="btn" data-a="tutorial">How to play</button><button class="btn pri" data-a="online">New online game</button><button class="btn" data-a="hot">Pass &amp; play</button></div>${gamesList()}<div class="sep" style="margin-top:20px"></div><p class="dim" style="font-size:13px;margin-bottom:8px">Testing</p><div class="row"><button class="btn" data-a="rand">Random map</button><a class="btn" href="picker.html">Tile picker</a></div>`);
 }
 function help(){
   const L=(k,t)=>`<span>${ICON[k]}${t}</span>`;
@@ -766,15 +847,18 @@ function act(a){
   else if(a==='fire'&&me&&ui.fc!=null)attack(me,unit(ui.fc));
   else if(a[0]==='b'&&a.length===2)build(a[1]);
   else if(a.startsWith('sz:')){SIZE=+a.slice(3);try{localStorage.setItem('rw:size',SIZE)}catch(e){}menu()}
-  else if(a==='hot'){leaveNet();setHash('');fresh(TODAY,'hot',{sz:SIZE});closeOv();render();wipe(0)}
-  else if(a==='rand'){leaveNet();setHash('');fresh(Math.floor(Math.random()*36**6).toString(36),'hot',{sz:SIZE});closeOv();render();wipe(0)}
-  else if(a==='online')newOnline(TODAY,{sz:SIZE});
+  else if(a==='hot'){tut=null;leaveNet();setHash('');fresh(TODAY,'hot',{sz:SIZE});closeOv();render();wipe(0)}
+  else if(a==='rand'){tut=null;leaveNet();setHash('');fresh(Math.floor(Math.random()*36**6).toString(36),'hot',{sz:SIZE});closeOv();render();wipe(0)}
+  else if(a==='online'){tut=null;newOnline(TODAY,{sz:SIZE})}
   else if(a==='copyout')copy($('codeOut').value,$('codeOut'));
   else if(a==='copyshare')copy(shareText(),null);
   else if(a==='rematch'){if(s.mode==='net')newOnline(s.seed,s.gp);else{fresh(s.seed,'hot',s.gp);render();wipe(0)}}
   else if(a==='menu')menu();
   else if(a==='help')help();
   else if(a==='close')closeOv();
+  else if(a==='tutorial')startTut();
+  else if(a==='tutnext')tutAdvance();
+  else if(a==='tutskip')endTut();
   else if(a==='evinfo'){const k=todayEv()||eventFor(s.day+1);if(k)toast(`${EVENTS[k].n}: ${EVENTS[k].d}`)}
   else if(a==='invite')invite();
   else if(a.startsWith('g:'))openOnline(a.slice(2));
