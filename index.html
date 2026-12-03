@@ -502,8 +502,8 @@ async function attack(a,d){
 }
 function capture(u){
   recMove(u);const i=u.i;let c=s.cap[i];if(!c||c.u!==u.id)c={p:CAPPTS,u:u.id};c.p-=u.hp;
-  if(c.p<=0){delete s.cap[i];s.own[i]=u.p;pushEv({k:'cap',i,left:0});u.d=1;ui=blank();flt(i,'Captured','y');if(M.t[i]==='H'){finish(u.p,'hq');return}render();return}
-  s.cap[i]=c;pushEv({k:'cap',i,left:c.p});flt(i,`${c.p} left`,'y');commit(u);
+  if(c.p<=0){delete s.cap[i];s.own[i]=u.p;pushEv({k:'cap',i,left:0});u.d=1;ui=blank();flt(i,'দখল!','y');if(M.t[i]==='H'){finish(u.p,'hq');return}render();return}
+  s.cap[i]=c;pushEv({k:'cap',i,left:c.p});flt(i,`${bn(c.p)} বাকি`,'y');commit(u);
 }
 function build(t){
   const i=ui.bld;if(i==null||unitAt(i)||s.funds[s.cur]<cost(t))return;
