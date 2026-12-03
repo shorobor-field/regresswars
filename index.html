@@ -2,15 +2,13 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
 <title>regresswars</title><link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=BDO+Grotesk:wght@400;500;700&family=Press+Start+2P&family=Silkscreen&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=BDO+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE  a pixel strategy map, quiet and dense like a handheld overworld
-   IDEA   1-bit-ish pixel sprites on pure black, white road arrows, chunky framed UI boxes
-   PICTURE the 8x10 map, black ground, pixel pines, peaks, waves and houses, team-coloured pieces
-   COLOUR black, white, grey frames #8a8a8a, red #e03c31 vs blue #3b8beb, yellow #f8d038 for targets
-   TYPE   Press Start 2P for titles and numbers, Silkscreen for controls, Pixelify Sans for prose
-   LAYOUT board centred, a status row and an action row beneath, framed dialogs */
-:root{color-scheme:dark;--bg:#000;--fg:#fff;--muted:#8a8a8a;--frame:#8a8a8a;--p0:#e03c31;--p1:#3b8beb;--ring:#f8d038;--cur:var(--p0);--oth:var(--p1);--shore:transparent;--done:#5a5a5a;
+/* VOICE  a matchbox-coloured tile game on a table, half digital, half paper
+   IDEA   cream tiles laid slightly off-grid, pieces and buttons as soft rounded cards
+   COLOUR paper #ece7dd, card #fffdf8, ink #1d1b20; blue #4d60a0 green #506c3a yellow #f8d05f pink #dd5163 red #cc3b33
+   TYPE   BDO Grotesk throughout; the logo is the only display type */
+:root{color-scheme:light;--bg:#ece7dd;--fg:#1d1b20;--muted:#7d756b;--frame:#1d1b20;--p0:#cc3b33;--p1:#4d60a0;--ring:#f8d05f;--pk:#dd5163;--gr:#506c3a;--card:#fffdf8;--cur:var(--p0);--oth:var(--p1);--shore:transparent;--done:#b3aa9a;
   --bw:min(calc(100svh - 160px),calc(100vw - 32px),620px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -70,7 +68,7 @@ svg[shape-rendering]{stroke:none}
 .wipe span{padding:14px 18px;background:#000!important;color:var(--fg);border:4px solid var(--cur);border-radius:10px;font:max(11px,3.4cqw)/1.2 "Press Start 2P",monospace;box-shadow:0 0 0 4px #000;opacity:0;transform:translateX(-60%)}
 .wipe.go span{animation:wipe 1.3s steps(12)}
 @keyframes wipe{0%{opacity:0;transform:translateX(-60%)}22%,74%{opacity:1;transform:none}100%{opacity:0;transform:translateX(60%)}}
-.bar{display:flex;align-items:center;gap:8px;min-height:34px;flex-wrap:wrap}
+.bar{display:flex;align-items:center;gap:6px;min-height:34px;flex-wrap:wrap}
 .bar .sp{flex:1}
 .chip{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 10px;border:3px solid #444;border-radius:8px;font:14px/1 Silkscreen,monospace;color:var(--muted)}
 .chip.on{color:var(--fg);border-color:var(--frame)}
@@ -125,19 +123,19 @@ a{color:inherit}
 /* ===== menu ===== */
 .ov:has(.card.mn){background:#ece7dd;padding:24px}
 .card.mn{background:none;border:0;box-shadow:none;padding:0;max-width:340px;font-family:"BDO Grotesk",system-ui,sans-serif;color:#1d1b20}
-.mn .logo{stroke:none;display:block;width:72%;margin:0 auto 10px;fill:#dd5263;transform:rotate(-1.5deg)}
+.mn .logo{stroke:none;display:block;width:72%;margin:0 auto 10px;fill:var(--pk);transform:rotate(-1.5deg)}
 .mn .tag{margin:0 0 34px;text-align:center;font:400 14px/1.3 "BDO Grotesk",sans-serif;color:#7d756b}
 .mn .lb{margin:0 0 10px 2px;font:500 12px/1 "BDO Grotesk",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#7d756b}
 .mn .sz{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:28px}
 .mn .sz .cd{aspect-ratio:1;display:grid;place-items:center;align-content:center;gap:4px;text-align:center}
 .mn .sz b{font:700 34px/1 "BDO Grotesk",sans-serif;letter-spacing:-.02em}
 .mn .sz small{font:400 12px/1 "BDO Grotesk",sans-serif;color:#7d756b}
-.mn .sz .on{background:#1d1b20;color:#fffdf8}.mn .sz .on small{color:#b9b1a6}
-.mn .play{display:flex;align-items:center;justify-content:space-between;width:100%;padding:20px 22px;background:#dd5263;color:#fffdf8;margin-bottom:12px}
+.mn .sz .on{background:var(--p1);color:#fffdf8}.mn .sz .on small{color:#d4d9ec}
+.mn .play{display:flex;align-items:center;justify-content:space-between;width:100%;padding:20px 22px;background:var(--p0);color:#fffdf8;margin-bottom:12px}
 .mn .play b{font:700 30px/1 "BDO Grotesk",sans-serif;letter-spacing:-.01em}
 .mn .play small{display:block;font:400 13px/1.2 "BDO Grotesk",sans-serif;opacity:.85;margin-top:5px}
 .mn .play svg{width:26px;height:30px;fill:currentColor;stroke:none;flex:none}
-.mn .howto{display:block;width:100%;padding:15px 22px;font:500 17px/1 "BDO Grotesk",sans-serif}
+.mn .howto{background:var(--ring);display:block;width:100%;padding:15px 22px;font:500 17px/1 "BDO Grotesk",sans-serif}
 
 /* Kenney tiles */
 body{background:#1a1420}
@@ -204,6 +202,79 @@ body{background:#1e1520}
 .c{transform:translate(var(--jx,0),var(--jy,0)) rotate(var(--jr,0deg)) scale(var(--js,1));border-radius:14%}
 .c::before,.c::after{border-radius:14%}
 .c .spr{border-radius:14%}
+/* ===== paper theme: ink on cream, matchbox colours, everything is a card ===== */
+body,body *{font-family:"BDO Grotesk",system-ui,sans-serif!important}
+body{background:var(--bg);color:var(--fg)}
+.num{font-size:1em;font-variant-numeric:tabular-nums;font-weight:500}
+.wrap{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0}
+.c.tC,.c.tX,.c.tH{background:var(--ring)!important;border-radius:13%}
+.c.tC.o0,.c.tX.o0,.c.tH.o0{background:var(--p0)!important}
+.c.tC.o1,.c.tX.o1,.c.tH.o1{background:var(--p1)!important}
+.c:focus-visible{outline:2px solid var(--fg);outline-offset:-2px;border-radius:13%}
+.rch::before{background:color-mix(in srgb,var(--cur) 26%,transparent);border-radius:13%;inset:0}
+.thr::before{background:color-mix(in srgb,var(--oth) 22%,transparent);border-radius:13%}
+.csel::before{inset:3%;border:3px solid var(--fg);border-radius:13%}
+.tgt::after{inset:3%;border:3px dashed var(--pk);border-radius:13%}
+.fc::after{background:color-mix(in srgb,var(--pk) 25%,transparent)}
+.hint::after{inset:3%;border:3px solid var(--pk);border-radius:13%}
+.c i{font-size:max(9px,2.3cqw);font-weight:700;color:var(--fg);background:var(--ring);border-radius:99px;padding:2px 5px;text-shadow:none;box-shadow:0 1px 2px rgb(40 28 20/.25);left:2%;top:2%}
+/* pieces: little cards standing on the tiles */
+.un .bob{width:82%;height:82%;background:var(--card);border-radius:22%;box-shadow:0 1px 1px rgb(40 28 20/.18),0 3px 6px -1px rgb(40 28 20/.28);display:grid;place-items:center}
+.un .bob .spr{width:92%;height:92%}
+.un.rdy .bob{animation:bob 1.1s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:none}50%{transform:translateY(-5%)}}
+.un.sel .bob{transform:translateY(-10%);box-shadow:0 2px 2px rgb(40 28 20/.15),0 10px 14px -3px rgb(40 28 20/.32)}
+.un.done .bob{background:#efe9dd;box-shadow:0 1px 1px rgb(40 28 20/.12)}
+.pips{right:2%;bottom:2%;width:32%;height:32%}
+.pips .spr{background-color:var(--fg);border-radius:30%}
+#arrow polyline{stroke:var(--fg);stroke-width:.11;stroke-linecap:round;stroke-linejoin:round}
+#arrow polygon{fill:var(--fg)}#arrow{filter:none}
+/* text bits on the board */
+.flt{font-size:max(13px,3.6cqw);font-weight:700;color:var(--fg);text-shadow:0 0 3px var(--card),0 0 3px var(--card),0 0 6px var(--card);animation-timing-function:ease-out}
+.flt.y{color:var(--pk)}
+.die{background:var(--card);color:var(--fg);border:0;outline:0;border-radius:22%;box-shadow:0 2px 4px rgb(40 28 20/.25),0 6px 12px -4px rgb(40 28 20/.3)}
+.die.lo{background:var(--p0);color:var(--card)}.die.hi{background:var(--ring);color:var(--fg)}
+.wipe span{background:var(--card)!important;color:var(--cur);border:0;border-radius:14px;box-shadow:0 2px 4px rgb(40 28 20/.15),0 12px 28px -6px rgb(40 28 20/.35);font-size:max(16px,4.4cqw);font-weight:700;padding:14px 22px;animation-timing-function:cubic-bezier(.3,.7,.4,1)}
+.bubble{background:var(--card);border:0;border-radius:14px;box-shadow:0 2px 4px rgb(40 28 20/.15),0 10px 24px -6px rgb(40 28 20/.35);font-size:max(15px,3.6cqw);font-weight:700}
+/* controls */
+.btn{font-size:15px;font-weight:500;background:var(--card);color:var(--fg);border:0;border-radius:11px;height:44px;padding:0 16px;
+  box-shadow:0 1px 1px rgb(40 28 20/.10),0 2px 4px rgb(40 28 20/.10),0 5px 12px -4px rgb(40 28 20/.14);transition:transform .16s cubic-bezier(.3,.7,.4,1),box-shadow .16s,background .16s}
+@media(hover:hover){.btn:hover:not(:disabled){transform:translateY(-2px);border-color:transparent;box-shadow:0 1px 1px rgb(40 28 20/.08),0 6px 10px rgb(40 28 20/.12),0 12px 22px -8px rgb(40 28 20/.22)}}
+.btn:active:not(:disabled){transform:none;box-shadow:0 1px 2px rgb(40 28 20/.14)}
+.btn:focus-visible{outline:2px solid var(--fg);outline-offset:3px}
+.btn:disabled{opacity:1;background:transparent;color:#aaa192;box-shadow:inset 0 0 0 1.5px #d6cebf}
+.btn.pri{background:var(--pk);color:var(--card)}
+@media(hover:hover){.btn.pri:hover:not(:disabled){background:var(--pk)}}
+.btn.pri:disabled{background:transparent;color:#aaa192}
+.btn.ic{padding:0 12px 0 6px;gap:4px;font-weight:700}
+.btn.tb{height:34px;font-size:13px;color:var(--muted)}
+.q{width:34px;height:34px;flex:none;border-radius:50%;font-weight:700;font-size:17px}
+@keyframes nudge{50%{background:var(--ring);color:var(--fg)}}
+.nudge{animation:nudge 1s ease-in-out infinite}
+.chip{height:30px;gap:6px;border:0;border-radius:99px;padding:0 11px;font-size:13px;white-space:nowrap;font-weight:500;color:var(--muted);background:transparent;box-shadow:inset 0 0 0 1.5px #d6cebf}
+.chip.on{color:var(--fg);background:var(--card);box-shadow:0 1px 1px rgb(40 28 20/.10),0 3px 8px -2px rgb(40 28 20/.18)}
+.chip .dot{width:10px;height:10px;border-radius:50%}
+.chip .you{font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 6px;border-radius:99px;background:var(--ring);color:var(--fg)}
+.chip.ev{color:var(--fg);background:var(--ring);box-shadow:none}
+.ctx{font-size:15px}
+.fcx{font-size:15px;font-weight:700;color:var(--pk)}
+.info{color:var(--muted);font-size:14px}.info b{color:var(--fg);font-weight:700}
+.dim{color:var(--muted)}
+/* dialogs */
+.ov{background:rgb(236 231 221/.78);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.card{background:var(--card);color:var(--fg);border:0;border-radius:18px;box-shadow:0 2px 4px rgb(40 28 20/.1),0 24px 48px -16px rgb(40 28 20/.35)}
+.card h2{font-size:24px;font-weight:700;text-transform:none;letter-spacing:-.01em;margin-bottom:10px}
+.card h2::after{display:none}
+.card .desc{color:var(--fg)}
+.card p.dim{color:var(--muted)}
+.sep{height:1.5px;background:#e6dfd2}
+.legend{color:var(--fg)}
+textarea{background:#f4efe5;color:var(--fg);border:0;border-radius:10px;font-size:13px}
+.toast{background:var(--fg);color:var(--card);border:0;border-radius:99px;padding:11px 18px;font-size:14px;box-shadow:0 8px 20px -6px rgb(40 28 20/.4)}
+.tut{background:var(--card);border:0;border-left:6px solid var(--ring);border-radius:14px;box-shadow:0 1px 1px rgb(40 28 20/.1),0 6px 16px -6px rgb(40 28 20/.22);padding:14px 16px}
+.legend .lg-alley{background:repeating-linear-gradient(90deg,#fbf7ee 0 3px,transparent 3px 6px) 0 11px/100% 3px no-repeat,linear-gradient(#b8ab95,#b8ab95) 0 5px/100% 2px no-repeat,linear-gradient(#b8ab95,#b8ab95) 0 17px/100% 2px no-repeat,#d6ccba;border-radius:4px}
+.tut .ok{color:var(--gr);font-weight:700;font-size:13px}
+.p0t{color:var(--p0)}.p1t{color:var(--p1)}
 @media(prefers-reduced-motion:reduce){.un.rdy .bob,.nudge,.die.roll,.shake{animation:none}.wipe.go span{animation-duration:.01s}}
 </style></head><body>
 <main id="main">
@@ -511,7 +582,7 @@ const FILL=d=>`<g fill="currentColor" stroke="none">${d}</g>`;
 /* graphics: Kenney "1-Bit Pack" (CC0), 49x22 tiles of 16px. Colour sheet for parks,
    tinted copies of the mono sheet for everything else. Grey = scenery, colour = it matters */
 const SC=49,SR=22,SHEET=new Image(),MONO=new Image();SHEET.src='onebit.png';MONO.src='onebit-mono.png';
-const TINT={r:'#e8473e',b:'#3fa7ee',n:'#f2e6cf',g:'#6f5f6e',w:'#fff4e0',y:'#f8d038',m:'#c58ee0',f:'#5f5868',s:'#4fd6d0',dt:'#5d6176',ds:'#6f5d5a',di:'#5e6257'};
+const TINT={r:'#cc3b33',b:'#4d60a0',n:'#f2e6cf',g:'#bdb3a3',w:'#fffdf8',y:'#1d1b20',m:'#8d8372',f:'#d8cebd',s:'#fffdf8',gr:'#506c3a',k:'#1d1b20',dt:'#5d6176',ds:'#6f5d5a',di:'#5e6257'};
 const TCV={};let tintCSS='';
 function buildTints(){
   if(!MONO.complete||!MONO.naturalWidth)return;
@@ -530,13 +601,13 @@ try{localStorage.removeItem('rw:tiles');const o=JSON.parse(localStorage.getItem(
     if(Array.isArray(o.F)&&o.F.filter(ok).length)TREES=o.F.filter(ok);if(Array.isArray(o.P)&&o.P.filter(ok).length)FILLER=o.P.filter(ok)}}catch(e){}
 const uid=(t,p,spent)=>UT[t]+'|'+(spent?'g':p===0?'r':'b');
 const usp=(t,p,spent)=>sp(UT[t],spent?'g':p===0?'r':'b');
-const ICON={L:`<span class="lg-alley"></span>`,W:`<span class="lg-rail"></span>`,B:`<span class="lg-rail x"></span>`,S:sp(929,'s'),P:sp(FILLER[0],'f'),F:sp(TREES[0]),M:sp(TOWER,'m'),C:sp(PROPT.C,'y'),X:sp(PROPT.X,'y'),H:sp(PROPT.H,'y'),I:usp('I',1),R:usp('R',1),T:usp('T',1),A:usp('A',1)};
+const ICON={L:`<span class="lg-alley"></span>`,W:`<span class="lg-rail"></span>`,B:`<span class="lg-rail x"></span>`,S:sp(929,'k'),P:sp(FILLER[0],'f'),F:sp(TREES[0],'gr'),M:sp(TOWER,'m'),C:sp(PROPT.C,'k'),X:sp(PROPT.X,'k'),H:sp(PROPT.H,'k'),I:usp('I',1),R:usp('R',1),T:usp('T',1),A:usp('A',1)};
 const dset=i=>M.dist?DISTRICTS[M.dist[i]].set:FILLER;
 const tileIcon=(t,i)=>{
-  if(t==='F')return sp(TREES[hash('f'+i)%TREES.length]);
+  if(t==='F')return sp(TREES[hash('f'+i)%TREES.length],'gr');
   if(t==='M')return sp(TOWER,'m');
   if(t==='S')return sp(929,'s');
-  if(PROPT[t]){const o=s.own[i],id=t==='C'?dset(i)[hash('b'+i)%dset(i).length]:PROPT[t];return sp(id,o===0?'r':o===1?'b':'y')}
+  if(PROPT[t]){const o=s.own[i],id=t==='C'?dset(i)[hash('b'+i)%dset(i).length]:PROPT[t];return sp(id,o===0||o===1?'w':'k')}
   return'';
 };
 let groundFor=null;
@@ -544,28 +615,28 @@ function drawGround(){
   const cv=$('ground');if(!cv||!M||!TCV.f)return;
   if(groundFor===M)return;groundFor=M;
   const G=document.createElement('canvas');G.width=W*16;G.height=H*16;
-  const g=G.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#16121a';g.fillRect(0,0,G.width,G.height);
+  const g=G.getContext('2d');g.imageSmoothingEnabled=false;g.fillStyle='#f6f0e4';g.fillRect(0,0,G.width,G.height);
   const blit=(src,id,dx,dy)=>g.drawImage(src,(id%SC)*16,((id/SC)|0)*16,16,16,dx,dy,16,16);
   const road=M.road||[],isR=(x,y)=>x>=0&&x<W&&y>=0&&y<H&&road[y*W+x];
   const rect=(c,x,y,w,h)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
   for(let i=0;i<N;i++){
     const[x,y]=xy(i),dx=x*16,dy=y*16,t=M.t[i];
     if(t==='P'&&road[i]){
-      rect('#24202a',dx,dy,16,16);
+      rect('#e2d9c9',dx,dy,16,16);
       const h=isR(x-1,y)||isR(x+1,y),v=isR(x,y-1)||isR(x,y+1);
-      if(h&&!v)for(let k=1;k<16;k+=5)rect('#5a5262',dx+k,dy+7,3,1);
-      else if(v&&!h)for(let k=1;k<16;k+=5)rect('#5a5262',dx+7,dy+k,1,3);
-      else if(h&&v){for(let k=2;k<14;k+=3){rect('#3a3442',dx+k,dy+1,1,2);rect('#3a3442',dx+k,dy+13,1,2)}}
-      if(!isR(x,y-1))rect('#3c3644',dx,dy,16,1);if(!isR(x,y+1))rect('#3c3644',dx,dy+15,16,1);
-      if(!isR(x-1,y))rect('#3c3644',dx,dy,1,16);if(!isR(x+1,y))rect('#3c3644',dx+15,dy,1,16);
-    }else if(t==='P'){const D=M.dist?DISTRICTS[M.dist[i]]:null,set=D?D.set:FILLER;rect(D?D.bg:'#2e2934',dx,dy,16,16);blit(D?TCV[D.k]:TCV.f,set[hash('b'+i)%set.length],dx,dy)}
+      if(h&&!v)for(let k=1;k<16;k+=5)rect('#fbf7ee',dx+k,dy+7,3,1);
+      else if(v&&!h)for(let k=1;k<16;k+=5)rect('#fbf7ee',dx+7,dy+k,1,3);
+      else if(h&&v){for(let k=2;k<14;k+=3){rect('#cfc4b2',dx+k,dy+1,1,2);rect('#cfc4b2',dx+k,dy+13,1,2)}}
+      if(!isR(x,y-1))rect('#e2d9c9',dx,dy,16,1);if(!isR(x,y+1))rect('#e2d9c9',dx,dy+15,16,1);
+      if(!isR(x-1,y))rect('#e2d9c9',dx,dy,1,16);if(!isR(x+1,y))rect('#e2d9c9',dx+15,dy,1,16);
+    }else if(t==='P'){const D=M.dist?DISTRICTS[M.dist[i]]:null,set=D?D.set:FILLER;rect('#f6f0e4',dx,dy,16,16);blit(D?TCV[D.k]:TCV.f,set[hash('b'+i)%set.length],dx,dy)}
     else if(t==='L'){const hz=(x>0&&(road[i-1]||M.t[i-1]==='L'))||(x<W-1&&(road[i+1]||M.t[i+1]==='L'));
-      rect('#1a161e',dx,dy,16,16);
-      if(hz){rect('#0c0a0f',dx,dy+4,16,8);rect('#2a2530',dx,dy+3,16,1);rect('#2a2530',dx,dy+12,16,1);for(let q=0;q<16;q+=4)rect('#5a5262',dx+q,dy+7,2,2)}
-      else{rect('#0c0a0f',dx+4,dy,8,16);rect('#2a2530',dx+3,dy,1,16);rect('#2a2530',dx+12,dy,1,16);for(let q=0;q<16;q+=4)rect('#5a5262',dx+7,dy+q,2,2)}}
-    else if(t==='F')rect('#1c2e20',dx,dy,16,16);
-    else if(t==='M')rect('#2c1f38',dx,dy,16,16);
-    else if(t==='S')rect('#0f2a2c',dx,dy,16,16);
+      rect('#d6ccba',dx,dy,16,16);
+      if(hz){rect('#c3b7a2',dx,dy+4,16,8);rect('#b8ab95',dx,dy+3,16,1);rect('#b8ab95',dx,dy+12,16,1);for(let q=0;q<16;q+=4)rect('#fbf7ee',dx+q,dy+7,2,2)}
+      else{rect('#c3b7a2',dx+4,dy,8,16);rect('#b8ab95',dx+3,dy,1,16);rect('#b8ab95',dx+12,dy,1,16);for(let q=0;q<16;q+=4)rect('#fbf7ee',dx+7,dy+q,2,2)}}
+    else if(t==='F')rect('#e4e6d3',dx,dy,16,16);
+    else if(t==='M')rect('#ebe3d4',dx,dy,16,16);
+    else if(t==='S')rect('#1d1b20',dx,dy,16,16);
     else if(t==='W'){rect('#1f1a22',dx,dy,16,16);
       const tr=(a,b)=>b>=0&&b<H&&(a<0||a>=W?b===y:(M.t[b*W+a]==='W'||M.t[b*W+a]==='B'));
       const L=tr(x-1,y),R=tr(x+1,y),DR=!R&&tr(x+1,y+1),UL=!L&&tr(x-1,y-1);
@@ -573,8 +644,8 @@ function drawGround(){
       if(L||(!R&&!UL))seg(0,8);if(R||(!L&&!DR))seg(8,16);
       const diag=(sx,sy)=>{for(let k=0;k<8;k++){rect('#5a3f33',dx+sx+k-1,dy+sy+k-1,3,3);}for(let k=0;k<9;k++){rect('#9a8f9c',dx+sx+k+2,dy+sy+k-2,1,1);rect('#9a8f9c',dx+sx+k-2,dy+sy+k+2,1,1)}};
       if(DR)diag(8,8);if(UL)diag(0,0)}
-    else if(t==='B'){rect('#24202a',dx,dy,16,16);rect('#9a8f9c',dx,dy+5,16,1);rect('#9a8f9c',dx,dy+10,16,1);for(let k=0;k<16;k+=4){rect('#f8d038',dx+k,dy+1,2,2);rect('#120e16',dx+k+2,dy+1,2,2);rect('#f8d038',dx+k,dy+13,2,2);rect('#120e16',dx+k+2,dy+13,2,2)}}
-    else rect('#120e16',dx,dy,16,16);
+    else if(t==='B'){rect('#e2d9c9',dx,dy,16,16);rect('#9a8f9c',dx,dy+5,16,1);rect('#9a8f9c',dx,dy+10,16,1);for(let k=0;k<16;k+=4){rect('#f8d038',dx+k,dy+1,2,2);rect('#120e16',dx+k+2,dy+1,2,2);rect('#f8d038',dx+k,dy+13,2,2);rect('#120e16',dx+k+2,dy+13,2,2)}}
+    else rect('#f6f0e4',dx,dy,16,16);
   }
   composeTiles(cv,G);
 }
@@ -588,10 +659,10 @@ function composeTiles(cv,G){
   for(let pass=0;pass<2;pass++)for(let i=0;i<N;i++){
     const[x,y]=xy(i),j=jit(i),cx=(x+.5+j.x)*T,cy=(y+.5+j.y)*T,sz=T*j.k,gap=T-sz,hs=sz/2;
     c.save();c.translate(cx,cy);c.rotate(j.r*Math.PI/180);
-    if(pass===0){c.fillStyle='rgb(0 0 0/.55)';rr(-hs,-hs+T*.025,sz,sz,R);c.fill();c.restore();continue}
+    if(pass===0){c.fillStyle='rgb(70 52 34/.16)';rr(-hs,-hs+T*.03,sz,sz,R);c.fill();c.fillStyle='rgb(70 52 34/.10)';rr(-hs-T*.01,-hs+T*.06,sz+T*.02,sz,R);c.fill();c.restore();continue}
     rr(-hs,-hs,sz,sz,R);c.save();c.clip();
     c.drawImage(B,x*T+gap/2,y*T+gap/2,sz,sz,-hs,-hs,sz,sz);
-    c.fillStyle=j.l>0?`rgb(255 245 230/${(j.l*.04).toFixed(3)})`:`rgb(0 0 0/${(-j.l*.07).toFixed(3)})`;c.fillRect(-hs,-hs,sz,sz);
+    c.fillStyle=j.l>0?`rgb(255 255 255/${(j.l*.10).toFixed(3)})`:`rgb(90 70 40/${(-j.l*.06).toFixed(3)})`;c.fillRect(-hs,-hs,sz,sz);
     c.restore();
     c.restore();
   }
@@ -824,11 +895,11 @@ const TSTEPS=[
    hl:()=>[tIdx(4,6)],goal:()=>s.own[tIdx(4,6)]===0},
   {txt:'Nice, that shop is yours. Every building you hold pays <b>$1 at the start of your turn</b>, and your crew standing on your own buildings heal 2. Money buys more crew.',
    next:1},
-  {txt:'<b>Recruiting.</b> Tap your <b>garage</b> (the left one of your two red buildings, flashing yellow), then pick the <b>bruiser</b> for $4. New crew can move from your next turn.',
+  {txt:'<b>Recruiting.</b> Tap your <b>garage</b> (the left one of your two red buildings, flashing pink), then pick the <b>bruiser</b> for $4. New crew can move from your next turn.',
    set:()=>{tutState([],{funds:[6,0]})},hl:()=>[M.fac[0]],goal:()=>s.units.some(u=>u.p===0&&u.t==='T')},
   {txt:'The four kinds of crew: <b>runner</b> $1, cheap, captures. <b>Ride</b> $2, a fast car. <b>Grenadier</b> $3, hits from 2–3 tiles away. <b>Bruiser</b> $4, hits hardest. Tap the <b>?</b> button any time to see this again.',
    next:1},
-  {txt:'<b>Fighting.</b> Your bruiser is next to a Saints runner. Tap the bruiser, tap it again to stay put, then tap the enemy in the yellow box. You’ll see the damage it could do. Tap the enemy again, or <b>Fire</b>.',
+  {txt:'<b>Fighting.</b> Your bruiser is next to a Saints runner. Tap the bruiser, tap it again to stay put, then tap the enemy in the pink dashed box. You’ll see the damage it could do. Tap the enemy again, or <b>Fire</b>.',
    set:()=>tutState([{t:'T',p:0,i:tIdx(3,4)}]),then:()=>s.units.push({id:50,t:'I',p:1,i:tIdx(3,3),hp:10,d:0}),hl:()=>[tIdx(3,4)],goal:()=>{const e=s.units.find(u=>u.id===50);return!e||e.hp<10}},
   {txt:'Every hit rolls a die: a <b>1</b> does 2 less damage and a <b>6</b> does 2 more. If the target survives and it’s right next to you, it hits back. Hurt units hit softer, and cover (★) cuts damage.',
    next:1},
