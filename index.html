@@ -210,7 +210,9 @@ const cleanGp=g=>{const o={};for(const[k,,lo,hi]of GPDEF){const v=Math.round(+((
 /* map generation: build the top half, then mirror it so both sides are equal */
 function path(t,mt,a,b){const seen=new Set([a]),q=[a];while(q.length){const i=q.shift();if(i===b)return true;for(const j of nb(i))if(!seen.has(j)&&MC[mt][t[j]]!=null){seen.add(j);q.push(j)}}return false}
 const LAYOUTS=[['organic','Organic streets',.35],['grid','Grid',.25],['ring','Ring road',.2],['avenue','Main avenue',.2]];
-const DISTRICTS=[{n:'Downtown',set:[1032,1033,1034,1035,1036,939,938,843,845],bg:'#2b2a36',k:'dt'},{n:'Suburbs',set:[931,932,980,981,982,984,1029,1030,1031,986,987],bg:'#2f2a2a',k:'ds'},{n:'Industrial',set:[885,886,887,888,889,890,894,895,838,839,841,844,848,892,893],bg:'#2a2c28',k:'di'}];
+/* districts use the same grey buildings; what differs is which ones and what goes where:
+   downtown = tall blocks + high-rises, suburbs = houses + parks, industrial = mixed blocks + alleys */
+const DISTRICTS=[{n:'Downtown',set:[1032,1033,1034,1035,1036,938,939],bg:'#2e2934',k:'f'},{n:'Suburbs',set:[1030,1031,981,983,984,986,987,988],bg:'#2e2934',k:'f'},{n:'Industrial',set:[1030,1031,1032,1033,1034,1035,1036,938,981,983,984,939,986,987,988],bg:'#2e2934',k:'f'}];
 function gen(seed,gp,strict){
   gp=cleanGp(gp);
   let pick=mul(hash(seed+'|layout'))(),layout=LAYOUTS[0][0];for(const[n,,w]of LAYOUTS){if(pick<w){layout=n;break}pick-=w}
@@ -272,7 +274,8 @@ function gen(seed,gp,strict){
     /* alleys: short foot-only cuts through blocks, joining two streets; same number each half */
     const blockOk=i=>t[i]==='P'&&!road[i];
     for(const half of [top,i=>!top(i)]){let placed=0,tr=0;
-      while(placed<2&&tr++<200){const i0=ri(N);if(!half(i0)||!blockOk(i0))continue;const[x,y]=xy(i0),hz=r()<.5,len=1+ri(3);
+      const ind=[];for(let i=0;i<N;i++)if(half(i)&&dist_[i]===2&&blockOk(i))ind.push(i);
+      while(placed<2&&tr++<200){const i0=ind.length&&tr<120&&r()<.75?ind[ri(ind.length)]:ri(N);if(!half(i0)||!blockOk(i0))continue;const[x,y]=xy(i0),hz=r()<.5,len=1+ri(3);
         const cells=[];for(let q=0;q<len;q++){const xx=hz?x+q:x,yy=hz?y:y+q;if(!inB(xx,yy))break;cells.push(id(xx,yy))}
         if(cells.length<len||!cells.every(j=>half(j)&&blockOk(j)&&!nb(j).some(n2=>t[n2]==='L')))continue;
         const[ax,ay]=xy(cells[0]),[bx,by]=xy(cells[cells.length-1]);const e1=hz?[ax-1,ay]:[ax,ay-1],e2=hz?[bx+1,by]:[bx,by+1];
