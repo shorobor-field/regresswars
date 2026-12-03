@@ -493,10 +493,7 @@ const sp=(id,k)=>`<span class="spr sk-${k||'c'}" style="background-position:${(i
 const UT={I:471,R:45,A:222,T:466};
 const PROPT={C:1029,X:1034,H:935};
 let TREES=[52,101,102],FILLER=[1030,1031,1032,1033,1034,1035,1036,938,981,983,984,939,986,987,988],TOWER=1032;
-/* tile picker overrides (picker.html writes these) */
-try{localStorage.removeItem('rw:tiles');const o=JSON.parse(localStorage.getItem('rw:tiles2')||'null'),ok=v=>Number.isInteger(v)&&v>=0&&v<SC*SR;
-  if(o){for(const k in UT)if(ok(o[k]))UT[k]=o[k];for(const k in PROPT)if(ok(o[k]))PROPT[k]=o[k];if(ok(o.M))TOWER=o.M;
-    if(Array.isArray(o.F)&&o.F.filter(ok).length)TREES=o.F.filter(ok);if(Array.isArray(o.P)&&o.P.filter(ok).length)FILLER=o.P.filter(ok)}}catch(e){}
+try{localStorage.removeItem('rw:tiles');localStorage.removeItem('rw:tiles2')}catch(e){}
 const uid=(t,p,spent)=>UT[t]+'|'+(spent?'g':p===0?'r':'b');
 const usp=(t,p,spent)=>sp(UT[t],spent?'g':p===0?'r':'b');
 const ICON={L:`<span class="lg-alley"></span>`,W:`<span class="lg-rail"></span>`,B:`<span class="lg-rail x"></span>`,S:sp(929,'s'),P:sp(FILLER[0],'f'),F:sp(TREES[0]),M:sp(TOWER,'m'),C:sp(PROPT.C,'y'),X:sp(PROPT.X,'y'),H:sp(PROPT.H,'y'),I:usp('I',1),R:usp('R',1),T:usp('T',1),A:usp('A',1)};
@@ -665,11 +662,7 @@ async function pruneGames(){
   const {data,error}=await c.from('games').select('id,state').in('id',ids);if(error||!data)return;
   const live=new Set(data.filter(r=>!(r.state&&r.state.ov)).map(r=>r.id)),g=myGames();let changed=false;
   for(const id of ids)if(!live.has(id)){delete g[id];changed=true}
-  if(changed){LS.set('rw:games',g);const el=$('card')&&$('card').querySelector('.games');if(el){el.previousElementSibling?.remove();el.outerHTML=gamesList()}}
-}
-function gamesList(){
-  const g=Object.entries(myGames()).sort((a,b)=>b[1].t-a[1].t).slice(0,5);
-  return g.length?`<p class="dim" style="margin:20px 0 8px;font-size:13px">Your games</p><div class="row games">${g.map(([id,v])=>`<button class="btn" data-a="g:${esc(id)}"><span class="dot" style="background:var(--p${v.seat})"></span>${esc(id)}</button>`).join('')}</div>`:'';
+  if(changed)LS.set('rw:games',g);
 }
 async function newOnline(seed,gp){
   const c=sbc();if(!c){toast('Can’t reach the server');return}
@@ -820,9 +813,9 @@ function closeOv(){$('ov').hidden=true}
 let SIZE=(()=>{try{const v=+localStorage.getItem('rw:size');return[8,12,16].includes(v)?v:12}catch(e){return 12}})();
 function menu(){
   pruneGames();
-  ov(`<h2>regresswars</h2><p class="desc">A tiny turf war for two. Got an invite link? Just open it, you don’t need this menu.</p>
+  ov(`<h2>regresswars</h2>
   <p class="dim" style="font-size:13px;margin:0 0 8px">Map size</p><div class="row sizes" style="margin-bottom:14px">${[[8,"Small"],[12,"Medium"],[16,"Large"]].map(([n,l])=>`<button class="btn${SIZE===n?" on":""}" data-a="sz:${n}" aria-pressed="${SIZE===n}">${l} ${n}×${n}</button>`).join("")}</div>
-  <div class="bl"><button class="btn" data-a="tutorial">How to play</button><button class="btn pri" data-a="online">New online game</button><button class="btn" data-a="hot">Pass &amp; play</button></div>${gamesList()}<div class="sep" style="margin-top:20px"></div><p class="dim" style="font-size:13px;margin-bottom:8px">Testing</p><div class="row"><button class="btn" data-a="rand">Random map</button><a class="btn" href="picker.html">Tile picker</a></div>`);
+  <div class="bl"><button class="btn" data-a="tutorial">How to play</button><button class="btn pri" data-a="online">New online game</button><button class="btn" data-a="hot">Pass &amp; play</button></div>`);
 }
 function help(){
   const L=(k,t)=>`<span>${ICON[k]}${t}</span>`;
@@ -835,7 +828,7 @@ function help(){
   <p class="dim" style="font-size:12px;margin-bottom:6px">Art: <a href="https://kenney.nl/assets/1-bit-pack">1-Bit Pack</a> by Kenney (CC0).</p>
   <p class="dim" style="font-size:13px;margin-bottom:6px">Map: ${esc((LAYOUTS.find(l=>l[0]===M.layout)||[0,"City"])[1])}${M.dnames?" · "+esc(M.dnames.join(", ")):""}</p>
   <p class="dim num" style="font-size:12px">Score ${score(0)}–${score(1)} · map ${esc(s.seed)}</p>
-  <div class="row end">${net&&net.seat===0&&net.t1?'<button class="btn" data-a="invite">Invite link</button>':''}${!net?'<button class="btn" data-a="rand">Random map</button>':''}<button class="btn" data-a="menu">Menu</button><button class="btn pri" data-a="close">Close</button></div>`);
+  <div class="row end">${net&&net.seat===0&&net.t1?'<button class="btn" data-a="invite">Invite link</button>':''}<button class="btn" data-a="menu">Menu</button><button class="btn pri" data-a="close">Close</button></div>`);
 }
 let tt;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,1600)}
 
@@ -874,7 +867,7 @@ $('board').addEventListener('pointermove',e=>{
 $('board').addEventListener('pointerleave',()=>{if(ui.ph==='sel'){ui.hov=null;drawArrow(null)}});
 $('endBtn').addEventListener('click',endTurn);
 window.addEventListener('hashchange',()=>{const x=location.hash.slice(1),L=parseLink(x);if(L&&(!net||net.id!==L.id||(L.token&&L.token!==net.token)))openOnline(x)});
-document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea')||!s)return;if(e.key==='Escape'){if(!$('ov').hidden){if(!$('card').querySelector('[data-a=hot],[data-a=play]'))closeOv();return}back()}else if(e.key==='e'&&$('ov').hidden)endTurn()});
+let cheat='';document.addEventListener('keydown',e=>{if(!e.target.matches('input,textarea')&&e.key.length===1){cheat=(cheat+e.key.toLowerCase()).slice(-6);if(cheat==='random'){cheat='';act('rand');return}}if(e.target.matches('input,textarea')||!s)return;if(e.key==='Escape'){if(!$('ov').hidden){if(!$('card').querySelector('[data-a=hot],[data-a=play]'))closeOv();return}back()}else if(e.key==='e'&&$('ov').hidden)endTurn()});
 
 function start(data){
   const h=location.hash.slice(1);
