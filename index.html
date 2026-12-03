@@ -2,7 +2,7 @@
 <html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
 <title>regress</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=Hind+Siliguri:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE  a pixel strategy map, quiet and dense like a handheld overworld
    IDEA   1-bit-ish pixel sprites on pure black, white road arrows, chunky framed UI boxes
@@ -207,7 +207,7 @@ body{background:#0b0a0c}
 .legend img.lgi{object-fit:contain}
 @media(prefers-reduced-motion:reduce){.un .flip{transition:none}}
 /* ===== xerox chrome: plain boxes with a slight wobble (tape is only for streets), sticker team chips ===== */
-:root{--ui:"Hind Siliguri",sans-serif;--bn:Subha,"Hind Siliguri",sans-serif;--paper:#ece6d6;--ink:#0b0a0c;--box:#2b292e;
+:root{--ui:Subha,"Hind Siliguri",sans-serif;--bn:Subha,"Hind Siliguri",sans-serif;--paper:#ece6d6;--ink:#0b0a0c;--box:#2b292e;
   --wob:polygon(2px 0,100% 2px,calc(100% - 1px) 100%,0 calc(100% - 2px))}
 body{font-family:var(--ui);background:linear-gradient(rgb(11 10 12/.9),rgb(11 10 12/.9)),url(art/city-full.png) center/cover fixed #0b0a0c}
 .num{font:400 1.25em/1 var(--bn)}
@@ -259,6 +259,8 @@ body{font-family:var(--ui);background:linear-gradient(rgb(11 10 12/.9),rgb(11 10
 .tut .btn{background:#3d3a40;color:#eee}
 .tut .p0t{color:#b8221c}.tut .p1t{color:#1a52b4}
 .legend{color:#d9d4cc;font-size:15px}
+/* one typeface for everything */
+body,body *:not(svg):not(svg *){font-family:Subha,"Hind Siliguri",sans-serif!important}
 @media(prefers-reduced-motion:reduce){.nudge{animation:none}}
 </style></head><body>
 <main id="main">
@@ -628,7 +630,7 @@ function cellArt(g,t,i,dx,dy,o,dim){
   else if(t==='H')printInk(g,IMG.flag,o>=0?TEAMC[o]:'#9a9a9a',cx,cy,.76);
   else if(t==='X'){g.imageSmoothingEnabled=false;const im=tyres(o),w=im.width*CELL/96,h=im.height*CELL/96;g.drawImage(im,Math.round(cx-w/2),Math.round(cy-h/2),w,h)}
 }
-/* streets: one-colour strips along straight runs, square ends, slight wobble; laid at 50% */
+/* streets: one-colour strips along straight runs, square ends, slight wobble; laid at 85% */
 function runsOf(ok){const runs=[];
   for(let y=0;y<H;y++){let a=-1;for(let x=0;x<=W;x++){const on=x<W&&ok(x,y)&&(ok(x-1,y)||ok(x+1,y));if(on&&a<0)a=x;if(!on&&a>=0){runs.push([a,y,x-1,y]);a=-1}}}
   for(let x=0;x<W;x++){let a=-1;for(let y=0;y<=H;y++){const on=y<H&&ok(x,y)&&(ok(x,y-1)||ok(x,y+1));if(on&&a<0)a=y;if(!on&&a>=0){runs.push([x,a,x,y-1]);a=-1}}}
@@ -655,8 +657,8 @@ function drawGround(){
   runsOf(isL).map(([x0,y0,x1,y1])=>y0===y1?[x0-(isR(x0-1,y0)?1:0),y0,x1+(isR(x1+1,y1)?1:0),y1]:[x0,y0-(isR(x0,y0-1)?1:0),x1,y1+(isR(x1,y1+1)?1:0)])
     .forEach((r,k)=>strip(lg,r,sd+'l'+k,{wd:.3,fill:'#525252',ext:-CELL/2,tilt:.03}));
   runsOf(isR).forEach((r,k)=>strip(lg,r,sd+'r'+k,{wd:.7,fill:'#6e6e6e',tilt:.02}));
-  /* streets are drawn opaque into their own layer, then laid on at half strength: crossings never double up */
-  g.globalAlpha=.5;g.drawImage(lay,0,0);g.globalAlpha=1;
+  /* streets are drawn opaque into their own layer, then laid on at 85%: crossings never double up */
+  g.globalAlpha=.85;g.drawImage(lay,0,0);g.globalAlpha=1;
 }
 const tileIcon=()=> '';
 
@@ -687,7 +689,7 @@ function legendIcon(t){if(LGI[t])return LGI[t];if(!ready)return'<span class="lgi
   if(!parkG)tintPark();if(!CP)CP=perm(144,'legend');if(!PP)PP=perm(24,'legend');
   const c=document.createElement('canvas');c.width=c.height=CELL;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
   cellArt(g,t,5,0,0,t==='X'||t==='H'?1:t==='C'?-1:-1,.25);
-  g.globalAlpha=.5;if(t==='P')strip(g,[0,0,0,0],'lg',{wd:.7,fill:'#6e6e6e',ext:6});
+  g.globalAlpha=.85;if(t==='P')strip(g,[0,0,0,0],'lg',{wd:.7,fill:'#6e6e6e',ext:6});
   if(t==='L')strip(g,[0,0,0,0],'lg',{wd:.3,fill:'#525252',ext:6});g.globalAlpha=1;
   return LGI[t]=`<img class="lgi" alt="" src="${c.toDataURL()}">`}
 const ICON=new Proxy({},{get:(_,k)=>legendIcon(k)});
