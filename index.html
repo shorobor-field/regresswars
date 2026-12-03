@@ -879,33 +879,45 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden){if(unseen
 setInterval(()=>{if(net&&net.turn!==net.seat&&!document.hidden)refetch()},15000);
 
 /* tutorial: a hand-made 8x8 block and a run of short lessons, each finished by doing the thing */
-const TMAP=['FHX=..C.','...=..S.','========','.C.=..F.','...=L=..','========','.S.=C...','.F.XH...'];
-const tIdx=(x,y)=>y*8+x;
+/* the tutorial city, 12x12 like every real map. = street, L alley, C shop, X garage, H hideout, S metro (the two are mirror pairs), F park */
+const TMAP=['FHX=....=.C.',
+            '...=.F..=S..',
+            '.C.=..C.=...',
+            '============',
+            '...=....=.F.',
+            '.C.=....=...',
+            '...=LL===.C.',
+            '...=....=...',
+            '============',
+            '...=.C..=...',
+            '..S=..F.=.C.',
+            '.F.=....=XH.'];
+const tIdx=(x,y)=>y*12+x;
 let tut=null;
 function tutMap(){
-  setDims(8);const t=[],road=[];
+  setDims(12);const t=[],road=[];
   TMAP.forEach(row=>[...row].forEach(ch=>{if(ch==='='){t.push('P');road.push(1)}else{t.push(ch==='.'?'P':ch);road.push(0)}}));
   const props=[];t.forEach((v,i)=>{if(T[v].prop)props.push(i)});
-  return{t,road,hq:[tIdx(4,7),tIdx(1,0)],fac:[tIdx(3,7),tIdx(2,0)],props,gp:{sz:8},layout:'tutorial',dist:Array(64).fill(0),dnames:['মতিঝিল']};
+  return{t,road,hq:[tIdx(10,11),tIdx(1,0)],fac:[tIdx(9,11),tIdx(2,0)],props,gp:{sz:12},layout:'tutorial',dist:Array(144).fill(0),dnames:[]};
 }
 function tutState(units,extra){
   const own=Array(N).fill(-2);for(const i of M.props)own[i]=-1;
   own[M.hq[0]]=own[M.fac[0]]=0;own[M.hq[1]]=own[M.fac[1]]=1;
-  s={seed:'tutorial',gp:M.gp,mode:'tut',day:1,cur:0,funds:[0,0],own,units:units.map((u,k)=>({id:k+1,hp:10,d:0,...u})).concat([{id:90,t:'I',p:1,i:tIdx(7,0),hp:10,d:1}]),cap:{},nid:100,over:null,log:[],rc:0,eq:0,evs:[],...extra};
+  s={seed:'tutorial',gp:M.gp,mode:'tut',day:1,cur:0,funds:[0,0],own,units:units.map((u,k)=>({id:k+1,hp:10,d:0,...u})).concat([{id:90,t:'I',p:1,i:tIdx(11,0),hp:10,d:1}]),cap:{},nid:100,over:null,log:[],rc:0,eq:0,evs:[],...extra};
   ui=blank();$('units').innerHTML='';
 }
 const R0=(x,y)=>({t:'I',p:0,i:tIdx(x,y)});
 const TSTEPS=[
   {txt:'তুমি <b class="p0t">ক্লাব</b> (লাল)। জিততে হইলে <b>ফেডারেশনের আস্তানা দখল করো</b> (নীল পতাকা, উপরে বামে), নাইলে ওদের সব লোক সাফ করো। ২১ দিন পর যার এলাকা বেশি, সে জিতে।',
-   set:()=>tutState([R0(5,6)]),next:1},
+   set:()=>tutState([R0(6,9)]),next:1},
   {txt:'<b>চলো।</b> তোমার গুন্ডারে টাপ দাও, দাগ কাটা একটা ঘরে টাপ দাও, তারপর <b>থামো</b>।',
-   set:()=>tutState([R0(5,6)]),hl:()=>[tIdx(5,6)],goal:()=>s.units[0].d&&s.units[0].i!==tIdx(5,6)},
+   set:()=>tutState([R0(6,9)]),hl:()=>[tIdx(6,9)],goal:()=>s.units[0].d&&s.units[0].i!==tIdx(6,9)},
   {txt:'<b>দেখো।</b> যেকোনো ঘরে টাপ দিলে বুঝবা ওইটা কী। <b>পার্ক</b>-টা ট্রাই করো: আড়াল [sh2] মানে ওইখানে মাইর কম লাগে।',
-   set:()=>tutState([R0(5,6)]),hl:()=>[tIdx(1,7)],goal:()=>ui.info===tIdx(1,7)},
+   set:()=>tutState([R0(6,9)]),hl:()=>[tIdx(6,10)],goal:()=>ui.info===tIdx(6,10)},
   {txt:'<b>দখল।</b> সাদামাটা ধূসর <b>৳ দোকান</b> কারো না; দখলি দোকান গ্যাংয়ের রঙে রাঙানো। পাশেরটায় হাঁইটা যাও আর <b>দখল</b> চাপো। খালি গুন্ডারাই দখল করে।',
-   set:()=>tutState([R0(5,6)]),hl:()=>[tIdx(4,6)],goal:()=>s.cap[tIdx(4,6)]||s.own[tIdx(4,6)]===0},
+   set:()=>tutState([R0(6,9)]),hl:()=>[tIdx(5,9)],goal:()=>s.cap[tIdx(5,9)]||s.own[tIdx(5,9)]===0},
   {txt:'দোকান নিতে লাগে ২০; তাজা গুন্ডা দানে ১০ করে নেয়। <b>দান শেষ</b> করো, তারপর আবার <b>দখল</b>।',
-   hl:()=>[tIdx(4,6)],goal:()=>s.own[tIdx(4,6)]===0},
+   hl:()=>[tIdx(5,9)],goal:()=>s.own[tIdx(5,9)]===0},
   {txt:'এখন এইটা তোমার। প্রতিটা বিল্ডিং দানে <b>৳১ চাঁদা</b> দেয়, আর তোমার বিল্ডিংয়ে থাকা লোক ২ করে সারে।',
    next:1},
   {txt:'<b>লোক ভাড়া।</b> তোমার <b>গ্যারেজ</b>-এ টাপ দাও (ঝিলমিল করতেছে), একটা <b>ডন</b> নাও (৳৪)। পরের দানে চলতে পারবে।',
@@ -913,21 +925,21 @@ const TSTEPS=[
   {txt:'লোকজন: <b>গুন্ডা</b> ৳১, দখল করে। <b>হুন্ডা</b> ৳২, টাইনা চলে। <b>বোমাবাজ</b> ৳৩, দূর থেকা মারে। <b>ডন</b> ৳৪, সবচেয়ে জোরে মারে। <b>?</b> চাপলে যখন খুশি এইটা দেখবা।',
    next:1},
   {txt:'<b>মারো।</b> ডনরে টাপ দাও, জায়গায় থাকতে আবার টাপ দাও, তারপর দাগ দেওয়া বক্সের শত্রুরে টাপ দিয়া মাইর কত হবে দেখো। আবার টাপ দাও, নাইলে <b>মারো</b>।',
-   set:()=>tutState([{t:'T',p:0,i:tIdx(3,4)}]),then:()=>s.units.push({id:50,t:'I',p:1,i:tIdx(3,3),hp:10,d:0}),hl:()=>[tIdx(3,4)],goal:()=>{const e=s.units.find(u=>u.id===50);return!e||e.hp<10}},
+   set:()=>tutState([{t:'T',p:0,i:tIdx(3,5)}]),then:()=>s.units.push({id:50,t:'I',p:1,i:tIdx(3,4),hp:10,d:0}),hl:()=>[tIdx(3,5)],goal:()=>{const e=s.units.find(u=>u.id===50);return!e||e.hp<10}},
   {txt:'প্রতিটা মাইরে ছক্কা গড়ায়: <b>১</b> = −২, <b>৬</b> = +২। পাশে থাকা যে বাঁইচা যায়, সে পাল্টা মারে। আহত লোক আস্তে মারে; আড়াল [sh1] মাইর কমায়।',
    next:1},
   {txt:'<b>বোমাবাজ</b> ২–৩ ঘর দূর থেকা মারে, পাল্টা মাইর খায় না, কিন্তু এক দানে চলা আর মারা দুইটা পারে না। জায়গায় থাইকা গুন্ডারে বোমা মারো।',
-   set:()=>tutState([{t:'A',p:0,i:tIdx(0,3)}]),then:()=>s.units.push({id:51,t:'I',p:1,i:tIdx(2,3),hp:10,d:0}),hl:()=>[tIdx(0,3)],goal:()=>{const e=s.units.find(u=>u.id===51);return!e||e.hp<10}},
+   set:()=>tutState([{t:'A',p:0,i:tIdx(0,4)}]),then:()=>s.units.push({id:51,t:'I',p:1,i:tIdx(2,4),hp:10,d:0}),hl:()=>[tIdx(0,4)],goal:()=>{const e=s.units.find(u=>u.id===51);return!e||e.hp<10}},
   {txt:'<b>হুন্ডা</b> ৪ ঘর যায়, পুরাটা <b>রাস্তায় থাকলে ৬</b>। শেষ মাথা পর্যন্ত টান দাও।',
-   set:()=>tutState([{t:'R',p:0,i:tIdx(0,5)}]),hl:()=>[tIdx(6,5)],goal:()=>s.units[0].i===tIdx(6,5)},
+   set:()=>tutState([{t:'R',p:0,i:tIdx(0,8)}]),hl:()=>[tIdx(6,8)],goal:()=>s.units[0].i===tIdx(6,8)},
   {txt:'<b>গলি</b> (চিকন কালো টেপ): খালি পায়ে, আড়াল ভালো, গলি থেকা মারলে +২। ভিতর দিয়া হাঁটো।',
-   set:()=>tutState([R0(3,4)]),hl:()=>[tIdx(5,4)],goal:()=>s.units[0].i===tIdx(5,4)},
+   set:()=>tutState([R0(3,6)]),hl:()=>[tIdx(6,6)],goal:()=>s.units[0].i===tIdx(6,6)},
   {txt:'<b>মেট্রো।</b> হাঁইটা একটা নীলচে <b>ট্রেনের সাইন</b>-এ গেলে অন্যটা জ্বইলা উঠে। উপরে ডানে চইলা যাও।',
-   set:()=>tutState([R0(1,5)]),hl:()=>[tIdx(6,1)],goal:()=>s.units[0].i===tIdx(6,1)},
+   set:()=>tutState([R0(2,8)]),hl:()=>[tIdx(9,1)],goal:()=>s.units[0].i===tIdx(9,1)},
   {txt:'ধূসর পাড়া সাধারণ জমি [sh1]। দিন ৭ আর ১৪-তে একটা ঘটনা ঘটে (বেতনের দিন, পুলিশ রেইড, পহেলা বৈশাখ, মেট্রোতে হামলা), আগের দিন জানায়া দেয়।',
-   set:()=>tutState([R0(5,3)]),next:1},
+   set:()=>tutState([R0(5,4)]),next:1},
   {txt:'<b>জিতো।</b> তোমার গুন্ডা অর্ধেক ঢুইকা গেছে ওদের আস্তানায়। জায়গায় থাকো আর <b>দখল</b> চাপো।',
-   set:()=>{tutState([R0(1,1)]);s.units[0].i=M.hq[1];s.cap[M.hq[1]]={p:10,u:1};s.units.find(u=>u.id===90).i=tIdx(7,3)},hl:()=>[M.hq[1]],goal:()=>s.over&&s.over.w===0},
+   set:()=>{tutState([R0(1,1)]);s.units[0].i=M.hq[1];s.cap[M.hq[1]]={p:10,u:1};s.units.find(u=>u.id===90).i=tIdx(10,5)},hl:()=>[M.hq[1]],goal:()=>s.over&&s.over.w===0},
   {txt:'এইটুকুই। দোস্তরে ইনভাইট লিংক পাঠাও আর শহর চালাও।',
    next:1,last:1}
 ];
