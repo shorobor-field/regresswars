@@ -225,6 +225,37 @@ main{grid-template-columns:min(calc(var(--bw) + 40px),calc(100vw - 16px))}
 .f3{transform:rotateY(90deg) translateZ(max(15px,3.75cqw))}.f4{transform:rotateY(-90deg) translateZ(max(15px,3.75cqw))}
 .f5{transform:rotateX(90deg) translateZ(max(15px,3.75cqw))}.f2{transform:rotateX(-90deg) translateZ(max(15px,3.75cqw))}
 #sndBtn{font-size:16px}
+.frame-bot{gap:2px;justify-content:space-between;left:12px;right:12px;bottom:3px;height:26px}
+.sq{flex:1;height:18px;min-width:0;background:#fffaf0;border:2px solid #120c14;margin-left:-2px;display:grid;place-items:center;font:12px/1 sans-serif;color:#120c14}
+.sq.past{background:#d8c9a4}
+.sq.star{background:#f8d038}
+.sq.star.past{background:#c9a92e}
+.sq.now{box-shadow:inset 0 0 0 2px #fffaf0}
+.pawn{position:absolute;top:50%;width:14px;height:14px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #120c14;box-shadow:0 2px 0 #120c14;transition:left .35s ease}
+.pawn.p0{background:#e8473e}.pawn.p1{background:#3fa7ee}.pawn.px{background:#7d727e}
+.coins{display:inline-block;position:relative;width:12px;height:14px;margin-right:2px}
+.coins i{position:absolute;left:0;bottom:calc(var(--q)*2px);width:12px;height:5px;border-radius:50%;background:#f8d038;box-shadow:0 1px 0 #8a6a10,0 0 0 1px #120c14}
+.chips{position:absolute;left:1%;bottom:6%;width:26%;height:60%;pointer-events:none;z-index:1}
+.chips em{position:absolute;left:0;bottom:calc(var(--q)*16%);width:100%;height:22%;border-radius:50%;border:1.5px solid #120c14;box-shadow:0 1px 0 #120c14}
+.chips em.c0{background:#e8473e}.chips em.c1{background:#3fa7ee}
+.flag{position:absolute;right:6%;top:4%;width:22%;height:30%;pointer-events:none;border-left:2px solid #120c14}
+.flag::after{content:'';position:absolute;left:0;top:0;width:90%;height:55%;clip-path:polygon(0 0,100% 50%,0 100%);background:currentColor}
+.flag.f0{color:#e8473e}.flag.f1{color:#3fa7ee}
+.evcard{position:absolute;inset:0;display:grid;place-items:center;z-index:4;pointer-events:none;perspective:700px}
+.evcard[hidden]{display:none}
+.ecard{position:relative;width:min(56%,240px);aspect-ratio:5/7;transform-style:preserve-3d;transform:rotateY(180deg) translateY(30%);opacity:0}
+.evcard.go .ecard{animation:eflip 3.3s cubic-bezier(.3,.7,.3,1) forwards}
+@keyframes eflip{0%{opacity:0;transform:rotateY(180deg) translateY(40%) scale(.8)}18%{opacity:1;transform:rotateY(180deg) translateY(0) scale(1)}34%{transform:rotateY(0)}85%{opacity:1;transform:rotateY(0)}100%{opacity:0;transform:rotateY(0) translateY(-20%) scale(.9)}}
+.eback,.efront{position:absolute;inset:0;border-radius:10px;border:3px solid #120c14;backface-visibility:hidden;box-shadow:0 10px 0 rgb(0 0 0/.35)}
+.eback{transform:rotateY(180deg);background:repeating-linear-gradient(45deg,#e8473e 0 8px,#f8d038 8px 16px,#2fa84f 16px 24px,#3fa7ee 24px 32px)}
+.efront{background:#fffaf0;color:#120c14;display:grid;grid-template-rows:auto 1fr auto auto;justify-items:center;padding:10px 12px;text-align:center}
+.efront .edays{font:10px "Press Start 2P",monospace;color:#7a6a58}
+.efront .eart{font:600 clamp(40px,12cqw,72px)/1 "Press Start 2P",monospace;align-self:center}
+.e-pay{color:#2fa84f}.e-sweep{color:#3fa7ee}.e-party{color:#e8473e}.e-strike{color:#4fb0a8}
+.efront b{font:12px/1.4 "Press Start 2P",monospace;text-transform:uppercase}
+.efront p{margin:6px 0 0;font:14px/1.3 "Pixelify Sans",sans-serif}
+.c i.chips{top:auto;font:inherit}
+.c b.flag{bottom:auto;font:inherit}
 @media(prefers-reduced-motion:reduce){.un.rdy .bob,.nudge,.die.roll,.shake{animation:none}.wipe.go span{animation-duration:.01s}}
 </style></head><body>
 <main id="main">
@@ -239,8 +270,9 @@ main{grid-template-columns:min(calc(var(--bw) + 40px),calc(100vw - 16px))}
     <div class="layer" id="fx"></div>
     <div class="wipe" id="wipe"><span></span></div>
     <div class="bubble" id="bubble" hidden></div>
+    <div class="evcard" id="evcard" hidden></div>
   </div>
-  <div class="frame-bot"><span class="p0t">FANGS</span><i>vs</i><span class="p1t">SAINTS</span></div>
+  <div class="frame-bot" id="track" aria-label="Day track"></div>
   </div>
   <div class="bar"><span id="stat" style="display:contents"></span><span class="sp"></span><button class="btn q" data-a="snd" id="sndBtn" aria-label="Sound" title="Sound and vibration"></button><button class="btn q" data-a="help" aria-label="Rules">?</button></div>
   <div class="act"><div class="ctx" id="ctx" aria-live="polite"></div><button class="btn pri" id="endBtn">End turn</button></div>
@@ -403,7 +435,8 @@ function startTurn(quiet){
     if(ev==='sweep'&&M.road&&M.road[u.i]&&M.t[u.i]==='P')u.hp=Math.max(1,u.hp-1)}
   if(!quiet){wipe(p);SFX.swish();if(inc>0)setTimeout(SFX.coin,350)}
 }
-function wipe(p){const w=$('wipe'),sp=w.firstElementChild;sp.textContent=`Day ${s.day} · ${P[p]}${todayEv()?' · '+EVENTS[todayEv()].n:''}`;sp.style.background=`var(--p${p})`;w.classList.remove('go');void w.offsetWidth;w.classList.add('go')}
+function eventCard(k){const c=$('evcard');if(!c||!k)return;const E=EVENTS[k],G={pay:'৳',sweep:'!',party:'♪',strike:'M'}[k];c.innerHTML=`<div class="ecard"><div class="eback"></div><div class="efront"><span class="edays">Day ${s.day}</span><span class="eart e-${k}">${G}</span><b>${E.n}</b><p>${E.d}</p></div></div>`;c.hidden=false;c.classList.remove('go');void c.offsetWidth;c.classList.add('go');try{SFX.swish();setTimeout(SFX.swish,420)}catch(e){}clearTimeout(c._t);c._t=setTimeout(()=>{c.hidden=true},3400)}
+function wipe(p){if(p===0&&todayEv())setTimeout(()=>eventCard(todayEv()),1200);const w=$('wipe'),sp=w.firstElementChild;sp.textContent=`Day ${s.day} · ${P[p]}${todayEv()?' · '+EVENTS[todayEv()].n:''}`;sp.style.background=`var(--p${p})`;w.classList.remove('go');void w.offsetWidth;w.classList.add('go')}
 function endTurn(){
   if(!canAct())return;resetUI();const p=s.cur;
   if(s.mode!=='tut'&&!s.units.some(u=>u.p===p)){finish(1-p,'rout');return}
@@ -634,6 +667,16 @@ function shore(i){
   return sh.length?` style="box-shadow:${sh.join(',')}"`:'';
 }
 /* pieces are printed card tokens: team disc, icon on top, a notch cut in the rim for every 2 hp lost */
+function capMark(i){const c=s.cap[i];if(!c)return'';const u=unit(c.u),n=Math.max(1,Math.round((CAPPTS-c.p)/5));return`<i class="chips" title="${c.p}/20 left">${Array.from({length:n},(_,q)=>`<em class="c${u?u.p:0}" style="--q:${q}"></em>`).join('')}</i>`}
+let trackDay=0;
+function drawTrack(){
+  const el=$('track');if(!el||!s)return;const cap=dayCap(),d=Math.min(s.day,cap);
+  if(el.children.length!==cap)el.innerHTML=Array.from({length:cap},(_,k)=>`<span class="sq" data-d="${k+1}"></span>`).join('')+'<span class="pawn"></span>';
+  [...el.querySelectorAll('.sq')].forEach(q=>{const n=+q.dataset.d,ev=eventFor(n);q.className='sq'+(n<d?' past':'')+(n===d?' now':'')+(ev?' star':'');q.title=ev?`Day ${n}: ${EVENTS[ev].n}`:`Day ${n}`;q.textContent=ev?'★':''});
+  const pw=el.querySelector('.pawn'),sq=el.querySelector(`.sq[data-d="${d}"]`);
+  if(sq){pw.style.left=(sq.offsetLeft+sq.offsetWidth/2)+'px';pw.className='pawn p'+(s.over?'x':s.cur);if(trackDay&&trackDay!==d&&pw.animate)pw.animate([{transform:'translate(-50%,-50%)'},{transform:'translate(-50%,-140%)'},{transform:'translate(-50%,-50%)'}],{duration:380});trackDay=d}
+}
+function coins(n){const k=Math.min(6,n);return`<span class="coins">${Array.from({length:k},(_,q)=>`<i style="--q:${q}"></i>`).join('')}</span>`}
 function tokenHTML(t,p,spent,hp){
   const n=Math.min(5,Math.ceil((10-hp)/2)),ang=[-56,-28,0,28,56].slice(0,n);
   return`<span class="tok ${spent?'tg':p===0?'t0':'t1'}">${sp(UT[t],spent?'g':'w')}${ang.map(a=>`<i class="notch" style="--a:${a}deg"></i>`).join('')}</span>`;
@@ -642,7 +685,7 @@ function pipsHTML(hp){return hp>=10?'':sp(868+Math.max(0,Math.min(9,hp)),'w')}
 function infoHTML(i){
   if(i==null||!M)return'';const t=M.t[i],u=unitAt(i),D=M.dist?DISTRICTS[M.dist[i]].n:'';
   const name=t==='P'?(M.road&&M.road[i]?'Street':'Block'):T[t].n[0].toUpperCase()+T[t].n.slice(1);
-  const notes={L:'on foot only, ambush: +2 damage when attacking from here',M:'on foot only, slow',F:'slows rides',S:'walk in, come out at the other M',H:'lose it, lose the game',X:'recruit here',C:'pays $1 a turn'};
+  const notes={L:'on foot only, ambush: +2 damage when attacking from here',M:'on foot only, slow',F:'slows rides',S:'walk in, come out at the other M',H:'lose it, lose the game',X:'recruit here',C:'pays ৳1 a turn'};
   let o=`<b>${name}</b>${t==='P'||t==='C'?' · '+D:''} · cover ${'★'.repeat(def(i))||'none'}`;
   if(notes[t])o+=` · ${notes[t]}`;if(t==='P'&&M.road&&M.road[i])o+=' · rides +2';
   if(T[t].prop)o+=` · ${s.own[i]<0?'nobody’s':P[s.own[i]]+'’'}`;
@@ -655,7 +698,7 @@ function ctxHTML(){
   if(net&&!s.over&&!canAct())return`<span class="dim">${net.seat<0?'Watching':'Waiting for '+P[s.cur]+'…'}</span>${infoHTML(ui.info)}`;
   if(s.over){const o=s.over;
     return`<span class="p${o.w}t" style="font-weight:600">${o.w<0?'Draw':P[o.w]+' wins'}</span><button class="btn" data-a="copyshare">Copy result</button><button class="btn" data-a="rematch">Rematch</button><button class="btn" data-a="menu">Menu</button>`}
-  if(ui.ph==='bld')return Object.keys(U).map(k=>`<button class="btn ic" data-a="b${k}" aria-label="${U[k].n} $${cost(k)}" title="${U[k].n}" ${s.funds[p]<cost(k)?'disabled':''}>${usp(k,p)}${cost(k)}</button>`).join('');
+  if(ui.ph==='bld')return Object.keys(U).map(k=>`<button class="btn ic" data-a="b${k}" aria-label="${U[k].n} ৳${cost(k)}" title="${U[k].n}" ${s.funds[p]<cost(k)?'disabled':''}>${usp(k,p)}৳${cost(k)}</button>`).join('');
   if(ui.ph==='sel')return'<button class="btn" data-a="back">Back</button>';
   if(!ui.ph||ui.ph==='thr')return infoHTML(ui.info);
   if(ui.ph==='moved'&&me){
@@ -680,7 +723,7 @@ function render(){
     if(tgU.has(i))cls+=ui.fc!=null&&unit(ui.fc)?.i===i?' tgt fc':' tgt';
     if((me&&me.i===i&&(ui.ph==='sel'||ui.ph==='moved'))||(ui.ph==='bld'&&ui.bld===i))cls+=' csel';
     if(tut&&TSTEPS[tut.k].hl&&TSTEPS[tut.k].hl().includes(i))cls+=' hint';
-    h+=`<button class="${cls}" data-i="${i}"${shore(i)} aria-label="${ti.n}${u?`, ${P[u.p]} ${U[u.t].n} ${u.hp}`:''}">${tileIcon(t,i)}${s.cap[i]?`<i>${s.cap[i].p}</i>`:''}</button>`;
+    h+=`<button class="${cls}" data-i="${i}"${shore(i)} aria-label="${ti.n}${u?`, ${P[u.p]} ${U[u.t].n} ${u.hp}`:''}">${tileIcon(t,i)}${capMark(i)}${T[t].prop&&s.own[i]>=0?`<b class="flag f${s.own[i]}"></b>`:''}</button>`;
   }
   $('board').innerHTML=h;
   const layer=$('units'),seen=new Set(),mine=!net||net.seat===s.cur;
@@ -697,7 +740,8 @@ function render(){
   }
   for(const el of [...layer.children])if(!seen.has(+el.dataset.u)&&!el.classList.contains('gone')){el.classList.add('gone');setTimeout(()=>el.remove(),320)}
   drawArrow(ui.ph==='sel'&&ui.hov!=null&&ui.reach.has(ui.hov)&&ui.hov!==ui.from?pathTo(ui.reach,ui.from,ui.hov):null);
-  $('stat').innerHTML=[0,1].map(p=>`<span class="chip p${p}${s.cur===p&&!s.over?' on':''}"><span class="dot"></span>${P[p]} <span class="num">$${s.funds[p]}</span>${net&&net.seat===p?'<span class="you">you</span>':''}</span>`).join('')+`<span class="chip"><span class="num">Day ${Math.min(s.day,dayCap())}/${dayCap()}</span></span>`+(()=>{const e=todayEv(),n=eventFor(s.day+1),k=e||n;return k&&!s.over?`<button class="chip ev" data-a="evinfo">${e?'Today':'Tomorrow'}: ${EVENTS[k].n}</button>`:''})()+(strikeOn()&&todayEv()!=='strike'?'<span class="chip">Subway shut</span>':'');
+  drawTrack();
+  $('stat').innerHTML=[0,1].map(p=>`<span class="chip p${p}${s.cur===p&&!s.over?' on':''}"><span class="dot"></span>${P[p]} ${coins(s.funds[p])}<span class="num">৳${s.funds[p]}</span>${net&&net.seat===p?'<span class="you">you</span>':''}</span>`).join('')+`<span class="chip"><span class="num">Day ${Math.min(s.day,dayCap())}/${dayCap()}</span></span>`+(()=>{const e=todayEv(),n=eventFor(s.day+1),k=e||n;return k&&!s.over?`<button class="chip ev" data-a="evinfo">${e?'Today':'Tomorrow'}: ${EVENTS[k].n}</button>`:''})()+(strikeOn()&&todayEv()!=='strike'?'<span class="chip">Subway shut</span>':'');
   $('ctx').innerHTML=ctxHTML();
   {const tb=$('taunts'),on=!!(net&&net.seat>=0);tb.hidden=!on;if(on&&!tb.children.length)tb.innerHTML=TAUNTS.map((t,k)=>`<button class="btn tb" data-a="t:${k}">${t}</button>`).join('')}
   const eb=$('endBtn');eb.disabled=!canAct();
@@ -853,11 +897,11 @@ const TSTEPS=[
    set:()=>tutState([R0(5,6)]),hl:()=>[tIdx(4,6)],goal:()=>s.cap[tIdx(4,6)]||s.own[tIdx(4,6)]===0},
   {txt:'A shop takes 20 points to capture, and a healthy runner knocks off 10 each turn. Tap <b>End turn</b>, then tap the runner and <b>Capture</b> again to finish the job.',
    hl:()=>[tIdx(4,6)],goal:()=>s.own[tIdx(4,6)]===0},
-  {txt:'Nice, that shop is yours. Every building you hold pays <b>$1 at the start of your turn</b>, and your crew standing on your own buildings heal 2. Money buys more crew.',
+  {txt:'Nice, that shop is yours. Every building you hold pays <b>৳1 at the start of your turn</b>, and your crew standing on your own buildings heal 2. Money buys more crew.',
    next:1},
-  {txt:'<b>Recruiting.</b> Tap your <b>garage</b> (the left one of your two red buildings, flashing yellow), then pick the <b>bruiser</b> for $4. New crew can move from your next turn.',
+  {txt:'<b>Recruiting.</b> Tap your <b>garage</b> (the left one of your two red buildings, flashing yellow), then pick the <b>bruiser</b> for ৳4. New crew can move from your next turn.',
    set:()=>{tutState([],{funds:[6,0]})},hl:()=>[M.fac[0]],goal:()=>s.units.some(u=>u.p===0&&u.t==='T')},
-  {txt:'The four kinds of crew: <b>runner</b> $1, cheap, captures. <b>Ride</b> $2, a fast car. <b>Grenadier</b> $3, hits from 2–3 tiles away. <b>Bruiser</b> $4, hits hardest. Tap the <b>?</b> button any time to see this again.',
+  {txt:'The four kinds of crew: <b>runner</b> ৳1, cheap, captures. <b>Ride</b> ৳2, a fast car. <b>Grenadier</b> ৳3, hits from 2–3 tiles away. <b>Bruiser</b> ৳4, hits hardest. Tap the <b>?</b> button any time to see this again.',
    next:1},
   {txt:'<b>Fighting.</b> Your bruiser is next to a Saints runner. Tap the bruiser, tap it again to stay put, then tap the enemy in the yellow box. You’ll see the damage it could do. Tap the enemy again, or <b>Fire</b>.',
    set:()=>tutState([{t:'T',p:0,i:tIdx(3,4)}]),then:()=>s.units.push({id:50,t:'I',p:1,i:tIdx(3,3),hp:10,d:0}),hl:()=>[tIdx(3,4)],goal:()=>{const e=s.units.find(u=>u.id===50);return!e||e.hp<10}},
@@ -910,10 +954,10 @@ function help(){
   const L=(k,t)=>`<span>${ICON[k]}${t}</span>`;
   ov(`<h2>Rules</h2>
   <p class="desc">Take their hideout, or leave them with no crew at the end of their turn. Otherwise the most rep after day ${dayCap()} wins (3 per spot you hold plus your crew).</p>
-  <p class="dim">Every spot you hold pays $1 a turn and patches your crew up by 2. Only runners take spots. Grenadiers hit from 2–3 tiles away, never after moving. Rides get +2 move if they stay on streets the whole way. Alleys are shortcuts for runners and grenadiers only, give strong cover (★★★), and anyone attacking from an alley does +2 damage. Runners and grenadiers who can reach a subway entrance can come out of the other one in the same move. Every hit rolls a d6: 1 is −2 damage, 6 is +2. Days 7 and 14 bring a city event (payday, police sweep, street party or subway strike), shown the day before.</p>
+  <p class="dim">Every spot you hold pays ৳1 a turn and patches your crew up by 2. Only runners take spots. Grenadiers hit from 2–3 tiles away, never after moving. Rides get +2 move if they stay on streets the whole way. Alleys are shortcuts for runners and grenadiers only, give strong cover (★★★), and anyone attacking from an alley does +2 damage. Runners and grenadiers who can reach a subway entrance can come out of the other one in the same move. Every hit rolls a d6: 1 is −2 damage, 6 is +2. Days 7 and 14 bring a city event (payday, police sweep, street party or subway strike), shown the day before.</p>
   <div class="sep"></div>
   <div class="legend">${L('P','Streets &amp; blocks ★')}${L('F','Park ★★')}${L('M','High-rise ★★★★')}${L('S','Subway')}${L('L','Alley ★★★ (on foot only, ambush +2)')}${L('C','Shop ★★★')}${L('X','Garage ★★★')}${L('H','Hideout ★★★★')}</div>
-  <div class="legend">${Object.keys(U).map(k=>L(k,`${U[k].n[0].toUpperCase()+U[k].n.slice(1)} $${cost(k)}`)).join('')}</div>
+  <div class="legend">${Object.keys(U).map(k=>L(k,`${U[k].n[0].toUpperCase()+U[k].n.slice(1)} ৳${cost(k)}`)).join('')}</div>
   <p class="dim" style="font-size:12px;margin-bottom:6px">Art: <a href="https://kenney.nl/assets/1-bit-pack">1-Bit Pack</a> by Kenney (CC0).</p>
   <p class="dim" style="font-size:13px;margin-bottom:6px">Map: ${esc((LAYOUTS.find(l=>l[0]===M.layout)||[0,"City"])[1])}${M.dnames?" · "+esc(M.dnames.join(", ")):""}</p>
   <p class="dim num" style="font-size:12px">Score ${score(0)}–${score(1)} · map ${esc(s.seed)}</p>
