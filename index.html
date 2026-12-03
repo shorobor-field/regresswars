@@ -115,6 +115,15 @@ textarea{font:13px/1.4 "Pixelify Sans",monospace;width:100%;background:#000;colo
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000;color:#fff;border:3px solid var(--frame);border-radius:8px;padding:10px 14px;font:14px Silkscreen,monospace;z-index:6}
 a{color:inherit}
 
+/* ===== cardboard buttons: a flat printed face on a corrugated edge, pressed = edge squashes ===== */
+@property --dp{syntax:'<length>';inherits:true;initial-value:0px}
+.cb{--d:8px;--dp:var(--d);position:relative;transform:translate(calc(var(--d) - var(--dp)),calc(var(--d) - var(--dp)));transition:--dp .09s ease-out,transform .09s ease-out;-webkit-tap-highlight-color:transparent}
+.cb::before,.cb::after{content:'';position:absolute;pointer-events:none}
+.cb::before{left:0;top:100%;width:calc(100% + var(--dp));height:var(--dp);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='65' height='60'%3E%3Crect width='65' height='60' fill='%235b3e21'/%3E%3Crect y='13' width='65' height='34' fill='%23140b0b'/%3E%3Cpath d='M2 13V47M3 14L64 46' stroke='%235b3e21' stroke-width='4' fill='none'/%3E%3C/svg%3E") 0 0/calc(var(--d)*65/60) var(--d);clip-path:polygon(0 0,calc(100% - var(--dp)) 0,100% 100%,var(--dp) 100%)}
+.cb::after{left:100%;top:0;width:var(--dp);height:calc(100% + var(--dp));background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='65'%3E%3Crect width='60' height='65' fill='%235b3e21'/%3E%3Crect x='13' width='34' height='65' fill='%23140b0b'/%3E%3Cpath d='M13 2H47M14 3L46 64' stroke='%235b3e21' stroke-width='4' fill='none'/%3E%3C/svg%3E") 0 0/var(--d) calc(var(--d)*65/60);clip-path:polygon(0 0,100% var(--dp),100% 100%,0 calc(100% - var(--dp)))}
+.cb:hover{--dp:calc(var(--d)*.8)}
+.cb.on{--dp:calc(var(--d)*.3)}
+.cb:active{--dp:calc(var(--d)*.12)}
 /* ===== menu: matchbox label (mockup 720x1046 units, 1cqw = 7.2 units) ===== */
 .ov:has(.card.mb){background:#000}
 .card.mb{background:none;border:0;box-shadow:none;padding:0;max-width:none;width:min(360px,78vw,calc((100svh - 150px)*.62))}
@@ -126,12 +135,12 @@ a{color:inherit}
 .mk-in .logo{position:absolute;left:50%;top:6.1cqw;width:54cqw;transform:translateX(-50%);fill:var(--r)}
 .mk-row{display:flex;gap:2.78cqw;margin-top:3.33cqw;align-items:flex-start}
 .mk-row .sp{flex:1}
-.mk-k{width:16.8cqw;aspect-ratio:1;border:0;padding:0;background:var(--r);color:var(--b);font:400 11cqw/1 Atma,sans-serif;display:grid;place-items:center;cursor:pointer}
+.mk-k{--d:2.27cqw;width:16.8cqw;aspect-ratio:1;border:0;padding:0;background:var(--r);color:var(--b);font:400 11cqw/1 Atma,sans-serif;display:grid;place-items:center;cursor:pointer}
 .mk-k span{transform:translateY(-.06em)}
 .mk-k.on{background:var(--b);color:var(--r)}
 .mk-k svg{width:35%;fill:var(--b);transform:translateX(4%)}
 .mk-k:focus-visible,.mk-more button:focus-visible,.mk-more a:focus-visible{outline:2px dashed var(--c);outline-offset:3px}
-.mk-lb{display:flex;justify-content:space-between;font:400 6.5cqw/1 "BDO Grotesk",sans-serif;margin-top:1.6cqw;letter-spacing:-.01em}
+.mk-lb{display:flex;justify-content:space-between;font:400 6.5cqw/1 "BDO Grotesk",sans-serif;margin-top:3.9cqw;letter-spacing:-.01em}
 .mk-more{margin-top:9cqw;display:flex;flex-wrap:wrap;gap:1.5cqw 4cqw;font:400 max(13px,3.9cqw)/1.2 "BDO Grotesk",sans-serif;opacity:.7}
 .mk-more button,.mk-more a{font:inherit;color:var(--r);background:none;border:0;padding:0;cursor:pointer;text-decoration:none}
 .mk-more button:hover,.mk-more a:hover{text-decoration:underline}
@@ -849,9 +858,9 @@ function menu(){
   const sz=[[8,'s','small'],[12,'m','medium'],[16,'l','large']];
   ov(`<div class="mk">
   <div class="mk-box"><div class="mk-in"><div class="mk-dome"></div><div class="mk-band"></div>${LOGO}</div></div>
-  <div class="mk-row">${sz.map(([n,l,w])=>`<button class="mk-k${SIZE===n?' on':''}" data-a="sz:${n}" aria-pressed="${SIZE===n}" aria-label="${w} map, ${n} by ${n}"><span>${l}</span></button>`).join('')}<i class="sp"></i><button class="mk-k" data-a="online" aria-label="play online"><svg viewBox="0 0 42 52"><path d="M0 0L42 26L0 52Z"/></svg></button></div>
+  <div class="mk-row">${sz.map(([n,l,w])=>`<button class="mk-k cb${SIZE===n?' on':''}" data-a="sz:${n}" aria-pressed="${SIZE===n}" aria-label="${w} map, ${n} by ${n}"><span>${l}</span></button>`).join('')}<i class="sp"></i><button class="mk-k cb" data-a="online" aria-label="play online"><svg viewBox="0 0 42 52"><path d="M0 0L42 26L0 52Z"/></svg></button></div>
   <div class="mk-lb"><span>map size</span><span>play</span></div>
-  <div class="mk-more"><button data-a="tutorial">how to play</button><button data-a="hot">pass &amp; play</button><button data-a="rand">random map</button><a href="picker.html">tile picker</a>${gamesList()}</div>
+  <div class="mk-more"><button data-a="tutorial">how to play</button>${gamesList()}</div>
   </div>`,'mb');
 }
 function help(){
@@ -865,7 +874,7 @@ function help(){
   <p class="dim" style="font-size:12px;margin-bottom:6px">Art: <a href="https://kenney.nl/assets/1-bit-pack">1-Bit Pack</a> by Kenney (CC0).</p>
   <p class="dim" style="font-size:13px;margin-bottom:6px">Map: ${esc((LAYOUTS.find(l=>l[0]===M.layout)||[0,"City"])[1])}${M.dnames?" · "+esc(M.dnames.join(", ")):""}</p>
   <p class="dim num" style="font-size:12px">Score ${score(0)}–${score(1)} · map ${esc(s.seed)}</p>
-  <div class="row end">${net&&net.seat===0&&net.t1?'<button class="btn" data-a="invite">Invite link</button>':''}${!net?'<button class="btn" data-a="rand">Random map</button>':''}<button class="btn" data-a="menu">Menu</button><button class="btn pri" data-a="close">Close</button></div>`);
+  <div class="row end">${net&&net.seat===0&&net.t1?'<button class="btn" data-a="invite">Invite link</button>':''}<button class="btn" data-a="menu">Menu</button><button class="btn pri" data-a="close">Close</button></div>`);
 }
 let tt;function toast(t){const e=$('toast');e.textContent=t;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,1600)}
 
