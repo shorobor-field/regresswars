@@ -1,5 +1,11 @@
 # experiments
 
+## pixel/
+
+The 1-bit urban pixel look (Kenney 1-Bit Pack sprites on a dark city) that was the main game until the xerox Dhaka look
+replaced it on 3 Dec 2026. Playable at `/experiments/pixel/` (same server and saved games as the main game).
+Frozen on the `og-pixel` branch.
+
 ## tactile/
 
 The board-game look tried on 3 Dec 2026: printed-cardboard board with creases, gloss and wear,
