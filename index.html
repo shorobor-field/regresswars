@@ -422,7 +422,7 @@ function fresh(seed,mode,gp){
   startTurn(true);
 }
 /* city events: days 7 and 14 each roll one, everyone can see it coming a day ahead */
-const EVENTS={pay:{n:'বেতনের দিন',d:'আজকে চাঁদা ডাবল।'},sweep:{n:'পুলিশের রেইড',d:'রাস্তায় খাড়ায়া থাকা লোক দানের শুরুতে ১ করে মাইর খায় (১-এর নিচে নামে না)।'},party:{n:'রাস্তায় উৎসব',d:'আজকে কেউ মারামারি করতে পারবে না।'},strike:{n:'মেট্রো স্ট্রাইক',d:'পুরা সপ্তাহ মেট্রো বন্ধ।'}};
+const EVENTS={pay:{n:'বেতনের দিন',d:'আজকে চাঁদা ডাবল।'},sweep:{n:'পুলিশ রেইড',d:'রাস্তার উপর দাঁড়ানো থাকা লোক দানের শুরুতে মাইর খাবে।'},party:{n:'পহেলা বৈশাখ',d:'আজকে কোনো মারামারি নাই।'},strike:{n:'মেট্রোতে হামলা',d:'পুরা সপ্তাহ মেট্রো বন্ধ।'}};
 const EVKEYS=['pay','sweep','party','strike'];
 function eventFor(day){if(!s||day%7!==0||day>=dayCap())return null;const a=hash(s.seed+'|ev')%4;return EVKEYS[day===7?a:(a+1+hash(s.seed+'|ev2')%3)%4]}
 const todayEv=()=>s?eventFor(s.day):null;
@@ -628,7 +628,7 @@ function cellArt(g,t,i,dx,dy,o,dim){
   else if(t==='H')printInk(g,IMG.flag,o>=0?TEAMC[o]:'#9a9a9a',cx,cy,.76);
   else if(t==='X'){g.imageSmoothingEnabled=false;const im=tyres(o),w=im.width*CELL/96,h=im.height*CELL/96;g.drawImage(im,Math.round(cx-w/2),Math.round(cy-h/2),w,h)}
 }
-/* streets: one-colour strips along straight runs, square ends, slight wobble and a hard shadow */
+/* streets: one-colour strips along straight runs, square ends, slight wobble; laid at 50% */
 function runsOf(ok){const runs=[];
   for(let y=0;y<H;y++){let a=-1;for(let x=0;x<=W;x++){const on=x<W&&ok(x,y)&&(ok(x-1,y)||ok(x+1,y));if(on&&a<0)a=x;if(!on&&a>=0){runs.push([a,y,x-1,y]);a=-1}}}
   for(let x=0;x<W;x++){let a=-1;for(let y=0;y<=H;y++){const on=y<H&&ok(x,y)&&(ok(x,y-1)||ok(x,y+1));if(on&&a<0)a=y;if(!on&&a>=0){runs.push([x,a,x,y-1]);a=-1}}}
@@ -638,8 +638,7 @@ function strip(g,[x0,y0,x1,y1],key,o){
   const C=CELL,hz=y0===y1,len=(hz?x1-x0+1:y1-y0+1)*C,wd=C*o.wd,cx=(x0+x1+1)/2*C,cy=(y0+y1+1)/2*C,a=(rnd(key+'a')-.5)*(o.tilt??.025);
   g.save();g.translate(cx,cy);g.rotate((hz?0:Math.PI/2)+a);
   const L=len/2+((hz?x0:y0)===0?6:o.ext??0),R=len/2+((hz?x1:y1)===(hz?W:H)-1?6:o.ext??0);
-  g.shadowColor='rgb(0 0 0/.5)';g.shadowOffsetX=2;g.shadowOffsetY=4;g.shadowBlur=0;
-  g.fillStyle=o.fill;g.fillRect(-L,-wd/2,L+R,wd);g.shadowColor='transparent';
+  g.fillStyle=o.fill;g.fillRect(-L,-wd/2,L+R,wd);
   if(o.ties){g.fillStyle=o.ties;for(let p=-L+8;p<R-6;p+=14)g.fillRect(p,-wd/2+3,5,wd-6)}
   g.restore()}
 let groundFor=null;
@@ -651,11 +650,13 @@ function drawGround(){
   const road=M.road||[],at=(x,y)=>x>=0&&x<W&&y>=0&&y<H?y*W+x:-1;
   const isR=(x,y)=>{const i=at(x,y);return i>=0&&((road[i]&&M.t[i]==='P')||M.t[i]==='B')},isL=(x,y)=>{const i=at(x,y);return i>=0&&M.t[i]==='L'},isW=(x,y)=>{const i=at(x,y);return i>=0&&(M.t[i]==='W'||M.t[i]==='B')};
   for(let i=0;i<N;i++){const[x,y]=xy(i);cellArt(g,M.t[i],i,x*CELL,y*CELL,T[M.t[i]].prop?s.own[i]:-1,.25)}
-  const sd=s.seed+'|tape|';
-  runsOf(isW).forEach((r,k)=>strip(g,r,sd+'w'+k,{wd:.42,fill:'#3d3d3d',ties:'#262626',tilt:.02}));
+  const sd=s.seed+'|tape|',lay=document.createElement('canvas');lay.width=lay.height=cv.width;const lg=lay.getContext('2d');
+  runsOf(isW).forEach((r,k)=>strip(lg,r,sd+'w'+k,{wd:.42,fill:'#3d3d3d',ties:'#262626',tilt:.02}));
   runsOf(isL).map(([x0,y0,x1,y1])=>y0===y1?[x0-(isR(x0-1,y0)?1:0),y0,x1+(isR(x1+1,y1)?1:0),y1]:[x0,y0-(isR(x0,y0-1)?1:0),x1,y1+(isR(x1,y1+1)?1:0)])
-    .forEach((r,k)=>strip(g,r,sd+'l'+k,{wd:.3,fill:'#525252',ext:-CELL/2,tilt:.03}));
-  runsOf(isR).forEach((r,k)=>strip(g,r,sd+'r'+k,{wd:.7,fill:'#6e6e6e',tilt:.02}));
+    .forEach((r,k)=>strip(lg,r,sd+'l'+k,{wd:.3,fill:'#525252',ext:-CELL/2,tilt:.03}));
+  runsOf(isR).forEach((r,k)=>strip(lg,r,sd+'r'+k,{wd:.7,fill:'#6e6e6e',tilt:.02}));
+  /* streets are drawn opaque into their own layer, then laid on at half strength: crossings never double up */
+  g.globalAlpha=.5;g.drawImage(lay,0,0);g.globalAlpha=1;
 }
 const tileIcon=()=> '';
 
@@ -686,8 +687,8 @@ function legendIcon(t){if(LGI[t])return LGI[t];if(!ready)return'<span class="lgi
   if(!parkG)tintPark();if(!CP)CP=perm(144,'legend');if(!PP)PP=perm(24,'legend');
   const c=document.createElement('canvas');c.width=c.height=CELL;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
   cellArt(g,t,5,0,0,t==='X'||t==='H'?1:t==='C'?-1:-1,.25);
-  if(t==='P')strip(g,[0,0,0,0],'lg',{wd:.7,fill:'#6e6e6e',ext:6});
-  if(t==='L')strip(g,[0,0,0,0],'lg',{wd:.3,fill:'#525252',ext:6});
+  g.globalAlpha=.5;if(t==='P')strip(g,[0,0,0,0],'lg',{wd:.7,fill:'#6e6e6e',ext:6});
+  if(t==='L')strip(g,[0,0,0,0],'lg',{wd:.3,fill:'#525252',ext:6});g.globalAlpha=1;
   return LGI[t]=`<img class="lgi" alt="" src="${c.toDataURL()}">`}
 const ICON=new Proxy({},{get:(_,k)=>legendIcon(k)});
 
@@ -704,19 +705,19 @@ function pipsHTML(hp){return hp>=10?'':`<b>${bn(Math.max(0,hp))}</b>`}
 function infoHTML(i){
   if(i==null||!M)return'';const t=M.t[i],u=unitAt(i),D=M.dist?DISTRICTS[M.dist[i]].n:'';
   const name=t==='P'?(M.road&&M.road[i]?'রাস্তা':'পাড়া'):T[t].n;
-  const notes={L:'শুধু পায়ে হাঁটা, ঘাপটি মাইরা মারলে +২',M:'শুধু পায়ে, আস্তে',F:'হুন্ডা আস্তে চলে',S:'ঢুকো, অন্য মেট্রো দিয়া বাইর হও',H:'এইটা গেলে খেলা শেষ',X:'এইখানে লোক ভাড়া করো',C:'দানে ৳১ চাঁদা দেয়'};
-  let o=`<b>${name}</b>${t==='P'||t==='C'?' · '+D:''} · আড়াল ${def(i)?SH(def(i)):'নাই'}`;
+  const notes={L:'গাড়ি-হুন্ডা ঢুকেনা। এখন থেইকা মাইরা মারলে +২',M:'শুধু পায়ে, আস্তে',F:'হুন্ডা আস্তে চলে',S:'ঢুকো, অন্য মেট্রো স্টেশন দিয়া বাইর হও',H:'এইটা গেলে খেলা শেষ',X:'এইখানে লোক ভাড়া করো',C:'প্রতি দানে ৳১ চাঁদা দেয়'};
+  let o=`<b>${name}</b> · আড়াল ${def(i)?SH(def(i)):'নাই'}`;
   if(notes[t])o+=` · ${notes[t]}`;if(t==='P'&&M.road&&M.road[i])o+=' · হুন্ডা +২';
-  if(T[t].prop)o+=` · ${s.own[i]<0?'কারো না':P[s.own[i]]+'-এর'}`;
-  if(s.cap[i])o+=` · দখলে আর ${bn(s.cap[i].p)}/২০ বাকি`;
-  if(u)o+=`<br><span class="p${u.p}t">${P[u.p]}-এর ${U[u.t].n}</span> ${bn(u.hp)}/১০ · চলে ${bn(mv(u))} · রেঞ্জ ${rng(u).map(bn).join('–')}`;
+  if(T[t].prop)o+=` · ${s.own[i]<0?'কারো না':P[s.own[i]]+' এর'}`;
+  if(s.cap[i])o+=` · দখল করতে আর ${bn(s.cap[i].p)}/২০ বাকি`;
+  if(u)o+=`<br><span class="p${u.p}t">${P[u.p]} এর ${U[u.t].n}</span> ${bn(u.hp)}/১০ · চলে ${bn(mv(u))} · রেঞ্জ ${rng(u).map(bn).join('–')}`;
   return`<span class="info">${o}</span>`;
 }
 function ctxHTML(){
   const p=s.cur,me=ui.id!=null?unit(ui.id):null;
-  if(net&&!s.over&&!canAct())return`<span class="dim">${net.seat<0?'শুধু দেখতেছো':'ওয়েট, '+P[s.cur]+' খেলতেছে…'}</span>${infoHTML(ui.info)}`;
+  if(net&&!s.over&&!canAct())return`<span class="dim">${P[s.cur]} খেলতেসে</span>${infoHTML(ui.info)}`;
   if(s.over){const o=s.over;
-    return`<span class="p${o.w}t" style="font-weight:600">${o.w<0?'ড্র':P[o.w]+' জিতছে'}</span><button class="btn" data-a="rematch">আবার খেলো</button><button class="btn" data-a="menu">মেনু</button>`}
+    return`<span class="p${o.w}t" style="font-weight:600">${o.w<0?'ড্র':P[o.w]+' জিতসে'}</span><button class="btn" data-a="menu">মেনু</button>`}
   if(ui.ph==='bld')return Object.keys(U).map(k=>`<button class="btn ic" data-a="b${k}" aria-label="${U[k].n} ৳${cost(k)}" title="${U[k].n}" ${s.funds[p]<cost(k)?'disabled':''}>${usp(k,p)}<span class="num">৳${bn(cost(k))}</span></button>`).join('');
   if(ui.ph==='sel')return'<button class="btn" data-a="back">পিছে</button>';
   if(!ui.ph||ui.ph==='thr')return infoHTML(ui.info);
@@ -782,7 +783,7 @@ function unpackObj(d){
   s={seed:d.sd,gp:M.gp,mode:'net',day:+d.dy||1,cur:d.c?1:0,funds:[+d.f?.[0]||0,+d.f?.[1]||0],own,units,cap,nid:+d.n||units.length+3,over:d.ov&&typeof d.ov==='object'?{w:+d.ov.w,why:String(d.ov.why),d:+d.ov.d}:null,log:[],rc:+d.rc||0,eq:+d.eq||0,evs};
   ui=blank();return true;
 }
-function copy(text,ta){try{navigator.clipboard.writeText(text).then(()=>toast('কপি হইছে'),()=>sel(ta))}catch(e){sel(ta)}}
+function copy(text,ta){try{navigator.clipboard.writeText(text).then(()=>toast('কপি হইসে'),()=>sel(ta))}catch(e){sel(ta)}}
 function sel(ta){if(ta){ta.focus();ta.select()}toast('সিলেক্ট করা আছে, Ctrl/Cmd+C চাপো')}
 const linkOf=c=>location.origin+location.pathname+'#'+c;
 
@@ -808,11 +809,11 @@ async function pruneGames(){
   if(changed)LS.set('rw:games',g);
 }
 async function newOnline(seed,gp){
-  const c=sbc();if(!c){toast('সার্ভারে যাওয়া যাইতেছে না');return}
+  const c=sbc();if(!c){toast('সার্ভারে খুঁইজা পাওয়া যাইতেসে না');return}
   leaveNet();fresh(seed||TODAY,'net',gp);render();
   const st=packObj();
   const {data,error}=await c.rpc('create_game',{p_state:st});
-  if(error||!data||!data.id){toast('সার্ভারে যাওয়া যাইতেছে না');s.mode='hot';render();return}
+  if(error||!data||!data.id){toast('সার্ভারে খুঁইজা পাওয়া যাইতেসে না');s.mode='hot';render();return}
   saveSeat(data.id,0,data.token,data.t1);
   net={id:data.id,seat:0,token:data.token,t1:data.t1||null,ver:0,turn:0,seen:0,last:JSON.stringify(st),busy:false,pend:null};
   setHash(seatLink(data.id,0,data.token));subscribe();invite();render();
@@ -824,18 +825,19 @@ function invite(){
 }
 async function openOnline(x){
   const L=parseLink(x);if(!L)return false;const id=L.id;
-  const c=sbc();if(!c){toast('সার্ভারে যাওয়া যাইতেছে না');return false}
+  const c=sbc();if(!c){toast('সার্ভারে খুঁইজা পাওয়া যাইতেসে না');return false}
   const {data,error}=await c.from('games').select('state,version,turn').eq('id',id).maybeSingle();
-  if(error||!data){toast(error?`গেম ${id} খোলা গেল না`:`গেম ${id} পাওয়া যায় নাই`);return false}
+  if(error||!data){toast(error?`গেম ${id} খোলা গেলো না`:`গেম ${id} পাওয়া যায় নাই`);return false}
   let me=L.token?{seat:L.seat,token:L.token}:myGames()[id];
   if(!me){const r=await c.rpc('join_game',{p_id:id});if(r.data&&r.data.token)me={seat:1,token:r.data.token}}
-  if(me)saveSeat(id,me.seat,me.token);
+  if(!me){toast(`গেম ${id} খোলা গেলো না`);return false}   /* no spectating: you play or you don't get in */
+  saveSeat(id,me.seat,me.token);
   leaveNet();
   $('units').innerHTML='';
   if(!unpackObj(data.state)){toast('গেমের ডাটা নষ্ট');return false}
   net={id,seat:me?me.seat:-1,token:me?me.token:null,t1:myGames()[id]?.t1||null,ver:data.version,turn:data.turn,seen:maxQ(data.state),last:JSON.stringify(packObj()),busy:false,pend:null};
   setHash(me?seatLink(id,me.seat,me.token):id);subscribe();closeOv();render();
-  if(canAct())wipe(s.cur);else if(net.seat<0)toast('শুধু দেখতেছো। খেলতে চাইলে নিজের ইনভাইট লিংক খোলো।');
+  if(canAct())wipe(s.cur);
   return true;
 }
 function subscribe(){if(!sb||!net)return;net.ch=sb.channel('g-'+net.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'games',filter:'id=eq.'+net.id},p=>applyRemote(p.new)).subscribe()}
@@ -866,7 +868,7 @@ async function flush(){
     const st=n.pend;n.pend=null;
     const {data,error}=await sb.rpc('submit_turn',{p_id:n.id,p_token:n.token,p_state:st,p_version:n.ver});
     if(net!==n)return;
-    if(error){n.busy=false;toast('গিট্টু লাগছে, আবার লোড হইতেছে');await refetch(true);return}
+    if(error){n.busy=false;toast('আবার লোড হইতেসে');await refetch(true);return}
     n.ver=data;n.last=JSON.stringify(st);n.turn=st.c;n.seen=Math.max(n.seen,maxQ(st));
   }
   n.busy=false;
@@ -920,7 +922,7 @@ const TSTEPS=[
    set:()=>tutState([R0(3,4)]),hl:()=>[tIdx(5,4)],goal:()=>s.units[0].i===tIdx(5,4)},
   {txt:'<b>মেট্রো।</b> হাঁইটা একটা নীলচে <b>ট্রেনের সাইন</b>-এ গেলে অন্যটা জ্বইলা উঠে। উপরে ডানে চইলা যাও।',
    set:()=>tutState([R0(1,5)]),hl:()=>[tIdx(6,1)],goal:()=>s.units[0].i===tIdx(6,1)},
-  {txt:'ধূসর পাড়া সাধারণ জমি [sh1]। দিন ৭ আর ১৪-তে একটা ঘটনা ঘটে (বেতনের দিন, রেইড, উৎসব, স্ট্রাইক), আগের দিন জানায়া দেয়।',
+  {txt:'ধূসর পাড়া সাধারণ জমি [sh1]। দিন ৭ আর ১৪-তে একটা ঘটনা ঘটে (বেতনের দিন, পুলিশ রেইড, পহেলা বৈশাখ, মেট্রোতে হামলা), আগের দিন জানায়া দেয়।',
    set:()=>tutState([R0(5,3)]),next:1},
   {txt:'<b>জিতো।</b> তোমার গুন্ডা অর্ধেক ঢুইকা গেছে ওদের আস্তানায়। জায়গায় থাকো আর <b>দখল</b> চাপো।',
    set:()=>{tutState([R0(1,1)]);s.units[0].i=M.hq[1];s.cap[M.hq[1]]={p:10,u:1};s.units.find(u=>u.id===90).i=tIdx(7,3)},hl:()=>[M.hq[1]],goal:()=>s.over&&s.over.w===0},
@@ -941,8 +943,8 @@ function endTut(){tut=null;$('tut').hidden=true;fresh(TODAY,'hot',DEFGP);render(
 function tutTick(){
   const el=$('tut');if(!tut){el.hidden=true;return}
   const st=TSTEPS[tut.k];el.hidden=false;
-  el.innerHTML=`<div class="tutbar"><span class="dim">লেসন ${bn(tut.k+1)}/${bn(TSTEPS.length)}</span><button class="btn tb" data-a="tutskip">${st.last?'বন্ধ':'বাদ দাও'}</button></div><p>${SHT(st.txt)}</p>${st.next?`<div class="row end"><button class="btn pri" data-a="tutnext">${st.last?'খেলা শুরু':'পরেরটা'}</button></div>`:tut.done?'<p class="ok">হইছে!</p>':''}`;
-  if(st.goal&&!tut.done&&st.goal()){tut.done=true;el.querySelector('p:last-of-type')?.insertAdjacentHTML('afterend','<p class="ok">হইছে!</p>');setTimeout(()=>{if(tut&&TSTEPS[tut.k]===st)tutAdvance()},1100)}
+  el.innerHTML=`<div class="tutbar"><span class="dim">ক্লাস ${bn(tut.k+1)}/${bn(TSTEPS.length)}</span><button class="btn tb" data-a="tutskip">${st.last?'বন্ধ':'বাদ দাও'}</button></div><p>${SHT(st.txt)}</p>${st.next?`<div class="row end"><button class="btn pri" data-a="tutnext">${st.last?'খেলা শুরু':'পরেরটা'}</button></div>`:tut.done?'<p class="ok">হইসে!</p>':''}`;
+  if(st.goal&&!tut.done&&st.goal()){tut.done=true;el.querySelector('p:last-of-type')?.insertAdjacentHTML('afterend','<p class="ok">হইসে!</p>');setTimeout(()=>{if(tut&&TSTEPS[tut.k]===st)tutAdvance()},1100)}
 }
 
 /* overlays */
@@ -952,18 +954,17 @@ const SIZE=12;   /* every map is 12x12 */
 function menu(){
   pruneGames();
   ov(`<h1 class="logo"><img src="art/logo.svg" alt="regress"></h1>
-  <div class="bl"><button class="btn" data-a="tutorial">কেমনে খেলে</button><button class="btn pri" data-a="online">অনলাইন খেলা</button><button class="btn" data-a="hot">এক ফোনে দুইজন</button></div>`,'bare');
+  <div class="bl"><button class="btn" data-a="tutorial">কেমনে খেলে?</button><button class="btn pri" data-a="online">অনলাইন</button></div>`,'bare');
 }
 function help(){
   const L=(k,t)=>`<span>${ICON[k]}${t}</span>`;
   ov(`<h2>নিয়মকানুন</h2>
   <p class="desc">ওদের আস্তানা দখল করো, নাইলে ওদের দান শেষে ওদের একটা লোকও রাখবা না। তা না হইলে দিন ${bn(dayCap())}-এর পর যার নামডাক বেশি, সে জিতে (প্রতিটা দখলি জায়গায় ৩, সাথে তোমার লোকজন)।</p>
-  <p class="dim">প্রতিটা দখলি জায়গা দানে ৳১ চাঁদা দেয় আর তোমার লোকদের ২ করে সারায়। খালি গুন্ডারাই জায়গা দখল করে। বোমাবাজ ২–৩ ঘর দূর থেকা মারে, তবে চলার পরে না। হুন্ডা পুরাটা রাস্তায় থাকলে ২ ঘর বেশি যায়। গলি দিয়া খালি গুন্ডা আর বোমাবাজ যাইতে পারে, আড়াল ভালো (${SH(3)}), আর গলি থেকা মারলে +২। গুন্ডা বা বোমাবাজ একটা মেট্রোতে পৌঁছাইলে একই চালে অন্যটা দিয়া বাইর হইতে পারে। প্রতিটা মাইরে ছক্কা গড়ায়: ১ মানে −২, ৬ মানে +২। দিন ৭ আর ১৪-তে শহরে একটা ঘটনা ঘটে (বেতনের দিন, পুলিশের রেইড, রাস্তায় উৎসব, মেট্রো স্ট্রাইক), আগের দিন জানায়া দেয়।</p>
+  <p class="dim">প্রতিটা দখলি জায়গা দানে ৳১ চাঁদা দেয় আর তোমার লোকদের ২ করে সারায়। খালি গুন্ডারাই জায়গা দখল করে। বোমাবাজ ২–৩ ঘর দূর থেকা মারে, তবে চলার পরে না। হুন্ডা পুরাটা রাস্তায় থাকলে ২ ঘর বেশি যায়। গলি দিয়া খালি গুন্ডা আর বোমাবাজ যাইতে পারে, আড়াল ভালো (${SH(3)}), আর গলি থেকা মারলে +২। গুন্ডা বা বোমাবাজ একটা মেট্রোতে পৌঁছাইলে একই চালে অন্যটা দিয়া বাইর হইতে পারে। প্রতিটা মাইরে ছক্কা গড়ায়: ১ মানে −২, ৬ মানে +২। দিন ৭ আর ১৪-তে শহরে একটা ঘটনা ঘটে (বেতনের দিন, পুলিশ রেইড, পহেলা বৈশাখ, মেট্রোতে হামলা), আগের দিন জানায়া দেয়।</p>
   <div class="sep"></div>
   <div class="legend">${L('P','রাস্তা আর পাড়া '+SH(1))}${L('F','পার্ক '+SH(2))}${L('S','মেট্রো '+SH(1))}${L('L','গলি '+SH(3)+' (খালি পায়ে, ঘাপটি +২)')}${L('C','দোকান '+SH(3))}${L('X','গ্যারেজ '+SH(3))}${L('H','আস্তানা '+SH(4))}</div>
   <div class="legend">${Object.keys(U).map(k=>L(k,`${U[k].n} ৳${bn(cost(k))}`)).join('')}</div>
   <p class="dim" style="font-size:12px;margin-bottom:6px">ছবি: ঢাকার ছবি, দুই রঙে ছাপা। সংখ্যা: Li Subha Letterpress। বোমাবাজের ছবি আপাতত Kenney-র <a href="https://kenney.nl/assets/1-bit-pack">1-Bit Pack</a> (CC0) থেকা।</p>
-  <p class="dim" style="font-size:13px;margin-bottom:6px">ম্যাপ: ${esc((LAYOUTS.find(l=>l[0]===M.layout)||[0,"শহর"])[1])}${M.dnames?" · "+esc(M.dnames.join(", ")):""}</p>
   <p class="dim" style="font-size:13px">স্কোর ${bn(score(0))}–${bn(score(1))} · ম্যাপ ${esc(s.seed)}</p>
   <div class="row end">${net&&net.seat===0&&net.t1?'<button class="btn" data-a="invite">ইনভাইট লিংক</button>':''}<button class="btn" data-a="menu">মেনু</button><button class="btn pri" data-a="close">বন্ধ</button></div>`);
 }
@@ -976,11 +977,8 @@ function act(a){
   else if(a==='cap'&&me&&!busy)capture(me);
   else if(a==='fire'&&me&&ui.fc!=null)attack(me,unit(ui.fc));
   else if(a[0]==='b'&&a.length===2)build(a[1]);
-  else if(a==='hot'){tut=null;leaveNet();setHash('');fresh(TODAY,'hot',DEFGP);closeOv();render();wipe(0)}
-  else if(a==='rand'){tut=null;leaveNet();setHash('');fresh(Math.floor(Math.random()*36**6).toString(36),'hot',DEFGP);closeOv();render();wipe(0)}
   else if(a==='online'){tut=null;newOnline(TODAY,DEFGP)}
   else if(a==='copyout')copy($('codeOut').value,$('codeOut'));
-  else if(a==='rematch'){if(s.mode==='net')newOnline(s.seed,s.gp);else{fresh(s.seed,'hot',s.gp);render();wipe(0)}}
   else if(a==='menu')menu();
   else if(a==='help')help();
   else if(a==='close')closeOv();
@@ -1001,7 +999,7 @@ $('board').addEventListener('pointermove',e=>{
 $('board').addEventListener('pointerleave',()=>{if(ui.ph==='sel'){ui.hov=null;drawArrow(null)}});
 $('endBtn').addEventListener('click',endTurn);
 window.addEventListener('hashchange',()=>{const x=location.hash.slice(1),L=parseLink(x);if(L&&(!net||net.id!==L.id||(L.token&&L.token!==net.token)))openOnline(x)});
-let cheat='';document.addEventListener('keydown',e=>{if(!e.target.matches('input,textarea')&&e.key.length===1){cheat=(cheat+e.key.toLowerCase()).slice(-6);if(cheat==='random'){cheat='';act('rand');return}}if(e.target.matches('input,textarea')||!s)return;if(e.key==='Escape'){if(!$('ov').hidden){if(!$('card').querySelector('[data-a=hot],[data-a=play]'))closeOv();return}back()}else if(e.key==='e'&&$('ov').hidden)endTurn()});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea')||!s)return;if(e.key==='Escape'){if(!$('ov').hidden){if(!$('card').querySelector('[data-a=online],[data-a=play]'))closeOv();return}back()}else if(e.key==='e'&&$('ov').hidden)endTurn()});
 
 function start(data){
   const h=location.hash.slice(1);
