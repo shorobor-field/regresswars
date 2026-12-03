@@ -820,10 +820,12 @@ function drawGround(){
   const road=M.road||[],at=(x,y)=>x>=0&&x<W&&y>=0&&y<H?y*W+x:-1;
   const isR=(x,y)=>{const i=at(x,y);return i>=0&&((road[i]&&M.t[i]==='P')||M.t[i]==='B')},isL=(x,y)=>{const i=at(x,y);return i>=0&&M.t[i]==='L'},isW=(x,y)=>{const i=at(x,y);return i>=0&&(M.t[i]==='W'||M.t[i]==='B')};
   for(let i=0;i<N;i++){const[x,y]=xy(i);cellArt(g,M.t[i],i,x*CELL,y*CELL,T[M.t[i]].prop?s.own[i]:-1,.25)}
+  /* thin black seams between the photo cells */
+  g.fillStyle='#000';for(let k=0;k<=W;k++){g.fillRect(k*CELL-1.5,0,3,cv.height);g.fillRect(0,k*CELL-1.5,cv.width,3)}
   const sd=s.seed+'|tape|',lay=document.createElement('canvas');lay.width=lay.height=cv.width;const lg=lay.getContext('2d');
   runsOf(isW).forEach((r,k)=>strip(lg,r,sd+'w'+k,{wd:.42,fill:'#3d3d3d',ties:'#262626',tilt:.02}));
   runsOf(isL).map(([x0,y0,x1,y1])=>y0===y1?[x0-(isR(x0-1,y0)?1:0),y0,x1+(isR(x1+1,y1)?1:0),y1]:[x0,y0-(isR(x0,y0-1)?1:0),x1,y1+(isR(x1,y1+1)?1:0)])
-    .forEach((r,k)=>strip(g,r,sd+'l'+k,{wd:.36,fill:'#0d0d0d',edge:'#8f8f8f',dots:'#a8a8a8',ext:-CELL/2,tilt:.03}));
+    .forEach((r,k)=>strip(lg,r,sd+'l'+k,{wd:.7,fill:'#3b2348',ext:-CELL/2,tilt:.02}));   /* alleys: as wide as streets, dark purple */
   runsOf(isR).forEach((r,k)=>strip(lg,r,sd+'r'+k,{wd:.7,fill:'#6e6e6e',tilt:.02}));
   /* streets are drawn opaque into their own layer, then laid on at 85%: crossings never double up */
   g.globalAlpha=.85;g.drawImage(lay,0,0);g.globalAlpha=1;
@@ -858,7 +860,7 @@ function legendIcon(t){if(LGI[t])return LGI[t];if(!ready)return'<span class="lgi
   const c=document.createElement('canvas');c.width=c.height=CELL;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
   cellArt(g,t,5,0,0,t==='X'||t==='H'?1:t==='C'?-1:-1,.25);
   g.globalAlpha=.85;if(t==='P')strip(g,[0,0,0,0],'lg',{wd:.7,fill:'#6e6e6e',ext:6});
-g.globalAlpha=1;if(t==='L')strip(g,[0,0,0,0],'lg',{wd:.36,fill:'#0d0d0d',edge:'#8f8f8f',dots:'#a8a8a8',ext:6});
+if(t==='L')strip(g,[0,0,0,0],'lg',{wd:.7,fill:'#3b2348',ext:6});g.globalAlpha=1;
   return LGI[t]=`<img class="lgi" alt="" src="${c.toDataURL()}">`}
 const ICON=new Proxy({},{get:(_,k)=>legendIcon(k)});
 
