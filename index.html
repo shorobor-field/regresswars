@@ -162,6 +162,9 @@ body{background:#1e1520}
 @keyframes pop{0%{transform:translateX(-50%) scale(.6)}100%{transform:translateX(-50%) scale(1)}}
 .lg-rail{width:24px;height:24px;flex:none;background:linear-gradient(#9a8f9c,#9a8f9c) 0 7px/100% 2px no-repeat,linear-gradient(#9a8f9c,#9a8f9c) 0 15px/100% 2px no-repeat,repeating-linear-gradient(90deg,#5a3f33 0 3px,transparent 3px 6px) 0 4px/100% 16px no-repeat,#1f1a22}
 .lg-rail.x{background:linear-gradient(#9a8f9c,#9a8f9c) 0 7px/100% 2px no-repeat,linear-gradient(#9a8f9c,#9a8f9c) 0 15px/100% 2px no-repeat,repeating-linear-gradient(90deg,#f8d038 0 3px,#120e16 3px 6px) 0 0/100% 3px no-repeat,repeating-linear-gradient(90deg,#f8d038 0 3px,#120e16 3px 6px) 0 21px/100% 3px no-repeat,#24202a}
+.info{flex-basis:100%;font:14px/1.35 "Pixelify Sans",monospace;color:#d9cfdc}
+.info b{font-weight:600;color:#fff}
+.lg-alley{width:24px;height:24px;flex:none;background:linear-gradient(#4a4352,#4a4352) 0 5px/100% 2px no-repeat,linear-gradient(#4a4352,#4a4352) 0 17px/100% 2px no-repeat,linear-gradient(#17131b,#17131b) 0 7px/100% 10px no-repeat,#3a3440}
 @media(prefers-reduced-motion:reduce){.un.rdy .bob,.nudge,.die.roll,.shake{animation:none}.wipe.go span{animation-duration:.01s}}
 </style></head><body>
 <main id="main">
@@ -184,8 +187,8 @@ body{background:#1e1520}
 <script>
 {
 const W=12,H=12,N=W*H,HH=H/2,CAPPTS=20,P=['Fangs','Saints'];
-const T={P:{n:'street',def:1},F:{n:'park',def:2},M:{n:'high-rise',def:4},W:{n:'rail tracks',def:0},B:{n:'level crossing',def:0},S:{n:'subway',def:1},C:{n:'shop',def:3,prop:1},X:{n:'garage',def:3,prop:1},H:{n:'hideout',def:4,prop:1}};
-const MC={foot:{P:1,F:1,M:2,B:1,S:1,C:1,X:1,H:1},tread:{P:1,F:2,B:1,S:1,C:1,X:1,H:1},tire:{P:1,F:3,B:1,S:1,C:1,X:1,H:1}};
+const T={P:{n:'street',def:1},F:{n:'park',def:2},M:{n:'high-rise',def:4},W:{n:'rail tracks',def:0},B:{n:'level crossing',def:0},S:{n:'subway',def:1},L:{n:'alley',def:1},C:{n:'shop',def:3,prop:1},X:{n:'garage',def:3,prop:1},H:{n:'hideout',def:4,prop:1}};
+const MC={foot:{P:1,F:1,M:2,B:1,S:1,L:1,C:1,X:1,H:1},tread:{P:1,F:2,B:1,S:1,C:1,X:1,H:1},tire:{P:1,F:3,B:1,S:1,C:1,X:1,H:1}};
 const U={I:{n:'runner',cost:1,mv:3,mt:'foot',r:[1,1],cap:1},R:{n:'ride',cost:2,mv:6,mt:'tire',r:[1,1]},A:{n:'shooter',cost:3,mv:3,mt:'tread',r:[2,3],ind:1},T:{n:'bruiser',cost:4,mv:4,mt:'tread',r:[1,1]}};
 const BASE={I:{I:55,R:12,T:5,A:15},R:{I:70,R:35,T:6,A:45},T:{I:75,R:85,T:55,A:70},A:{I:90,R:80,T:70,A:75}};
 const MODS=[{id:'calm',n:'clear skies',d:'no twist today'},{id:'guns',n:'long guns',d:'artillery range +1'},{id:'boom',n:'boom town',d:'cities pay ¤2'},{id:'woods',n:'thick woods',d:'forest gives ★★★'},{id:'march',n:'forced march',d:'infantry move +1'},{id:'scrap',n:'scrap yard',d:'units cost ¤1 less'},{id:'short',n:'short war',d:'game ends after day 7'},{id:'armor',n:'iron age',d:'tanks take 20% less damage'}];
@@ -206,59 +209,97 @@ const cleanGp=g=>{const o={};for(const[k,,lo,hi]of GPDEF){const v=Math.round(+((
 
 /* map generation: build the top half, then mirror it so both sides are equal */
 function path(t,mt,a,b){const seen=new Set([a]),q=[a];while(q.length){const i=q.shift();if(i===b)return true;for(const j of nb(i))if(!seen.has(j)&&MC[mt][t[j]]!=null){seen.add(j);q.push(j)}}return false}
+const LAYOUTS=[['organic','Organic streets',.35],['grid','Grid',.25],['ring','Ring road',.2],['avenue','Main avenue',.2]];
+const DISTRICTS=[{n:'Downtown',set:[1032,1033,1034,1035,1036,939,938,843,845],bg:'#2b2a36',k:'dt'},{n:'Suburbs',set:[931,932,980,981,982,984,1029,1030,1031,986,987],bg:'#2f2a2a',k:'ds'},{n:'Industrial',set:[885,886,887,888,889,890,894,895,838,839,841,844,848,892,893],bg:'#2a2c28',k:'di'}];
 function gen(seed,gp,strict){
   gp=cleanGp(gp);
-  const key=`city2|${seed}|${gp.mtn}${gp.forest}${gp.cities}`;
+  let pick=mul(hash(seed+'|layout'))(),layout=LAYOUTS[0][0];for(const[n,,w]of LAYOUTS){if(pick<w){layout=n;break}pick-=w}
+  const key=`city3|${seed}|${layout}|${gp.mtn}${gp.forest}${gp.cities}`;
   for(let k=0;k<300;k++){
     const r=mul(hash(key+'#'+k)),ri=n=>Math.floor(r()*n),t=Array(N).fill('P'),road=Array(N).fill(0);
-    const id=(x,y)=>y*W+x,mir=i=>N-1-i,top=i=>i<N/2;
-    /* 1. what matters is mirrored: hideouts, garages, shops, subway */
-    const hq=1+ri(W-2),fac=[hq-1,hq+1,hq+W][ri(3)];t[hq]='H';t[fac]='X';
-    let c=0,tries=0;const cs=[];
-    while(c<gp.cities&&tries++<400){const i=c===0?W+ri(W*2):W+ri(W*(HH-2));
-      if(t[i]==='P'&&dist(i,fac)>1&&dist(i,hq)>1&&cs.every(j=>dist(i,j)>1)){t[i]='C';cs.push(i);c++}}
-    if(c<gp.cities)continue;
-    {const f=[];for(let i=W*2;i<W*(HH-1);i++)if(t[i]==='P'&&dist(i,hq)>2&&!nb(i).some(j=>t[j]!=='P'))f.push(i);if(f.length)t[f[ri(f.length)]]='S'}
-    for(let i=0;i<N/2;i++)if(t[i]!=='P')t[mir(i)]=t[i];
-    /* 2. streets are free-form over the whole board: from both sides of every crossing, from the edges, and branching */
-    const D4=[[1,0],[-1,0],[0,1],[0,-1]],inB=(x,y)=>x>=0&&x<W&&y>=0&&y<H,ok=(x,y)=>inB(x,y)&&t[id(x,y)]==='P';
-    /* a new street tile may not complete a 2x2 block of street, so streets never run side by side */
+    const id=(x,y)=>y*W+x,mir=i=>N-1-i,top=i=>i<N/2,inB=(x,y)=>x>=0&&x<W&&y>=0&&y<H;
+    const D4=[[1,0],[-1,0],[0,1],[0,-1]];
+    /* streets never complete a 2x2 block, so they never run side by side */
     const square=(x,y)=>{for(const[ax,ay]of[[0,0],[-1,0],[0,-1],[-1,-1]]){let c=0;for(const[bx,by]of[[0,0],[1,0],[0,1],[1,1]]){const xx=x+ax+bx,yy=y+ay+by;if(xx===x&&yy===y)c++;else if(inB(xx,yy)&&road[id(xx,yy)])c++}if(c===4)return true}return false};
+    const put=(x,y)=>{if(!inB(x,y)||road[id(x,y)])return true;if(square(x,y))return false;road[id(x,y)]=1;return true};
+    const line=(x0,y0,x1,y1)=>{const dx=Math.sign(x1-x0),dy=Math.sign(y1-y0);let x=x0,y=y0;for(;;){if(!put(x,y))return;if(x===x1&&y===y1)return;x+=dx;y+=dy}};
     const walk=(x,y,d,len,tp=.3)=>{for(let st=0;st<len;st++){if(st>1&&r()<tp){const o=D4.filter(q=>q[0]!==d[0]&&q[1]!==d[1]);d=o[ri(o.length)]}
-      const nx=x+d[0],ny=y+d[1];if(!ok(nx,ny))break;const hit=road[id(nx,ny)];if(!hit&&square(nx,ny))break;x=nx;y=ny;road[id(x,y)]=1;if(hit&&st>0)break}};
-    for(let n=0;n<5+ri(2);n++){const e=n%4;if(e===0)walk(-1,1+ri(H-2),[1,0],W+2,.12);else if(e===1)walk(W,1+ri(H-2),[-1,0],W+2,.12);else if(e===2)walk(1+ri(W-2),-1,[0,1],H+2,.12);else walk(1+ri(W-2),H,[0,-1],H+2,.12)}
-    for(let n=0;n<6+ri(4);n++){const rs=[];for(let i=0;i<N;i++)if(road[i])rs.push(i);if(!rs.length)break;const[x,y]=xy(rs[ri(rs.length)]);walk(x,y,D4[ri(4)],W*2,.2)}
-    /* prune dead ends: a street end must either join another street or run off the edge of the map */
+      const nx=x+d[0],ny=y+d[1];if(!inB(nx,ny))break;const hit=road[id(nx,ny)];if(!hit&&square(nx,ny))break;x=nx;y=ny;road[id(x,y)]=1;if(hit&&st>0)break}};
+    const branch=n=>{for(let q=0;q<n;q++){const rs=[];for(let i=0;i<N;i++)if(road[i])rs.push(i);if(!rs.length)return;const[x,y]=xy(rs[ri(rs.length)]);walk(x,y,D4[ri(4)],W*2,.2)}};
+    if(layout==='organic'){
+      for(let n=0;n<5+ri(2);n++){const e=n%4;if(e===0)walk(-1,1+ri(H-2),[1,0],W+2,.12);else if(e===1)walk(W,1+ri(H-2),[-1,0],W+2,.12);else if(e===2)walk(1+ri(W-2),-1,[0,1],H+2,.12);else walk(1+ri(W-2),H,[0,-1],H+2,.12)}
+      branch(6+ri(4));
+    }else if(layout==='grid'){
+      const sp=3+ri(2),ox=1+ri(sp-1),oy=1+ri(sp-1);
+      for(let y=oy;y<H;y+=sp)line(0,y,W-1,y);
+      for(let x=ox;x<W;x+=sp)line(x,0,x,H-1);
+      /* knock out a few stretches so it isn't a perfect lattice */
+      for(let n=0;n<3+ri(3);n++){const rs=[];for(let i=0;i<N;i++)if(road[i])rs.push(i);const[x,y]=xy(rs[ri(rs.length)]);const hz=r()<.5;
+        for(let s2=0;s2<sp-1;s2++){const xx=hz?x+s2:x,yy=hz?y:y+s2;if(!inB(xx,yy))break;const i=id(xx,yy);const ns=nb(i).filter(j=>road[j]).length;if(ns>2)break;road[i]=0}}
+    }else if(layout==='ring'){
+      const x0=2+ri(2),x1=W-3-ri(2),y0=2+ri(2),y1=H-3-ri(2);
+      line(x0,y0,x1,y0);line(x1,y0,x1,y1);line(x1,y1,x0,y1);line(x0,y1,x0,y0);
+      const sx=x0+1+ri(x1-x0-1),sy=y0+1+ri(y1-y0-1);
+      line(sx,0,sx,y0);line(W-1-sx,y1,W-1-sx,H-1);line(0,sy,x0,sy);line(x1,H-1-sy,W-1,H-1-sy);
+      if(r()<.5)line(x0,Math.round((y0+y1)/2),x1,Math.round((y0+y1)/2));
+      branch(2+ri(3));
+    }else{
+      const vert=r()<.5,c=W/2-1+ri(2);
+      if(vert)line(c,0,c,H-1);else line(0,c,W-1,c);
+      let p0=1+ri(2);while(p0<H-1){const sideL=r()<.5,both=r()<.35;
+        if(vert){if(both||sideL)line(c,p0,0,p0);if(both||!sideL)line(c,p0,W-1,p0)}else{if(both||sideL)line(p0,c,p0,0);if(both||!sideL)line(p0,c,p0,H-1)}
+        p0+=2+ri(3)}
+      branch(1+ri(3));
+    }
     for(let changed=true;changed;){changed=false;
-      for(let i=0;i<N;i++){if(!road[i])continue;const ns=nb(i).filter(j=>road[j]);
-        let keep=ns.length>=2;
+      for(let i=0;i<N;i++){if(!road[i])continue;const ns=nb(i).filter(j=>road[j]);let keep=ns.length>=2;
         if(ns.length===1){const[x,y]=xy(i),[jx,jy]=xy(ns[0]);keep=!inB(x+(x-jx),y+(y-jy))}
         if(!keep){road[i]=0;changed=true}}}
-    if(road.filter(Boolean).length<N*.2)continue;
-    {let a=0,b=0;for(let i=0;i<N;i++)if(road[i])i<N/2?a++:b++;if(Math.min(a,b)<N*.08)continue}
-    /* 3. parks and high-rises: same count in each half, placed independently */
+    {let a=0,b=0;for(let i=0;i<N;i++)if(road[i])top(i)?a++:b++;if(a+b<N*.18||Math.min(a,b)<N*.07)continue}
+    /* what matters is mirrored, and only goes where both it and its mirror are off-street */
+    const okI=i=>t[i]==='P'&&!road[i]&&t[mir(i)]==='P'&&!road[mir(i)]&&mir(i)!==i;
+    const hqs=[];for(let x=1;x<W-1;x++)if(okI(x))hqs.push(x);if(!hqs.length)continue;
+    const hq=hqs[ri(hqs.length)];const facs=[hq-1,hq+1,hq+W].filter(okI);if(!facs.length)continue;
+    const fac=facs[ri(facs.length)];t[hq]='H';t[fac]='X';t[mir(hq)]='H';t[mir(fac)]='X';
+    let c=0,tries=0;const cs=[];
+    while(c<gp.cities&&tries++<500){const i=c===0?W+ri(W*2):W+ri(W*(HH-2));
+      if(okI(i)&&nb(i).some(j=>road[j])&&dist(i,fac)>1&&dist(i,hq)>1&&cs.every(j=>dist(i,j)>1)){t[i]='C';t[mir(i)]='C';cs.push(i);c++}}
+    if(c<gp.cities)continue;
+    {const f=[];for(let i=W*2;i<W*(HH-1);i++)if(okI(i)&&dist(i,hq)>2&&!nb(i).some(j=>t[j]!=='P'))f.push(i);if(f.length){const i=f[ri(f.length)];t[i]='S';t[mir(i)]='S'}}
+    /* districts: 2 or 3 neighbourhoods, nearest-seed */
+    const nd=2+ri(2),types=[0,1,2].sort(()=>r()-.5).slice(0,nd),seeds=types.map(()=>[ri(W),ri(H)]);
+    const dist_=Array(N).fill(0);for(let i=0;i<N;i++){const[x,y]=xy(i);let b=0,bd=1e9;seeds.forEach(([sx,sy],q)=>{const d=(sx-x)**2+(sy-y)**2;if(d<bd){bd=d;b=q}});dist_[i]=types[b]}
+    /* alleys: short foot-only cuts through blocks, joining two streets; same number each half */
+    const blockOk=i=>t[i]==='P'&&!road[i];
+    for(const half of [top,i=>!top(i)]){let placed=0,tr=0;
+      while(placed<2&&tr++<200){const i0=ri(N);if(!half(i0)||!blockOk(i0))continue;const[x,y]=xy(i0),hz=r()<.5,len=1+ri(3);
+        const cells=[];for(let q=0;q<len;q++){const xx=hz?x+q:x,yy=hz?y:y+q;if(!inB(xx,yy))break;cells.push(id(xx,yy))}
+        if(cells.length<len||!cells.every(j=>half(j)&&blockOk(j)&&!nb(j).some(n2=>t[n2]==='L')))continue;
+        const[ax,ay]=xy(cells[0]),[bx,by]=xy(cells[cells.length-1]);const e1=hz?[ax-1,ay]:[ax,ay-1],e2=hz?[bx+1,by]:[bx,by+1];
+        if(!inB(...e1)||!inB(...e2)||!road[id(...e1)]||!road[id(...e2)])continue;
+        for(const j of cells)t[j]='L';placed++}}
+    /* parks (prefer suburbs) and high-rises (prefer downtown): same count each half */
     const near=i=>nb(i).some(j=>t[j]==='H'||t[j]==='X');
     for(const half of [top,i=>!top(i)]){
-      const free=()=>{const f=[];for(let i=0;i<N;i++)if(half(i)&&t[i]==='P'&&!road[i]&&!near(i))f.push(i);return f};
-      for(let n=0;n<gp.forest;n++){const f=free();if(!f.length)break;const p0=f[ri(f.length)];t[p0]='F';
-        if(r()<.6){const o=nb(p0).filter(j=>half(j)&&t[j]==='P'&&!road[j]);if(o.length)t[o[ri(o.length)]]='F'}}
-      for(let n=0;n<gp.mtn;n++){const f=free();if(f.length)t[f[ri(f.length)]]='M'}
+      const free=pref=>{const f=[];for(let i=0;i<N;i++)if(half(i)&&blockOk(i)&&!near(i))f.push(i);const p2=f.filter(i=>dist_[i]===pref);return p2.length&&r()<.75?p2:f};
+      for(let n=0;n<gp.forest;n++){const f=free(1);if(!f.length)break;const p0=f[ri(f.length)];t[p0]='F';
+        if(r()<.6){const o=nb(p0).filter(j=>half(j)&&blockOk(j));if(o.length)t[o[ri(o.length)]]='F'}}
+      for(let n=0;n<gp.mtn;n++){const f=free(0);if(f.length)t[f[ri(f.length)]]='M'}
     }
     const h0=mir(hq),f0=mir(fac),hs=[h0,hq],fs=[f0,fac];
     if(!path(t,'foot',h0,hq)||!path(t,'tread',f0,fac))continue;
     if(t.some((v,i)=>v==='C'&&!path(t,'tread',f0,i)))continue;
-    /* 4. fairness check: both garages about as far from the enemy hideout and from their nearest shops */
     const costFrom=(src,mt)=>{const d=Array(N).fill(1e9),q=[src];d[src]=0;while(q.length){const i=q.shift();for(const j of nb(i)){const c2=MC[mt][t[j]];if(c2==null)continue;if(d[i]+c2<d[j]){d[j]=d[i]+c2;q.push(j)}}}return d};
     const score=p=>{const d=costFrom(fs[p],'tread'),df=costFrom(fs[p],'foot'),shops=t.map((v,i)=>v==='C'?d[i]:1e9).sort((a,b)=>a-b);return[d[hs[1-p]],shops[0]+shops[1]+shops[2],df[hs[1-p]]]};
     const a=score(0),b=score(1);if(Math.abs(a[0]-b[0])>1||Math.abs(a[1]-b[1])>2||Math.abs(a[2]-b[2])>1)continue;
     const props=[];t.forEach((v,i)=>{if(T[v].prop)props.push(i)});
-    return{t,road,hq:[h0,hq],fac:[f0,fac],props,gp};
+    return{t,road,hq:[h0,hq],fac:[f0,fac],props,gp,layout,dist:dist_,dnames:types.map(q=>DISTRICTS[q].n)};
   }
   return strict?null:gen(seed,DEFGP,true)||gen('fallback',DEFGP,true);
 }
 
 let M,s,mod,ui=blank(),busy=false;
-function blank(){return{ph:null,id:null,from:null,reach:null,tg:[],fc:null,bld:null,thr:null,hov:null,path:null,mvRec:0}}
+function blank(){return{info:null,ph:null,id:null,from:null,reach:null,tg:[],fc:null,bld:null,thr:null,hov:null,path:null,mvRec:0}}
 const dayCap=()=>mod.id==='short'?7:21;
 const unitAt=i=>s.units.find(u=>u.i===i);
 const unit=id=>s.units.find(u=>u.id===id);
@@ -358,6 +399,7 @@ function build(t){
 }
 function tap(i){
   if(!s||busy)return;
+  ui.info=i;
   if(!canAct()){render();return}
   const u=unitAt(i);
   if(ui.ph==='moved'){const me=unit(ui.id);
@@ -369,7 +411,7 @@ function tap(i){
   if(u&&u.p===s.cur&&!u.d)ui={...blank(),ph:'sel',id:u.id,from:u.i,reach:reachable(u)};
   else if(u&&u.p!==s.cur)ui={...blank(),ph:'thr',id:u.id,thr:threat(u)};
   else if(!u&&M.t[i]==='X'&&s.own[i]===s.cur)ui={...blank(),ph:'bld',bld:i};
-  render();
+  ui.info=i;render();
 }
 
 /* effects */
@@ -414,7 +456,7 @@ const FILL=d=>`<g fill="currentColor" stroke="none">${d}</g>`;
 /* graphics: Kenney "1-Bit Pack" (CC0), 49x22 tiles of 16px. Colour sheet for parks,
    tinted copies of the mono sheet for everything else. Grey = scenery, colour = it matters */
 const SC=49,SR=22,SHEET=new Image(),MONO=new Image();SHEET.src='onebit.png';MONO.src='onebit-mono.png';
-const TINT={r:'#e8473e',b:'#3fa7ee',n:'#f2e6cf',g:'#6f5f6e',w:'#fff4e0',y:'#f8d038',m:'#c58ee0',f:'#5f5868',s:'#4fd6d0'};
+const TINT={r:'#e8473e',b:'#3fa7ee',n:'#f2e6cf',g:'#6f5f6e',w:'#fff4e0',y:'#f8d038',m:'#c58ee0',f:'#5f5868',s:'#4fd6d0',dt:'#5d6176',ds:'#6f5d5a',di:'#5e6257'};
 const TCV={};let tintCSS='';
 function buildTints(){
   if(!MONO.complete||!MONO.naturalWidth)return;
@@ -433,12 +475,13 @@ try{localStorage.removeItem('rw:tiles');const o=JSON.parse(localStorage.getItem(
     if(Array.isArray(o.F)&&o.F.filter(ok).length)TREES=o.F.filter(ok);if(Array.isArray(o.P)&&o.P.filter(ok).length)FILLER=o.P.filter(ok)}}catch(e){}
 const uid=(t,p,spent)=>UT[t]+'|'+(spent?'g':p===0?'r':'b');
 const usp=(t,p,spent)=>sp(UT[t],spent?'g':p===0?'r':'b');
-const ICON={W:`<span class="lg-rail"></span>`,B:`<span class="lg-rail x"></span>`,S:sp(929,'s'),P:sp(FILLER[0],'f'),F:sp(TREES[0]),M:sp(TOWER,'m'),C:sp(PROPT.C,'y'),X:sp(PROPT.X,'y'),H:sp(PROPT.H,'y'),I:usp('I',1),R:usp('R',1),T:usp('T',1),A:usp('A',1)};
+const ICON={L:`<span class="lg-alley"></span>`,W:`<span class="lg-rail"></span>`,B:`<span class="lg-rail x"></span>`,S:sp(929,'s'),P:sp(FILLER[0],'f'),F:sp(TREES[0]),M:sp(TOWER,'m'),C:sp(PROPT.C,'y'),X:sp(PROPT.X,'y'),H:sp(PROPT.H,'y'),I:usp('I',1),R:usp('R',1),T:usp('T',1),A:usp('A',1)};
+const dset=i=>M.dist?DISTRICTS[M.dist[i]].set:FILLER;
 const tileIcon=(t,i)=>{
   if(t==='F')return sp(TREES[hash('f'+i)%TREES.length]);
   if(t==='M')return sp(TOWER,'m');
   if(t==='S')return sp(929,'s');
-  if(PROPT[t]){const o=s.own[i],id=t==='C'?FILLER[hash('b'+i)%FILLER.length]:PROPT[t];return sp(id,o===0?'r':o===1?'b':'y')}
+  if(PROPT[t]){const o=s.own[i],id=t==='C'?dset(i)[hash('b'+i)%dset(i).length]:PROPT[t];return sp(id,o===0?'r':o===1?'b':'y')}
   return'';
 };
 let groundFor=null;
@@ -459,7 +502,11 @@ function drawGround(){
       else if(h&&v){for(let k=2;k<14;k+=3){rect('#3a3442',dx+k,dy+1,1,2);rect('#3a3442',dx+k,dy+13,1,2)}}
       if(!isR(x,y-1))rect('#3c3644',dx,dy,16,1);if(!isR(x,y+1))rect('#3c3644',dx,dy+15,16,1);
       if(!isR(x-1,y))rect('#3c3644',dx,dy,1,16);if(!isR(x+1,y))rect('#3c3644',dx+15,dy,1,16);
-    }else if(t==='P'){rect('#2e2934',dx,dy,16,16);blit(TCV.f,FILLER[hash('b'+i)%FILLER.length],dx,dy)}
+    }else if(t==='P'){const D=M.dist?DISTRICTS[M.dist[i]]:null,set=D?D.set:FILLER;rect(D?D.bg:'#2e2934',dx,dy,16,16);blit(D?TCV[D.k]:TCV.f,set[hash('b'+i)%set.length],dx,dy)}
+    else if(t==='L'){const hz=(x>0&&(road[i-1]||M.t[i-1]==='L'))||(x<W-1&&(road[i+1]||M.t[i+1]==='L'));
+      rect('#3a3440',dx,dy,16,16);
+      if(hz){rect('#17131b',dx,dy+4,16,8);rect('#4a4352',dx,dy+3,16,1);rect('#4a4352',dx,dy+12,16,1);rect('#2b2531',dx+3+hash('a'+i)%8,dy+6,3,3)}
+      else{rect('#17131b',dx+4,dy,8,16);rect('#4a4352',dx+3,dy,1,16);rect('#4a4352',dx+12,dy,1,16);rect('#2b2531',dx+6,dy+3+hash('a'+i)%8,3,3)}}
     else if(t==='F')rect('#1c2e20',dx,dy,16,16);
     else if(t==='M')rect('#2c1f38',dx,dy,16,16);
     else if(t==='S')rect('#0f2a2c',dx,dy,16,16);
@@ -486,13 +533,25 @@ function shore(i){
   return sh.length?` style="box-shadow:${sh.join(',')}"`:'';
 }
 function pipsHTML(hp){return hp>=10?'':sp(868+Math.max(0,Math.min(9,hp)),'w')}
+function infoHTML(i){
+  if(i==null||!M)return'';const t=M.t[i],u=unitAt(i),D=M.dist?DISTRICTS[M.dist[i]].n:'';
+  const name=t==='P'?(M.road&&M.road[i]?'Street':'Block'):T[t].n[0].toUpperCase()+T[t].n.slice(1);
+  const notes={L:'on foot only',M:'on foot only, slow',F:'slows rides',S:'walk in, come out at the other M',H:'lose it, lose the game',X:'recruit here',C:'pays $1 a turn'};
+  let o=`<b>${name}</b>${t==='P'||t==='C'?' · '+D:''} · cover ${'★'.repeat(def(i))||'none'}`;
+  if(notes[t])o+=` · ${notes[t]}`;if(t==='P'&&M.road&&M.road[i])o+=' · rides +2';
+  if(T[t].prop)o+=` · ${s.own[i]<0?'nobody’s':P[s.own[i]]+'’'}`;
+  if(s.cap[i])o+=` · ${s.cap[i].p}/20 left to take`;
+  if(u)o+=`<br><span class="p${u.p}t">${P[u.p]} ${U[u.t].n}</span> ${u.hp}/10 · move ${mv(u)} · range ${rng(u).join('–')}`;
+  return`<span class="info">${o}</span>`;
+}
 function ctxHTML(){
   const p=s.cur,me=ui.id!=null?unit(ui.id):null;
-  if(net&&!s.over&&!canAct())return`<span class="dim">${net.seat<0?'Watching':'Waiting for '+P[s.cur]+'…'}</span>`;
+  if(net&&!s.over&&!canAct())return`<span class="dim">${net.seat<0?'Watching':'Waiting for '+P[s.cur]+'…'}</span>${infoHTML(ui.info)}`;
   if(s.over){const o=s.over;
     return`<span class="p${o.w}t" style="font-weight:600">${o.w<0?'Draw':P[o.w]+' wins'}</span><button class="btn" data-a="copyshare">Copy result</button><button class="btn" data-a="rematch">Rematch</button><button class="btn" data-a="menu">Menu</button>`}
   if(ui.ph==='bld')return Object.keys(U).map(k=>`<button class="btn ic" data-a="b${k}" aria-label="${U[k].n} $${cost(k)}" title="${U[k].n}" ${s.funds[p]<cost(k)?'disabled':''}>${usp(k,p)}${cost(k)}</button>`).join('');
   if(ui.ph==='sel')return'<button class="btn" data-a="back">Back</button>';
+  if(!ui.ph||ui.ph==='thr')return infoHTML(ui.info);
   if(ui.ph==='moved'&&me){
     const canCap=U[me.t].cap&&T[M.t[me.i]].prop&&s.own[me.i]!==p;
     const cp=canCap?(s.cap[me.i]&&s.cap[me.i].u===me.id?s.cap[me.i].p:CAPPTS):0;
@@ -670,11 +729,12 @@ function help(){
   const L=(k,t)=>`<span>${ICON[k]}${t}</span>`;
   ov(`<h2>Rules</h2>
   <p class="desc">Take their hideout, or leave them with no crew at the end of their turn. Otherwise the most rep after day ${dayCap()} wins (3 per spot you hold plus your crew).</p>
-  <p class="dim">Every spot you hold pays $1 a turn and patches your crew up by 2. Only runners take spots. Shooters hit from 2–3 tiles away, never after moving. Rides get +2 move if they stay on streets the whole way. Runners and shooters who can reach a subway entrance can come out of the other one in the same move. Every hit rolls a d6: 1 is −2 damage, 6 is +2.</p>
+  <p class="dim">Every spot you hold pays $1 a turn and patches your crew up by 2. Only runners take spots. Shooters hit from 2–3 tiles away, never after moving. Rides get +2 move if they stay on streets the whole way. Alleys are shortcuts for runners and shooters only. Runners and shooters who can reach a subway entrance can come out of the other one in the same move. Every hit rolls a d6: 1 is −2 damage, 6 is +2.</p>
   <div class="sep"></div>
-  <div class="legend">${L('P','Streets &amp; blocks ★')}${L('F','Park ★★')}${L('M','High-rise ★★★★')}${L('S','Subway')}${L('C','Shop ★★★')}${L('X','Garage ★★★')}${L('H','Hideout ★★★★')}</div>
+  <div class="legend">${L('P','Streets &amp; blocks ★')}${L('F','Park ★★')}${L('M','High-rise ★★★★')}${L('S','Subway')}${L('L','Alley (on foot only)')}${L('C','Shop ★★★')}${L('X','Garage ★★★')}${L('H','Hideout ★★★★')}</div>
   <div class="legend">${Object.keys(U).map(k=>L(k,`${U[k].n[0].toUpperCase()+U[k].n.slice(1)} $${cost(k)}`)).join('')}</div>
   <p class="dim" style="font-size:12px;margin-bottom:6px">Art: <a href="https://kenney.nl/assets/1-bit-pack">1-Bit Pack</a> by Kenney (CC0).</p>
+  <p class="dim" style="font-size:13px;margin-bottom:6px">Map: ${esc((LAYOUTS.find(l=>l[0]===M.layout)||[0,"City"])[1])}${M.dnames?" · "+esc(M.dnames.join(", ")):""}</p>
   <p class="dim num" style="font-size:12px">Score ${score(0)}–${score(1)} · map ${esc(s.seed)}</p>
   <div class="row end">${net&&net.seat===0&&net.t1?'<button class="btn" data-a="invite">Invite link</button>':''}${!net?'<button class="btn" data-a="rand">Random map</button>':''}<button class="btn" data-a="menu">Menu</button><button class="btn pri" data-a="close">Close</button></div>`);
 }
