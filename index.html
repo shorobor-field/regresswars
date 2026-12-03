@@ -174,17 +174,60 @@ body{background:#1e1520}
 .tut .tutbar{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px}
 .tut .ok{color:#7ee08a;font-family:"Press Start 2P",monospace;font-size:11px}
 .hint::after{content:'';position:absolute;inset:6%;border:3px solid var(--ring);animation:blink .7s steps(1) infinite;pointer-events:none}
+
+/* printed ludo board */
+main{grid-template-columns:min(calc(var(--bw) + 40px),calc(100vw - 16px))}
+.frame{position:relative;padding:30px 16px 30px;background:
+  linear-gradient(#e8473e,#e8473e) left 0 bottom 0/30px 30px no-repeat,
+  linear-gradient(#2fa84f,#2fa84f) left 0 top 0/30px 30px no-repeat,
+  linear-gradient(#f2c230,#f2c230) right 0 top 0/30px 30px no-repeat,
+  linear-gradient(#3fa7ee,#3fa7ee) right 0 bottom 0/30px 30px no-repeat,
+  repeating-linear-gradient(45deg,rgb(0 0 0/.04) 0 2px,transparent 2px 6px),#efe2c2;
+  border:3px solid #120c14;border-radius:10px;box-shadow:0 7px 0 #b7a47c,0 7px 0 3px #120c14,0 22px 40px rgb(0 0 0/.55)}
+.frame-top,.frame-bot{position:absolute;left:34px;right:34px;height:30px;display:flex;align-items:center;justify-content:center;gap:10px;font:12px/1 "Press Start 2P",monospace;color:#120c14;letter-spacing:.06em}
+.frame-top{top:0}.frame-bot{bottom:0}
+.frame-top .ttl{text-shadow:2px 1px 0 #e8473e}
+.frame-top .bn{font:600 15px/1 "Pixelify Sans",sans-serif;color:#2fa84f}
+.frame-bot span{text-shadow:1px 1px 0 #120c14}
+.frame-bot i{font-style:normal;color:#5a4a3a}
+.wrap{border:3px solid #120c14;border-radius:4px;box-shadow:inset 0 0 0 1px #000}
+.paper{z-index:1;background:
+  linear-gradient(90deg,transparent calc(50% - 3px),rgb(0 0 0/.28) calc(50% - 1px),rgb(255 255 255/.10) 50%,rgb(0 0 0/.12) calc(50% + 2px),transparent calc(50% + 5px)),
+  radial-gradient(rgb(255 255 255/.06) 1px,transparent 1.4px) 0 0/5px 5px,
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode:soft-light;opacity:.55}
+/* tokens */
+.un .bob{width:84%;height:84%;position:relative}
+.un::before{content:'';position:absolute;left:20%;right:20%;bottom:5%;height:14%;border-radius:50%;background:rgb(0 0 0/.5);transition:transform .15s,opacity .15s}
+.tok{position:absolute;inset:4%;border-radius:50%;display:grid;place-items:center;box-shadow:inset 0 -3px 0 rgb(0 0 0/.32),inset 0 2px 0 rgb(255 255 255/.4),0 0 0 2px #120c14,0 2px 0 2px #120c14}
+.tok.t0{background:radial-gradient(circle at 34% 28%,#ff9a8c 0 14%,#e8473e 52%,#9a231c 100%)}
+.tok.t1{background:radial-gradient(circle at 34% 28%,#b3e0ff 0 14%,#3fa7ee 52%,#1b5f93 100%)}
+.tok.tg{background:radial-gradient(circle at 34% 28%,#b7aeb8 0 14%,#7d727e 55%,#4a4250 100%)}
+.tok .spr{width:62%;height:62%}
+.notch{position:absolute;left:50%;top:-2%;width:11%;height:16%;background:#120c14;border-radius:0 0 40% 40%;transform:translateX(-50%) rotate(var(--a));transform-origin:50% 330%}
+.un.rdy .bob{animation:none}
+.un.rdy .tok{box-shadow:inset 0 -3px 0 rgb(0 0 0/.32),inset 0 2px 0 rgb(255 255 255/.4),0 0 0 2px #120c14,0 2px 0 2px #120c14,0 0 0 4px rgb(255 244 224/.55)}
+.un.sel .bob{animation:none;transform:translateY(-16%) scale(1.14)}
+.un.sel::before{transform:scale(.7);opacity:.3}
+.un.moving::before{opacity:.35}
+.pips{display:none}
+@media(max-width:480px){.frame{padding:24px 10px}.frame-top,.frame-bot{height:24px;font-size:9px;left:26px;right:26px}.frame{background-size:24px 24px,24px 24px,24px 24px,24px 24px,auto,auto}}
 @media(prefers-reduced-motion:reduce){.un.rdy .bob,.nudge,.die.roll,.shake{animation:none}.wipe.go span{animation-duration:.01s}}
 </style></head><body>
 <main id="main">
+  <div class="frame" id="frame">
+  <div class="frame-top"><span class="ttl">REGRESSWARS</span><span class="bn">ঢাকা</span></div>
   <div class="wrap" id="wrap">
     <canvas id="ground" width="192" height="192"></canvas>
     <div class="board" id="board" role="grid" aria-label="battlefield"></div>
+    <div class="layer paper" aria-hidden="true"></div>
     <div class="layer"><svg id="arrow" viewBox="0 0 12 12" preserveAspectRatio="none"></svg></div>
     <div class="layer" id="units"></div>
     <div class="layer" id="fx"></div>
     <div class="wipe" id="wipe"><span></span></div>
     <div class="bubble" id="bubble" hidden></div>
+  </div>
+  <div class="frame-bot"><span class="p0t">FANGS</span><i>vs</i><span class="p1t">SAINTS</span></div>
   </div>
   <div class="bar"><span id="stat" style="display:contents"></span><span class="sp"></span><button class="btn q" data-a="help" aria-label="Rules">?</button></div>
   <div class="act"><div class="ctx" id="ctx" aria-live="polite"></div><button class="btn pri" id="endBtn">End turn</button></div>
@@ -442,9 +485,11 @@ function tap(i){
 const pos=i=>{const[x,y]=xy(i);return[(x+.5)*100/W,(y+.5)*100/H]};
 const elU=id=>$('units').querySelector(`[data-u="${id}"]:not(.gone)`);
 async function slide(id,p){
-  const el=elU(id);if(!el)return;el.classList.add('moving');
-  for(let k=1;k<p.length;k++){const[x,y]=xy(p[k]);el.style.transition='transform 95ms linear';el.style.transform=`translate(${x*100}%,${y*100}%)`;await wait(100)}
+  const el=elU(id);if(!el)return;el.classList.add('moving');const bob=el.firstChild,rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  for(let k=1;k<p.length;k++){const[x,y]=xy(p[k]);el.style.transition='transform 120ms ease-in-out';el.style.transform=`translate(${x*100}%,${y*100}%)`;
+    if(!rm&&bob.animate)bob.animate([{transform:'translateY(-8%) scale(1.08)'},{transform:'translateY(-30%) scale(1.12)'},{transform:'translateY(-8%) scale(1.08)'}],{duration:125,easing:'ease-out'});await wait(128)}
   el.style.transition='';el.classList.remove('moving');
+  if(!rm&&bob.animate)bob.animate([{transform:'scale(1.16,.82)'},{transform:'scale(.94,1.06)'},{transform:'none'}],{duration:220,easing:'ease-out'});
 }
 const FACES={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const dieHTML=v=>Array.from({length:9},(_,k)=>`<i${FACES[v].includes(k)?' class="on"':''}></i>`).join('');
@@ -556,6 +601,11 @@ function shore(i){
   if(x<W-1&&!wet(M.t[i+1]))sh.push(`inset -1.5px 0 0 ${C}`);
   return sh.length?` style="box-shadow:${sh.join(',')}"`:'';
 }
+/* pieces are printed card tokens: team disc, icon on top, a notch cut in the rim for every 2 hp lost */
+function tokenHTML(t,p,spent,hp){
+  const n=Math.min(5,Math.ceil((10-hp)/2)),ang=[-56,-28,0,28,56].slice(0,n);
+  return`<span class="tok ${spent?'tg':p===0?'t0':'t1'}">${sp(UT[t],spent?'g':'w')}${ang.map(a=>`<i class="notch" style="--a:${a}deg"></i>`).join('')}</span>`;
+}
 function pipsHTML(hp){return hp>=10?'':sp(868+Math.max(0,Math.min(9,hp)),'w')}
 function infoHTML(i){
   if(i==null||!M)return'';const t=M.t[i],u=unitAt(i),D=M.dist?DISTRICTS[M.dist[i]].n:'';
@@ -610,8 +660,7 @@ function render(){
     el.classList.toggle('done',!!u.d&&u.p===s.cur&&!s.over);
     el.classList.toggle('rdy',!u.d&&u.p===s.cur&&!s.over&&mine);
     el.classList.toggle('sel',!!me&&me.id===u.id&&(ui.ph==='sel'||ui.ph==='moved'));
-    {const sp_=!!u.d&&u.p===s.cur&&!s.over,k=uid(u.t,u.p,sp_);if(el._t!==k){el.firstChild.innerHTML=usp(u.t,u.p,sp_);el._t=k}}
-    if(el._hp!==u.hp){el.lastChild.innerHTML=pipsHTML(u.hp);el._hp=u.hp}
+    {const sp_=!!u.d&&u.p===s.cur&&!s.over,k=uid(u.t,u.p,sp_)+'|'+u.hp;if(el._t!==k){el.firstChild.innerHTML=tokenHTML(u.t,u.p,sp_,u.hp);el._t=k}}
     if(!el.classList.contains('moving')){const[x,y]=xy(u.i);el.style.transform=`translate(${x*100}%,${y*100}%)`}
   }
   for(const el of [...layer.children])if(!seen.has(+el.dataset.u)&&!el.classList.contains('gone')){el.classList.add('gone');setTimeout(()=>el.remove(),320)}
