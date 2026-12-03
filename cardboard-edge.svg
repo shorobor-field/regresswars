@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Layer_2" data-name="Layer 2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 70.65 8.3">
+  <defs>
+    <style>
+      .cls-1 {
+        fill: #2d1c1a;
+      }
+
+      .cls-2 {
+        stroke-width: 2px;
+      }
+
+      .cls-2, .cls-3 {
+        fill: none;
+        stroke: #553b1f;
+        stroke-miterlimit: 10;
+      }
+    </style>
+  </defs>
+  <g id="Layer_1-2" data-name="Layer 1">
+    <rect class="cls-1" x=".28" width="70.01" height="7.31"/>
+    <line class="cls-2" x1=".28" y1="7.3" x2="70.29" y2="7.3"/>
+    <g>
+      <polyline class="cls-3" points=".35 1.12 5.66 6.31 11.16 .94 16.71 6.36 22.18 1.02"/>
+      <polyline class="cls-3" points="21.83 1.12 27.15 6.31 32.64 .94 38.19 6.36 43.66 1.02"/>
+      <polyline class="cls-3" points="43.5 1.12 48.81 6.31 54.31 .94 59.86 6.36 65.33 1.02"/>
+      <line class="cls-3" x1="64.98" y1="1.12" x2="70.3" y2="6.31"/>
+    </g>
+  </g>
+</svg>
