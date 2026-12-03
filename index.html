@@ -298,6 +298,14 @@ body{font-family:var(--ui);background:linear-gradient(rgb(11 10 12/.9),rgb(11 10
 @keyframes paper{0%{opacity:0;transform:translateY(-140%) rotate(-12deg) scale(1.2)}16%{opacity:1;transform:rotate(-3deg)}24%{transform:rotate(-2deg) scale(1)}78%{opacity:1;transform:rotate(-2deg)}100%{opacity:0;transform:translateX(70%) rotate(6deg)}}
 @media(prefers-reduced-motion:reduce){.un.slap .w,.un.droop .w,.die.land,.chip.wob,.flash{animation:none}.wipe.go span{animation-duration:.01s}}
 
+
+.victory{position:absolute;inset:0;z-index:6;display:grid;place-items:center;overflow:hidden;background:rgb(0 0 0/.35);transition:opacity .5s}
+.victory.off{opacity:0;pointer-events:none}
+.vpaper{background:var(--paper);color:var(--ink);border-top:8px solid var(--tc);border-bottom:8px solid var(--tc);padding:14px 26px 18px;text-align:center;box-shadow:0 14px 0 rgb(0 0 0/.45);animation:vslam .7s cubic-bezier(.2,1.6,.4,1) both}
+.vpaper small{display:block;font:400 max(14px,3.6cqw)/1 Subha,sans-serif;opacity:.7;margin-bottom:6px}
+.vpaper b{display:block;font:400 max(34px,11cqw)/1 Subha,sans-serif;font-weight:400}
+@keyframes vslam{0%{transform:scale(3) rotate(-18deg);opacity:0}60%{transform:scale(.94) rotate(-3deg);opacity:1}100%{transform:rotate(-3deg)}}
+.scrap{position:absolute;top:0;display:block;pointer-events:none}
 /* one typeface for everything */
 body,body *:not(svg):not(svg *){font-family:Subha,"Hind Siliguri",sans-serif!important}
 @media(prefers-reduced-motion:reduce){.nudge{animation:none}}
@@ -485,6 +493,22 @@ function endTurn(){
   if(s.mode==='tut'&&s.cur===1)setTimeout(()=>{if(s&&s.mode==='tut'&&s.cur===1&&!busy)endTurn()},1000);
 }
 function finish(w,why){s.over={w,why,d:s.day};ui=blank();render()}
+/* the end: a front-page headline, the losers' stickers peel off, team-coloured scraps rain down */
+let overShown='';
+function victory(){
+  const o=s.over,key=s.seed+'|'+o.d+'|'+o.w+'|'+o.why;if(overShown===key)return;overShown=key;
+  const col=o.w<0?'#ece6d6':TEAMC[o.w],why={hq:'আস্তানা দখল',rout:'সব লোক সাফ',score:'পয়েন্টে'}[o.why]||'';
+  const v=document.createElement('div');v.className='victory';v.style.setProperty('--tc',col);
+  v.innerHTML=`<div class="vpaper"><small>দিন ${bn(o.d)}${why?' · '+why:''}</small><b>${o.w<0?'ড্র':P[o.w]+' জিতসে'}</b></div>`;
+  $('wrap').appendChild(v);
+  if(o.w>=0)setTimeout(()=>{for(const el of [...$('units').children])if(el.classList.contains('p'+(1-o.w))){el.classList.add('gone');kill(el)}},500);
+  if(!reduced())for(let k=0;k<46;k++){const c=document.createElement('i');c.className='scrap';c.style.left=Math.random()*100+'%';c.style.background=k%3?col:'#ece6d6';
+    c.style.width=(5+Math.random()*7)+'px';c.style.height=(8+Math.random()*10)+'px';v.appendChild(c);
+    c.animate([{transform:`translateY(-20px) rotate(0deg)`,opacity:1},{transform:`translateY(${300+Math.random()*350}px) rotate(${(Math.random()-.5)*900}deg)`,opacity:.9}],{duration:1600+Math.random()*1400,delay:200+Math.random()*900,easing:'cubic-bezier(.3,.5,.6,1)',fill:'forwards'})}
+  const a=ac();if(a){const t=a.currentTime;[523,659,784,1047].forEach((f,k)=>tone(a,t+.15+k*.13,'triangle',f,0,.35,.22));tone(a,t+.7,'triangle',1047,0,.9,.2);nz(a,t+.1,.3,'bandpass',900,2600,1.4,.25)}
+  buzz([60,60,60,60,200]);
+  v.addEventListener('click',()=>v.classList.add('off'));setTimeout(()=>v.classList.add('off'),4200);setTimeout(()=>v.remove(),4800);
+}
 function scoreEnd(){const a=score(0),b=score(1);finish(a===b?-1:a>b?0:1,'score')}
 
 /* movement and combat */
@@ -625,7 +649,7 @@ async function bomb(from,to){
   if(reduced())return;const[fx,fy]=xy(from),[tx,ty]=xy(to),b=fxEl('bomb',null),K=14,f=[];
   for(let k=0;k<=K;k++){const t=k/K,x=fx+(tx-fx)*t,y=fy+(ty-fy)*t-Math.sin(Math.PI*t)*1.6;f.push({left:(x+.5)*100/W+'%',top:(y+.5)*100/H+'%',rotate:t*540+'deg'})}
   sfx('whistle');await b.animate(f,{duration:560,easing:'linear',fill:'forwards'}).finished.catch(()=>{});
-  b.remove();const r=fxEl('boomflash',to);setTimeout(()=>r.remove(),500);sfx('boom');buzz(30);
+  b.remove();sfx('thud');buzz(30);
 }
 /* the side that rolled a 1 droops for a moment */
 function droop(id){const el=elU(id);if(!el)return;el.classList.remove('droop');void el.offsetWidth;el.classList.add('droop');setTimeout(()=>el.classList.remove('droop'),900)}
@@ -700,7 +724,7 @@ async function playEv(e){
 }
 function drawArrow(p){
   const a=$('arrow');if(!p||p.length<2){a.innerHTML='';return}
-  const pts=p.map(i=>{const[x,y]=xy(i);return[x+.5,y+.5]}),[ex,ey]=pts[pts.length-1],[px,py]=pts[pts.length-2],dx=ex-px,dy=ey-py;
+  const pts=p.map(i=>{const[x,y]=xy(i);return[x+.5,y+.5]}),[ex,ey]=pts[pts.length-1],[px,py]=pts[pts.length-2],ln=Math.hypot(ex-px,ey-py)||1,dx=(ex-px)/ln,dy=(ey-py)/ln;
   const line=pts.slice(0,-1).concat([[ex-dx*.2,ey-dy*.2]]).map(q=>q.join(',')).join(' ');
   const tip=[ex+dx*.18,ey+dy*.18],b1=[ex-dx*.2-dy*.26,ey-dy*.2+dx*.26],b2=[ex-dx*.2+dy*.26,ey-dy*.2-dx*.26];
   a.innerHTML=`<polyline points="${line}"/><polygon points="${[tip,b1,b2].map(q=>q.join(',')).join(' ')}"/>`;
@@ -889,8 +913,9 @@ function render(){
   drawArrow(ui.ph==='sel'&&ui.hov!=null&&ui.reach.has(ui.hov)&&ui.hov!==ui.from?pathTo(ui.reach,ui.from,ui.hov):null);
   $('stat').innerHTML=[0,1].map(p=>`<span class="chip p${p}${s.cur===p&&!s.over?' on':''}">${P[p]} <span class="num">৳${bn(s.funds[p])}</span>${net&&net.seat===p?'<span class="you">তুমি</span>':''}</span>`).join('')+`<span class="chip day"><span class="num">দিন ${bn(Math.min(s.day,dayCap()))}/${bn(dayCap())}</span></span>`+(()=>{const e=todayEv(),n=eventFor(s.day+1),k=e||n;return k&&!s.over?`<button class="chip ev" data-a="evinfo">${e?'আজকে':'কালকে'}: ${EVENTS[k].n}</button>`:''})()+(strikeOn()&&todayEv()!=='strike'?'<span class="chip day">মেট্রো বন্ধ</span>':'');
   $('ctx').innerHTML=ctxHTML();
+  if(s.over)victory();
   const eb=$('endBtn');eb.disabled=!canAct()||!tutEndOk();
-  eb.classList.toggle('nudge',canAct()&&!ui.ph&&!s.units.some(u=>u.p===s.cur&&!u.d)&&!(M.fac.some(i=>s.own[i]===s.cur&&!unitAt(i))&&s.funds[s.cur]>=1));
+  eb.classList.toggle('nudge',!eb.disabled&&!tut&&canAct()&&!ui.ph&&!s.units.some(u=>u.p===s.cur&&!u.d)&&!(M.fac.some(i=>s.own[i]===s.cur&&!unitAt(i))&&s.funds[s.cur]>=1));
   sync();
   tutTick();
 }
@@ -1038,35 +1063,35 @@ const tutEndOk=()=>!tut||s.cur===1||(TSTEPS[tut.k].end&&!tut.done);
 const TSTEPS=[
   {txt:'তুমি <b class="p0t">ক্লাব</b> (লাল)। জিততে হইলে <b class="p1t">ফেডারেশনের</b> (নীল) আস্তানা দখল করো, নাইলে ওদের সব লোক সাফ করো। ২১ দিন পর খেলা শেষ: যার পয়েন্ট বেশি, সে জিতে যাবে।',
    set:()=>tutState([R0(6,9)]),next:1},
-  {txt:'তোমার গুন্ডা টা রে ট্যাপ করো, দাগ কাটা একটা ঘরে ট্যাপ করো, তারপর থামো।',
+  {txt:'তোমার গুন্ডা টা রে ট্যাপ করো, দাগ কাটা একটা ঘরে ট্যাপ করো, তারপর \'থামো\' ট্যাপ করো।',
    set:()=>tutState([R0(6,9)]),hl:()=>[tIdx(6,9)],goal:()=>s.units[0].d&&s.units[0].i!==tIdx(6,9)},
   {txt:'যেকোনো ঘরে ট্যাপ করলে দেখতে পারবা ওইটা কী। পার্কটা ট্রাই করো: আড়াল [sh2] মানে ওইখানে থাকলে মাইর কম লাগে।',
    set:()=>tutState([R0(6,9)]),info:1,hl:()=>[tIdx(6,10)],goal:()=>ui.info===tIdx(6,10)},
-  {txt:'হলুদ ৳ মানে দোকান কারো না; লাল বা নীল ৳ মানে দখল করা। পাশেরটায় হাঁইটা যাও আর দখল চাপো। খালি গুন্ডারাই দখল করতে পারে।',
+  {txt:'হলুদ ৳ মানে দোকান কারো না; লাল বা নীল ৳ মানে দখল করা। পাশেরটায় হাঁইটা যাও আর \'দখল\' চাপো। খালি গুন্ডারাই দখল করতে পারে।',
    set:()=>{tutState([R0(6,9)]);tutShops()},hl:()=>[tIdx(5,9)],goal:()=>s.cap[tIdx(5,9)]||s.own[tIdx(5,9)]===0},
-  {txt:'দোকান নিতে লাগে ২০; মাইর না খাওয়া গুন্ডা এক দানে ১০ করে নেয়। দান শেষ করো, তারপর আবার দখল করো।',
+  {txt:'দোকান নিতে লাগে ২০; মাইর না খাওয়া গুন্ডা এক দানে ১০ করে নেয়। \'দান শেষ\' করো, তারপর আবার \'দখল\' করো।',
    set:()=>{tutState([{t:'I',p:0,i:TSHOP(),d:1}]);tutShops();s.cap[TSHOP()]={p:10,u:1}},end:1,hl:()=>[tIdx(5,9)],goal:()=>s.own[tIdx(5,9)]===0},
-  {txt:'এখন এইটা তোমার। প্রতিটা দোকান দানে ৳১ চাঁদা দেয়, আর তোমার লোক দোকানে থাকলে দানে ২ করে সারে।',
+  {txt:'এখন এইটা তোমার। প্রতিটা দোকান দানে ৳১ চাঁদা দেয়, আর তোমার মাইর খাওয়া লোক দোকানে থাকলে দানে ২♥ করে সারে।',
    set:()=>{tutState([{t:'I',p:0,i:TSHOP()}]);tutShops();s.own[TSHOP()]=0},next:1},
   {txt:'গ্যারেজ থেইকা আরও লোক ভাড়া করতে পারবা। তোমার গ্যারেজে ট্যাপ করো, একটা ডন ভাড়া করো (৳৪)। পরের দানে চলতে পারবে।',
    set:()=>{tutState([],{funds:[6,0]})},hl:()=>[M.fac[0]],goal:()=>s.units.some(u=>u.p===0&&u.t==='T')},
-  {txt:'গুন্ডার দাম ৳১, দখল করে। হুন্ডার দাম ৳২, অনেকদূর চলে। বোমাবাজ ৳৩, দূরে থেইকা মারে। ডন ৳৪, সবচেয়ে জোরে মারে। ? চাপলে এইগুলা আবার পড়তে পারবা।',
+  {txt:'গুন্ডার দাম ৳১, দখল করে। হুন্ডার দাম ৳২, অনেকদূর চলে। বোমাবাজ ৳৩, দূরে থেইকা মারে। ডন ৳৪, সবচেয়ে জোরে মারে। \'?\' চাপলে এইগুলা আবার পড়তে পারবা।',
    next:1},
-  {txt:'ডন ট্যাপ করো, জায়গায় থাকতে আবার জায়গাতেই ট্যাপ করো, তারপর দাগ দেওয়া বক্সের শত্রুরে ট্যাপ কইরা দেখো কত মাইর হবে। বাটন ট্যাপ কইরা মারো।',
+  {txt:'ডন ট্যাপ করো, জায়গায় থাকতে আবার জায়গাতেই ট্যাপ করো, তারপর দাগ দেওয়া বক্সের শত্রুরে ট্যাপ কইরা দেখো কত মাইর হবে। \'মারো\' ট্যাপ কইরা মারো।',
    set:()=>tutState([{t:'T',p:0,i:tIdx(3,5)}]),then:()=>s.units.push({id:50,t:'I',p:1,i:tIdx(3,4),hp:10,d:0}),hl:()=>[tIdx(3,5)],goal:()=>{const e=s.units.find(u=>u.id===50);return!e||e.hp<10}},
-  {txt:'প্রতিটা মাইরে ছক্কা গড়ায়। এক পড়লে মাইরের শক্তি −২, ছয় পড়লে +২। মাইর খাওয়ার পর বাঁইচা থাকলে পাল্টা মারবে। আহত লোক আস্তে মারে, আর আড়াল ([sh1]) মাইরের শক্তি কমায়।',
+  {txt:'প্রতিটা মাইরে ছক্কা গড়ায়। এক পড়লে মাইরের শক্তি −২, ছয় পড়লে +২। দুই/ তিন/ চার/ পাঁচ পড়লে কিছু যায় আসেনা। মাইর খাওয়ার পর বাঁইচা থাকলে পাল্টা মারবে। আহত লোক আস্তে মারে, আর আড়াল ([sh1]) মাইরের শক্তি কমায়।',
    next:1},
   {txt:'বোমাবাজ ২–৩ ঘর দূরে থেইকা মারে, পাল্টা মাইর খায় না, কিন্তু এক দানে চলা আর মারা দুইটা একসাথে পারে না। জায়গায় থাইকা গুন্ডা টা রে বোমা মারো।',
    set:()=>tutState([{t:'A',p:0,i:tIdx(0,4)}]),then:()=>s.units.push({id:51,t:'I',p:1,i:tIdx(2,4),hp:10,d:0}),hl:()=>[tIdx(0,4)],goal:()=>{const e=s.units.find(u=>u.id===51);return!e||e.hp<10}},
   {txt:'হুন্ডা ৪ ঘর যায়, পুরা দান মেইনরোডের উপরে থাকলে ৬ ঘর যায়। রাস্তার শেষ মাথা পর্যন্ত টান দাও।',
    set:()=>tutState([{t:'R',p:0,i:tIdx(0,8)}]),hl:()=>[tIdx(6,8)],goal:()=>s.units[0].i===tIdx(6,8)},
-  {txt:'গলি: হুন্ডা আর গাড়ি ঢুকেনা। আড়াল ভালো, গলি থেইকা মারলে +২।',
+  {txt:'গলিতে হুন্ডা আর গাড়ি ঢুকেনা। আড়াল ভালো ([sh3]), গলি থেইকা মারলে +২।',
    set:()=>tutState([R0(3,6)]),hl:()=>[tIdx(6,6)],goal:()=>s.units[0].i===tIdx(6,6)},
   {txt:'মেট্রো স্টেশন রেঞ্জ এ থাকলে, অন্য স্টেশন দিয়া বের হইতে পারবা। উপরে ডানে চইলা যাও।',
    set:()=>tutState([R0(2,8)]),hl:()=>[tIdx(9,1)],goal:()=>s.units[0].i===tIdx(9,1)},
-  {txt:'ধূসর পাড়া সাধারণ জমি [sh1]। প্রতি সপ্তাহে কোনো একটা ঘটনা ঘটে (বেতনের দিন, পুলিশ রেইড, পহেলা বৈশাখ, মেট্রোতে হামলা)। আগের দিন জানতে পারবা।',
+  {txt:'প্রতি সপ্তাহে কোনো একটা ঘটনা ঘটে (বেতনের দিন, রেইড, উৎসব, স্ট্রাইক)। আগের দিন জানতে পারবা।',
    set:()=>tutState([R0(5,4)]),next:1},
-  {txt:'তোমার গুন্ডা অর্ধেক ঢুইকা গেসে ওদের আস্তানায়। জায়গায় থাইকা দখল চাপলেই জিতে যাবা।',
+  {txt:'তোমার গুন্ডা অর্ধেক ঢুইকা গেসে ওদের আস্তানায়। জায়গায় থাইকা \'দখল\' চাপলেই জিতে যাবা।',
    set:()=>{tutState([R0(1,1)]);s.units[0].i=M.hq[1];s.cap[M.hq[1]]={p:10,u:1};s.units.find(u=>u.id===90).i=tIdx(10,5)},hl:()=>[M.hq[1]],goal:()=>s.over&&s.over.w===0},
   {txt:'শেষ। দোস্তরে ইনভাইট লিংক পাঠাও আর শহর চালাও।',
    next:1,last:1}
