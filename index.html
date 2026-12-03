@@ -221,13 +221,21 @@ function gen(seed,gp,strict){
     {const f=[];for(let i=W*2;i<W*(HH-1);i++)if(t[i]==='P'&&dist(i,hq)>2&&!nb(i).some(j=>t[j]!=='P'))f.push(i);if(f.length)t[f[ri(f.length)]]='S'}
     for(let i=0;i<N/2;i++)if(t[i]!=='P')t[mir(i)]=t[i];
     /* 2. streets are free-form over the whole board: from both sides of every crossing, from the edges, and branching */
-    const D4=[[1,0],[-1,0],[0,1],[0,-1]],ok=(x,y)=>x>=0&&x<W&&y>=0&&y<H&&t[id(x,y)]!=='W';
+    const D4=[[1,0],[-1,0],[0,1],[0,-1]],inB=(x,y)=>x>=0&&x<W&&y>=0&&y<H,ok=(x,y)=>inB(x,y)&&t[id(x,y)]==='P';
+    /* a new street tile may not complete a 2x2 block of street, so streets never run side by side */
+    const square=(x,y)=>{for(const[ax,ay]of[[0,0],[-1,0],[0,-1],[-1,-1]]){let c=0;for(const[bx,by]of[[0,0],[1,0],[0,1],[1,1]]){const xx=x+ax+bx,yy=y+ay+by;if(xx===x&&yy===y)c++;else if(inB(xx,yy)&&road[id(xx,yy)])c++}if(c===4)return true}return false};
     const walk=(x,y,d,len,tp=.3)=>{for(let st=0;st<len;st++){if(st>1&&r()<tp){const o=D4.filter(q=>q[0]!==d[0]&&q[1]!==d[1]);d=o[ri(o.length)]}
-      const nx=x+d[0],ny=y+d[1];if(!ok(nx,ny))break;const hit=road[id(nx,ny)];x=nx;y=ny;if(t[id(x,y)]==='P'||t[id(x,y)]==='B')road[id(x,y)]=1;if(hit&&st>1)break}};
-    for(let n=0;n<4+ri(2);n++){const e=n%4;if(e===0)walk(-1,1+ri(H-2),[1,0],W+2,.12);else if(e===1)walk(W,1+ri(H-2),[-1,0],W+2,.12);else if(e===2)walk(1+ri(W-2),-1,[0,1],H+2,.12);else walk(1+ri(W-2),H,[0,-1],H+2,.12)}
-    for(let n=0;n<5+ri(4);n++){const rs=[];for(let i=0;i<N;i++)if(road[i])rs.push(i);if(!rs.length)break;const[x,y]=xy(rs[ri(rs.length)]);walk(x,y,D4[ri(4)],2+ri(5))}
-    for(let i=0;i<N;i++)if(road[i]&&t[i]==='P'&&!nb(i).some(j=>road[j]))road[i]=0;
-    if(road.filter(Boolean).length<N*.22)continue;
+      const nx=x+d[0],ny=y+d[1];if(!ok(nx,ny))break;const hit=road[id(nx,ny)];if(!hit&&square(nx,ny))break;x=nx;y=ny;road[id(x,y)]=1;if(hit&&st>0)break}};
+    for(let n=0;n<5+ri(2);n++){const e=n%4;if(e===0)walk(-1,1+ri(H-2),[1,0],W+2,.12);else if(e===1)walk(W,1+ri(H-2),[-1,0],W+2,.12);else if(e===2)walk(1+ri(W-2),-1,[0,1],H+2,.12);else walk(1+ri(W-2),H,[0,-1],H+2,.12)}
+    for(let n=0;n<6+ri(4);n++){const rs=[];for(let i=0;i<N;i++)if(road[i])rs.push(i);if(!rs.length)break;const[x,y]=xy(rs[ri(rs.length)]);walk(x,y,D4[ri(4)],W*2,.2)}
+    /* prune dead ends: a street end must either join another street or run off the edge of the map */
+    for(let changed=true;changed;){changed=false;
+      for(let i=0;i<N;i++){if(!road[i])continue;const ns=nb(i).filter(j=>road[j]);
+        let keep=ns.length>=2;
+        if(ns.length===1){const[x,y]=xy(i),[jx,jy]=xy(ns[0]);keep=!inB(x+(x-jx),y+(y-jy))}
+        if(!keep){road[i]=0;changed=true}}}
+    if(road.filter(Boolean).length<N*.2)continue;
+    {let a=0,b=0;for(let i=0;i<N;i++)if(road[i])i<N/2?a++:b++;if(Math.min(a,b)<N*.08)continue}
     /* 3. parks and high-rises: same count in each half, placed independently */
     const near=i=>nb(i).some(j=>t[j]==='H'||t[j]==='X');
     for(const half of [top,i=>!top(i)]){
