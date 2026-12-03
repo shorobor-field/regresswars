@@ -10,11 +10,8 @@ play: https://shorobor-field.github.io/regresswars/
 
 it's a single static `index.html` with no build step and no backend. the whole game state rides in the link's `#hash`.
 
-## credits
-
 Look: "xerox Dhaka". The city is made of thresholded two-tone photos chopped into cells. Roads and alleys are grey tape. Shops (৳), garages (tyres), hideouts (flags) and the metro are printed flat in ink, and crews are die-cut photo stickers that flip over when spent. Sources are in `art/`.
 
-Numerals: Li Subha Letterpress. Grenadier placeholder from the [1-Bit Pack](https://kenney.nl/assets/1-bit-pack) by Kenney, CC0.
 
 The previous pixel look is kept on the `og-pixel` branch and playable at `/experiments/pixel/`.
 
