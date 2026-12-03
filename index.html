@@ -154,12 +154,6 @@ body{background:#1e1520}
 #arrow polyline{stroke:#fff4e0;stroke-width:.15;stroke-linecap:square;stroke-linejoin:miter}
 #arrow polygon{fill:#fff4e0}
 #arrow{filter:drop-shadow(0 0 .03px #120c14)}
-.taunts{display:flex;gap:6px;flex-wrap:wrap}
-.taunts[hidden],.bubble[hidden]{display:none}
-.btn.tb{height:36px;padding:0 12px;font-size:13px;border-width:2px;border-color:#555;color:#cfc4d2}
-.bubble{position:absolute;left:50%;top:8%;transform:translateX(-50%);z-index:4;background:#000;border:4px solid;border-radius:10px;padding:10px 16px;font:max(11px,3cqw)/1.2 "Press Start 2P",monospace;white-space:nowrap;pointer-events:none;box-shadow:0 0 0 4px #000}
-.bubble.go{animation:pop .25s steps(3)}
-@keyframes pop{0%{transform:translateX(-50%) scale(.6)}100%{transform:translateX(-50%) scale(1)}}
 .lg-rail{width:24px;height:24px;flex:none;background:linear-gradient(#9a8f9c,#9a8f9c) 0 7px/100% 2px no-repeat,linear-gradient(#9a8f9c,#9a8f9c) 0 15px/100% 2px no-repeat,repeating-linear-gradient(90deg,#5a3f33 0 3px,transparent 3px 6px) 0 4px/100% 16px no-repeat,#1f1a22}
 .lg-rail.x{background:linear-gradient(#9a8f9c,#9a8f9c) 0 7px/100% 2px no-repeat,linear-gradient(#9a8f9c,#9a8f9c) 0 15px/100% 2px no-repeat,repeating-linear-gradient(90deg,#f8d038 0 3px,#120e16 3px 6px) 0 0/100% 3px no-repeat,repeating-linear-gradient(90deg,#f8d038 0 3px,#120e16 3px 6px) 0 21px/100% 3px no-repeat,#24202a}
 .info{flex-basis:100%;font:14px/1.35 "Pixelify Sans",monospace;color:#d9cfdc}
@@ -184,11 +178,9 @@ body{background:#1e1520}
     <div class="layer" id="units"></div>
     <div class="layer" id="fx"></div>
     <div class="wipe" id="wipe"><span></span></div>
-    <div class="bubble" id="bubble" hidden></div>
   </div>
   <div class="bar"><span id="stat" style="display:contents"></span><span class="sp"></span><button class="btn q" data-a="help" aria-label="Rules">?</button></div>
   <div class="act"><div class="ctx" id="ctx" aria-live="polite"></div><button class="btn pri" id="endBtn">End turn</button></div>
-  <div class="taunts" id="taunts" hidden></div>
   <section class="tut box-tut" id="tut" hidden aria-live="polite"></section>
 </main>
 <div class="ov" id="ov" hidden><div class="card" id="card"></div></div>
@@ -615,7 +607,6 @@ function render(){
   drawArrow(ui.ph==='sel'&&ui.hov!=null&&ui.reach.has(ui.hov)&&ui.hov!==ui.from?pathTo(ui.reach,ui.from,ui.hov):null);
   $('stat').innerHTML=[0,1].map(p=>`<span class="chip p${p}${s.cur===p&&!s.over?' on':''}"><span class="dot"></span>${P[p]} <span class="num">$${s.funds[p]}</span>${net&&net.seat===p?'<span class="you">you</span>':''}</span>`).join('')+`<span class="chip"><span class="num">Day ${Math.min(s.day,dayCap())}/${dayCap()}</span></span>`+(()=>{const e=todayEv(),n=eventFor(s.day+1),k=e||n;return k&&!s.over?`<button class="chip ev" data-a="evinfo">${e?'Today':'Tomorrow'}: ${EVENTS[k].n}</button>`:''})()+(strikeOn()&&todayEv()!=='strike'?'<span class="chip">Subway shut</span>':'');
   $('ctx').innerHTML=ctxHTML();
-  {const tb=$('taunts'),on=!!(net&&net.seat>=0);tb.hidden=!on;if(on&&!tb.children.length)tb.innerHTML=TAUNTS.map((t,k)=>`<button class="btn tb" data-a="t:${k}">${t}</button>`).join('')}
   const eb=$('endBtn');eb.disabled=!canAct();
   eb.classList.toggle('nudge',canAct()&&!ui.ph&&!s.units.some(u=>u.p===s.cur&&!u.d)&&!(M.fac.some(i=>s.own[i]===s.cur&&!unitAt(i))&&s.funds[s.cur]>=1));
   sync();
@@ -695,12 +686,7 @@ async function openOnline(x){
   if(canAct())wipe(s.cur);else if(net.seat<0)toast('Watching. Open your invite link to play.');
   return true;
 }
-function subscribe(){if(!sb||!net)return;net.ch=sb.channel('g-'+net.id,{config:{broadcast:{self:false}}}).on('postgres_changes',{event:'UPDATE',schema:'public',table:'games',filter:'id=eq.'+net.id},p=>applyRemote(p.new)).on('broadcast',{event:'taunt'},m=>{const d=m&&m.payload;if(d&&(d.s===0||d.s===1)&&TAUNTS[d.k])showTaunt(d.s,d.k)}).subscribe()}
-/* taunts: realtime broadcast only, nothing stored */
-const TAUNTS=['lol','gg','oof','hurry up'];let lastTaunt=0,bt;
-function sendTaunt(k){if(!net||net.seat<0||!net.ch||!TAUNTS[k])return;const now=Date.now();if(now-lastTaunt<1500)return;lastTaunt=now;
-  try{net.ch.send({type:'broadcast',event:'taunt',payload:{s:net.seat,k}})}catch(e){}showTaunt(net.seat,k)}
-function showTaunt(seat,k){const b=$('bubble');b.textContent=`${P[seat]}: ${TAUNTS[k]}`;b.style.borderColor=`var(--p${seat})`;b.style.color=`var(--p${seat})`;b.hidden=false;b.classList.remove('go');void b.offsetWidth;b.classList.add('go');clearTimeout(bt);bt=setTimeout(()=>b.hidden=true,2200)}
+function subscribe(){if(!sb||!net)return;net.ch=sb.channel('g-'+net.id).on('postgres_changes',{event:'UPDATE',schema:'public',table:'games',filter:'id=eq.'+net.id},p=>applyRemote(p.new)).subscribe()}
 async function applyRemote(row,force){
   if(!net||!row||!(row.version>net.ver)||!row.state)return;
   if(!force&&net.seat>=0&&net.turn===net.seat)return;
@@ -786,7 +772,7 @@ const TSTEPS=[
    set:()=>tutState([R0(5,3)]),next:1},
   {txt:'<b>Winning.</b> Your runner has already done half the work on the Saints hideout. Tap the runner, tap it again to stay put, then <b>Capture</b> to take the hideout and win.',
    set:()=>{tutState([R0(1,1)]);s.units[0].i=M.hq[1];s.cap[M.hq[1]]={p:10,u:1};s.units.find(u=>u.id===90).i=tIdx(7,3)},hl:()=>[M.hq[1]],goal:()=>s.over&&s.over.w===0},
-  {txt:'That’s everything. Online, send the invite link to a friend. While you wait for their move you can send taunts. Have fun running the city.',
+  {txt:'That’s everything. Online, send the invite link to a friend. Have fun running the city.',
    next:1,last:1}
 ];
 function startTut(){
@@ -855,7 +841,6 @@ function act(a){
   else if(a==='evinfo'){const k=todayEv()||eventFor(s.day+1);if(k)toast(`${EVENTS[k].n}: ${EVENTS[k].d}`)}
   else if(a==='invite')invite();
   else if(a.startsWith('g:'))openOnline(a.slice(2));
-  else if(a.startsWith('t:'))sendTaunt(+a.slice(2));
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a)});
 $('board').addEventListener('click',e=>{const c=e.target.closest('[data-i]');if(c)tap(+c.dataset.i)});
