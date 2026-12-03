@@ -215,7 +215,7 @@ body{font-family:var(--ui);background:linear-gradient(rgb(11 10 12/.9),rgb(11 10
 .sh{display:inline-block;flex:none;width:.78em;height:.9em;margin-right:1px;vertical-align:-.08em;background:currentColor;
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3Cpath d='M10 0 20 4v7c0 6-4.2 10.6-10 13C4.2 21.6 0 17 0 11V4z'/%3E%3C/svg%3E") center/contain no-repeat;
           mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 24'%3E%3Cpath d='M10 0 20 4v7c0 6-4.2 10.6-10 13C4.2 21.6 0 17 0 11V4z'/%3E%3C/svg%3E") center/contain no-repeat}
-.btn{font:400 20px/1 var(--bn);background:var(--box);color:var(--paper);border:0;border-radius:0;clip-path:var(--wob);padding:0 18px;height:46px;rotate:-.5deg;transition:background .12s,translate .1s}
+.btn{font:400 23px/1 var(--bn);background:var(--box);color:var(--paper);border:0;border-radius:0;clip-path:var(--wob);padding:0 18px;height:46px;rotate:-.5deg;transition:background .12s,translate .1s}
 .btn:nth-child(2n){rotate:.6deg}.btn:nth-child(3n){rotate:-.2deg;clip-path:polygon(0 2px,calc(100% - 2px) 0,100% calc(100% - 1px),1px 100%)}
 .btn:hover:not(:disabled){background:#3d3a40;border:0}
 .btn:active:not(:disabled){translate:0 1px}
@@ -225,13 +225,13 @@ body{font-family:var(--ui);background:linear-gradient(rgb(11 10 12/.9),rgb(11 10
 .btn.pri:disabled{background:#2b292e;color:#77737a;opacity:1}
 .btn.ic{padding:0 14px 0 8px;gap:8px}
 .btn.ic .num{font-size:20px}
-.btn.tb{height:38px;font-size:17px}
+.btn.tb{height:40px;font-size:19px}
 .q{width:46px;height:40px;padding:0;font-size:22px}
 .nudge{animation:nudge2 .9s steps(1) infinite}
 @keyframes nudge2{50%{background:#f2c230}}
 .sizes .btn{flex:0 0 54px;font-size:22px}
 .sizes .btn.on{background:var(--paper);color:var(--ink)}
-.chip{height:36px;border:0;border-radius:2px;padding:0 9px;gap:5px;font:400 19px/1 var(--bn);color:#1a1a1a;background:#9693a0;clip-path:var(--wob)}
+.chip{height:38px;border:0;border-radius:2px;padding:0 9px;gap:5px;font:400 21px/1 var(--bn);color:#1a1a1a;background:#9693a0;clip-path:var(--wob)}
 .chip.p0{box-shadow:inset 0 0 0 3px #e0302a}.chip.p1{box-shadow:inset 0 0 0 3px #1f63d6}
 .chip.p0.on{background:#e0302a;box-shadow:none;color:var(--ink)}.chip.p1.on{background:#1f63d6;box-shadow:none;color:var(--ink)}
 .chip .dot{display:none}
@@ -240,26 +240,26 @@ body{font-family:var(--ui);background:linear-gradient(rgb(11 10 12/.9),rgb(11 10
 .chip.day{background:var(--box);color:var(--paper);box-shadow:none}
 .chip.ev{background:#d4a52a;color:var(--ink);border:0}
 .ctx,.info,.legend,textarea,.toast{font-family:var(--ui)}
-.info{font-size:15px;color:#d9d4cc}
-.fcx{font:400 22px/1 var(--bn);color:var(--paper)}
+.info{font-size:18px;color:#d9d4cc}
+.fcx{font:400 24px/1 var(--bn);color:var(--paper)}
 .ov{background:linear-gradient(rgb(0 0 0/.62),rgb(0 0 0/.62)),url(art/city-full.png) center/cover}
 .card{position:relative;background:#141315;border:0;border-radius:1px;box-shadow:0 14px 40px rgb(0 0 0/.7);padding:24px 22px 22px;rotate:-.4deg;clip-path:none}
 .card.bare{background:none;box-shadow:none;rotate:0deg;padding:8px 6px}
 .card h2{font:400 28px/1.2 var(--bn);text-transform:none}
 .card h2::after{height:3px;background:repeating-linear-gradient(90deg,#4a4a4a 0 10px,transparent 10px 16px)}
-.card .desc{color:#e2ddd3;font-size:16px}
-.card p{line-height:1.6}
+.card .desc{color:#e2ddd3;font-size:19px}
+.card p{line-height:1.55;font-size:18px}
 .sep{background:repeating-linear-gradient(90deg,#3a3a3a 0 10px,transparent 10px 16px);height:3px}
 .logo{margin:2px 0 18px;line-height:0;text-align:center}.logo img{width:66%;max-width:260px;height:auto;display:block;margin:0 auto;translate:-.3em 0}
 .toast{background:var(--paper);color:var(--ink);border:0;border-radius:0;clip-path:var(--wob);font-size:15px}
 .wipe span{background:var(--cur)!important;border:0;border-radius:2px;box-shadow:0 6px 0 rgb(0 0 0/.5);color:var(--ink);font:400 max(18px,5.4cqw)/1.1 var(--bn);padding:12px 22px;clip-path:var(--wob)}
 .tut{background:var(--paper);color:#151515;border:0;border-radius:1px;box-shadow:0 8px 24px rgb(0 0 0/.5)}
-.tut p{font-size:16px;line-height:1.6}
+.tut p{font-size:19px;line-height:1.55}
 .tut .dim{color:#5a5650}.tut .ok{color:#2c6b2a;font:700 16px var(--ui)}
 .tut .btn{background:#3d3a40;color:#eee}
 .tut .btn[data-a=tutback]{background:#cfc8ba;color:#151515}
 .tut .p0t{color:#b8221c}.tut .p1t{color:#1a52b4}
-.legend{color:#d9d4cc;font-size:15px}
+.legend{color:#d9d4cc;font-size:18px}
 
 /* ===== juice ===== */
 .un.slap .w{animation:slap .46s cubic-bezier(.2,1.5,.45,1)}
@@ -585,7 +585,7 @@ function tap(i){
   if(ui.ph==='moved'){const me=unit(ui.id);
     if(u&&ui.tg.includes(u.id)){if(ui.fc===u.id)attack(me,u);else{ui.fc=u.id;render()}return}
     return}
-  if(ui.ph==='sel'){if(ui.reach.has(i)){moveTo(i);return}ui=blank()}
+  if(ui.ph==='sel'){if(i===ui.from&&tut&&TSTEPS[tut.k].nostay){ui=blank();render();return}if(ui.reach.has(i)){moveTo(i);return}ui=blank()}
   else if(ui.ph){const same=ui.ph==='thr'&&u&&u.id===ui.id;ui=blank();if(same){render();return}}
   if(u&&u.p===s.cur&&!u.d)ui={...blank(),ph:'sel',id:u.id,from:u.i,reach:reachable(u)};
   else if(u&&u.p!==s.cur)ui={...blank(),ph:'thr',id:u.id,thr:threat(u)};
@@ -788,6 +788,8 @@ function strip(g,[x0,y0,x1,y1],key,o){
   const L=len/2+((hz?x0:y0)===0?6:o.ext??0),R=len/2+((hz?x1:y1)===(hz?W:H)-1?6:o.ext??0);
   g.fillStyle=o.fill;g.fillRect(-L,-wd/2,L+R,wd);
   if(o.ties){g.fillStyle=o.ties;for(let p=-L+8;p<R-6;p+=14)g.fillRect(p,-wd/2+3,5,wd-6)}
+  if(o.edge){g.fillStyle=o.edge;g.fillRect(-L,-wd/2,L+R,3);g.fillRect(-L,wd/2-3,L+R,3)}
+  if(o.dots){g.fillStyle=o.dots;for(let p=-L+6;p<R-4;p+=12)g.fillRect(p,-2,5,4)}
   g.restore()}
 let groundFor=null;
 function drawGround(){
@@ -801,7 +803,7 @@ function drawGround(){
   const sd=s.seed+'|tape|',lay=document.createElement('canvas');lay.width=lay.height=cv.width;const lg=lay.getContext('2d');
   runsOf(isW).forEach((r,k)=>strip(lg,r,sd+'w'+k,{wd:.42,fill:'#3d3d3d',ties:'#262626',tilt:.02}));
   runsOf(isL).map(([x0,y0,x1,y1])=>y0===y1?[x0-(isR(x0-1,y0)?1:0),y0,x1+(isR(x1+1,y1)?1:0),y1]:[x0,y0-(isR(x0,y0-1)?1:0),x1,y1+(isR(x1,y1+1)?1:0)])
-    .forEach((r,k)=>strip(lg,r,sd+'l'+k,{wd:.3,fill:'#525252',ext:-CELL/2,tilt:.03}));
+    .forEach((r,k)=>strip(g,r,sd+'l'+k,{wd:.36,fill:'#0d0d0d',edge:'#8f8f8f',dots:'#a8a8a8',ext:-CELL/2,tilt:.03}));
   runsOf(isR).forEach((r,k)=>strip(lg,r,sd+'r'+k,{wd:.7,fill:'#6e6e6e',tilt:.02}));
   /* streets are drawn opaque into their own layer, then laid on at 85%: crossings never double up */
   g.globalAlpha=.85;g.drawImage(lay,0,0);g.globalAlpha=1;
@@ -836,7 +838,7 @@ function legendIcon(t){if(LGI[t])return LGI[t];if(!ready)return'<span class="lgi
   const c=document.createElement('canvas');c.width=c.height=CELL;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
   cellArt(g,t,5,0,0,t==='X'||t==='H'?1:t==='C'?-1:-1,.25);
   g.globalAlpha=.85;if(t==='P')strip(g,[0,0,0,0],'lg',{wd:.7,fill:'#6e6e6e',ext:6});
-  if(t==='L')strip(g,[0,0,0,0],'lg',{wd:.3,fill:'#525252',ext:6});g.globalAlpha=1;
+g.globalAlpha=1;if(t==='L')strip(g,[0,0,0,0],'lg',{wd:.36,fill:'#0d0d0d',edge:'#8f8f8f',dots:'#a8a8a8',ext:6});
   return LGI[t]=`<img class="lgi" alt="" src="${c.toDataURL()}">`}
 const ICON=new Proxy({},{get:(_,k)=>legendIcon(k)});
 
@@ -874,7 +876,7 @@ function ctxHTML(){
     const cp=canCap?(s.cap[me.i]&&s.cap[me.i].u===me.id?s.cap[me.i].p:CAPPTS):0;
     let f='';
     if(ui.fc!=null){const d=unit(ui.fc),b=dmg(me,me.hp,d),lo=Math.max(0,b-2),hi=b+2;
-      f=`<span class="fcx">-${bn(lo)}–${bn(hi)}${lo>=d.hp?' ✕':hi>=d.hp?' ✕?':''}</span><button class="btn pri" data-a="fire">মারো</button>`}
+      f=`<span class="fcx">${bn(lo)}→${bn(hi)}${lo>=d.hp?' · খতম':hi>=d.hp?' · খতম হইতে পারে':''}</span><button class="btn pri" data-a="fire">মারো</button>`}
     return`${f}${canCap?`<button class="btn" data-a="cap">দখল ${bn(cp)}→${bn(Math.max(0,cp-me.hp))}</button>`:''}<button class="btn" data-a="wait">থামো</button><button class="btn" data-a="back">পিছে</button>`}
   return'';
 }
@@ -916,6 +918,9 @@ function render(){
   if(s.over)victory();
   const eb=$('endBtn');eb.disabled=!canAct()||!tutEndOk();
   eb.classList.toggle('nudge',!eb.disabled&&!tut&&canAct()&&!ui.ph&&!s.units.some(u=>u.p===s.cur&&!u.d)&&!(M.fac.some(i=>s.own[i]===s.cur&&!unitAt(i))&&s.funds[s.cur]>=1));
+  /* the tutorial points at the button the lesson is about */
+  document.querySelector('[data-a=help]')?.classList.remove('nudge');
+  if(tut&&!tut.done&&TSTEPS[tut.k].flash){for(const k of TSTEPS[tut.k].flash()){const b=k==='end'?eb:document.querySelector(`[data-a=${k}]`);if(b&&!b.disabled)b.classList.add('nudge')}}
   sync();
   tutTick();
 }
@@ -1064,35 +1069,35 @@ const TSTEPS=[
   {txt:'তুমি <b class="p0t">ক্লাব</b> (লাল)। জিততে হইলে <b class="p1t">ফেডারেশনের</b> (নীল) আস্তানা দখল করো, নাইলে ওদের সব লোক সাফ করো। ২১ দিন পর খেলা শেষ: যার পয়েন্ট বেশি, সে জিতে যাবে।',
    set:()=>tutState([R0(6,9)]),next:1},
   {txt:'তোমার গুন্ডা টা রে ট্যাপ করো, দাগ কাটা একটা ঘরে ট্যাপ করো, তারপর \'থামো\' ট্যাপ করো।',
-   set:()=>tutState([R0(6,9)]),hl:()=>[tIdx(6,9)],goal:()=>s.units[0].d&&s.units[0].i!==tIdx(6,9)},
+   set:()=>tutState([R0(6,9)]),nostay:1,hl:()=>[tIdx(6,9)],goal:()=>s.units[0].d&&s.units[0].i!==tIdx(6,9)},
   {txt:'যেকোনো ঘরে ট্যাপ করলে দেখতে পারবা ওইটা কী। পার্কটা ট্রাই করো: আড়াল [sh2] মানে ওইখানে থাকলে মাইর কম লাগে।',
    set:()=>tutState([R0(6,9)]),info:1,hl:()=>[tIdx(6,10)],goal:()=>ui.info===tIdx(6,10)},
-  {txt:'হলুদ ৳ মানে দোকান কারো না; লাল বা নীল ৳ মানে দখল করা। পাশেরটায় হাঁইটা যাও আর \'দখল\' চাপো। খালি গুন্ডারাই দখল করতে পারে।',
-   set:()=>{tutState([R0(6,9)]);tutShops()},hl:()=>[tIdx(5,9)],goal:()=>s.cap[tIdx(5,9)]||s.own[tIdx(5,9)]===0},
+  {txt:'হলুদ ৳ মানে দোকান কারো না; লাল বা নীল ৳ মানে দখল করা। পাশেরটায় হাঁইটা যাও আর \'দখল\' চাপো। শুধু গুন্ডারাই দখল করতে পারে।',
+   set:()=>{tutState([R0(6,9)]);tutShops()},nostay:1,flash:()=>['cap'],hl:()=>[tIdx(5,9)],goal:()=>s.cap[tIdx(5,9)]||s.own[tIdx(5,9)]===0},
   {txt:'দোকান নিতে লাগে ২০; মাইর না খাওয়া গুন্ডা এক দানে ১০ করে নেয়। \'দান শেষ\' করো, তারপর আবার \'দখল\' করো।',
-   set:()=>{tutState([{t:'I',p:0,i:TSHOP(),d:1}]);tutShops();s.cap[TSHOP()]={p:10,u:1}},end:1,hl:()=>[tIdx(5,9)],goal:()=>s.own[tIdx(5,9)]===0},
+   set:()=>{tutState([{t:'I',p:0,i:TSHOP(),d:1}]);tutShops();s.cap[TSHOP()]={p:10,u:1}},end:1,flash:()=>s.cur===0&&s.units[0]&&s.units[0].d?['end']:['cap'],hl:()=>[tIdx(5,9)],goal:()=>s.own[tIdx(5,9)]===0},
   {txt:'এখন এইটা তোমার। প্রতিটা দোকান দানে ৳১ চাঁদা দেয়, আর তোমার মাইর খাওয়া লোক দোকানে থাকলে দানে ২♥ করে সারে।',
    set:()=>{tutState([{t:'I',p:0,i:TSHOP()}]);tutShops();s.own[TSHOP()]=0},next:1},
   {txt:'গ্যারেজ থেইকা আরও লোক ভাড়া করতে পারবা। তোমার গ্যারেজে ট্যাপ করো, একটা ডন ভাড়া করো (৳৪)। পরের দানে চলতে পারবে।',
    set:()=>{tutState([],{funds:[6,0]})},hl:()=>[M.fac[0]],goal:()=>s.units.some(u=>u.p===0&&u.t==='T')},
   {txt:'গুন্ডার দাম ৳১, দখল করে। হুন্ডার দাম ৳২, অনেকদূর চলে। বোমাবাজ ৳৩, দূরে থেইকা মারে। ডন ৳৪, সবচেয়ে জোরে মারে। \'?\' চাপলে এইগুলা আবার পড়তে পারবা।',
-   next:1},
-  {txt:'ডন ট্যাপ করো, জায়গায় থাকতে আবার জায়গাতেই ট্যাপ করো, তারপর দাগ দেওয়া বক্সের শত্রুরে ট্যাপ কইরা দেখো কত মাইর হবে। \'মারো\' ট্যাপ কইরা মারো।',
-   set:()=>tutState([{t:'T',p:0,i:tIdx(3,5)}]),then:()=>s.units.push({id:50,t:'I',p:1,i:tIdx(3,4),hp:10,d:0}),hl:()=>[tIdx(3,5)],goal:()=>{const e=s.units.find(u=>u.id===50);return!e||e.hp<10}},
+   flash:()=>['help'],next:1},
+  {txt:'তোমার ডন শত্রুর পাশেই খাড়ায়া আছে। দাগ দেওয়া বক্সের শত্রুরে ট্যাপ কইরা দেখো কত মাইর হবে, তারপর \'মারো\' ট্যাপ করো।',
+   set:()=>tutState([{t:'T',p:0,i:tIdx(3,5)}]),then:()=>{s.units.push({id:50,t:'I',p:1,i:tIdx(3,4),hp:10,d:0});const u=s.units[0];ui={...blank(),ph:'moved',id:u.id,from:u.i,tg:targets(u,false)}},flash:()=>ui.fc!=null?['fire']:[],hl:()=>[tIdx(3,4)],goal:()=>{const e=s.units.find(u=>u.id===50);return!e||e.hp<10}},
   {txt:'প্রতিটা মাইরে ছক্কা গড়ায়। এক পড়লে মাইরের শক্তি −২, ছয় পড়লে +২। দুই/ তিন/ চার/ পাঁচ পড়লে কিছু যায় আসেনা। মাইর খাওয়ার পর বাঁইচা থাকলে পাল্টা মারবে। আহত লোক আস্তে মারে, আর আড়াল ([sh1]) মাইরের শক্তি কমায়।',
    next:1},
   {txt:'বোমাবাজ ২–৩ ঘর দূরে থেইকা মারে, পাল্টা মাইর খায় না, কিন্তু এক দানে চলা আর মারা দুইটা একসাথে পারে না। জায়গায় থাইকা গুন্ডা টা রে বোমা মারো।',
    set:()=>tutState([{t:'A',p:0,i:tIdx(0,4)}]),then:()=>s.units.push({id:51,t:'I',p:1,i:tIdx(2,4),hp:10,d:0}),hl:()=>[tIdx(0,4)],goal:()=>{const e=s.units.find(u=>u.id===51);return!e||e.hp<10}},
   {txt:'হুন্ডা ৪ ঘর যায়, পুরা দান মেইনরোডের উপরে থাকলে ৬ ঘর যায়। রাস্তার শেষ মাথা পর্যন্ত টান দাও।',
-   set:()=>tutState([{t:'R',p:0,i:tIdx(0,8)}]),hl:()=>[tIdx(6,8)],goal:()=>s.units[0].i===tIdx(6,8)},
+   set:()=>tutState([{t:'R',p:0,i:tIdx(0,8)}]),nostay:1,hl:()=>[tIdx(6,8)],goal:()=>s.units[0].i===tIdx(6,8)},
   {txt:'গলিতে হুন্ডা আর গাড়ি ঢুকেনা। আড়াল ভালো ([sh3]), গলি থেইকা মারলে +২।',
-   set:()=>tutState([R0(3,6)]),hl:()=>[tIdx(6,6)],goal:()=>s.units[0].i===tIdx(6,6)},
-  {txt:'মেট্রো স্টেশন রেঞ্জ এ থাকলে, অন্য স্টেশন দিয়া বের হইতে পারবা। উপরে ডানে চইলা যাও।',
-   set:()=>tutState([R0(2,8)]),hl:()=>[tIdx(9,1)],goal:()=>s.units[0].i===tIdx(9,1)},
+   set:()=>tutState([R0(3,6)]),nostay:1,hl:()=>[tIdx(6,6)],goal:()=>s.units[0].i===tIdx(6,6)},
+  {txt:'মেট্রো স্টেশন হাঁইটা যাওয়ার রেঞ্জ এ থাকলে, অন্য স্টেশন দিয়া বের হইতে পারবা। গুন্ডারে ট্যাপ করো, তারপর সোজা উপরে ডানের মেট্রোতে ট্যাপ করো।',
+   set:()=>tutState([R0(2,8)]),nostay:1,hl:()=>[tIdx(2,8),tIdx(9,1)],goal:()=>s.units[0].i===tIdx(9,1)},
   {txt:'প্রতি সপ্তাহে কোনো একটা ঘটনা ঘটে (বেতনের দিন, রেইড, উৎসব, স্ট্রাইক)। আগের দিন জানতে পারবা।',
    set:()=>tutState([R0(5,4)]),next:1},
   {txt:'তোমার গুন্ডা অর্ধেক ঢুইকা গেসে ওদের আস্তানায়। জায়গায় থাইকা \'দখল\' চাপলেই জিতে যাবা।',
-   set:()=>{tutState([R0(1,1)]);s.units[0].i=M.hq[1];s.cap[M.hq[1]]={p:10,u:1};s.units.find(u=>u.id===90).i=tIdx(10,5)},hl:()=>[M.hq[1]],goal:()=>s.over&&s.over.w===0},
+   set:()=>{tutState([R0(1,1)]);s.units[0].i=M.hq[1];s.cap[M.hq[1]]={p:10,u:1};s.units.find(u=>u.id===90).i=tIdx(10,5)},flash:()=>['cap'],hl:()=>[M.hq[1]],goal:()=>s.over&&s.over.w===0},
   {txt:'শেষ। দোস্তরে ইনভাইট লিংক পাঠাও আর শহর চালাও।',
    next:1,last:1}
 ];
@@ -1102,7 +1107,7 @@ function startTut(){
 }
 function runStep(){
   const st=TSTEPS[tut.k];tut.done=false;
-  if(st.set){st.set();if(st.then)st.then()}
+  if(st.set){st.set();s.day=Math.max(1,tut.k);if(st.then)st.then()}
   render();if(st.set)wipe(0);
 }
 function tutBack(){if(!tut||tut.k<1)return;tut.k--;runStep()}
@@ -1111,9 +1116,9 @@ function endTut(){tut=null;$('tut').hidden=true;fresh(TODAY,'hot',DEFGP);render(
 function tutTick(){
   const el=$('tut');if(!tut){el.hidden=true;return}
   const st=TSTEPS[tut.k];el.hidden=false;
-  if(st.goal&&!tut.done&&st.goal()){tut.done=true;ui=blank();setTimeout(()=>{if(tut)render()},0)}
+  if(st.goal&&!tut.done&&st.goal()){tut.done=true;ui={...blank(),info:ui.info};setTimeout(()=>{if(tut)render()},0)}
   const nextOk=st.next||tut.done;
-  el.innerHTML=`<div class="tutbar"><span class="dim">ক্লাস ${bn(tut.k+1)}/${bn(TSTEPS.length)}</span><button class="btn tb" data-a="tutskip">${st.last?'বন্ধ':'বাদ দাও'}</button></div><p>${SHT(st.txt)}</p>${tut.done&&!st.next?'<p class="ok">হইসে!</p>':''}<div class="row end">${tut.k>0?'<button class="btn" data-a="tutback">আগেরটা</button>':''}${nextOk?`<button class="btn pri" data-a="tutnext">${st.last?'খেলা শুরু':'পরেরটা'}</button>`:''}</div>`;
+  el.innerHTML=`<div class="tutbar"><span class="dim">ক্লাস ${bn(tut.k+1)}/${bn(TSTEPS.length)}</span><button class="btn tb" data-a="tutskip">${st.last?'বন্ধ':'বাদ দাও'}</button></div><p>${SHT(st.txt)}</p>${tut.done&&!st.next?'<p class="ok">হইসে!</p>':''}<div class="row end">${tut.k>0?'<button class="btn" data-a="tutback">আগেরটা</button>':''}${st.goal&&!tut.done?'<button class="btn" data-a="tutretry">আবার</button>':''}${nextOk?`<button class="btn pri" data-a="tutnext">${st.last?'খেলা শুরু':'পরেরটা'}</button>`:''}</div>`;
 }
 /* overlays */
 function ov(html,cls){const c=$('card');c.className='card'+(cls?' '+cls:'');c.innerHTML=html;$('ov').hidden=false}
@@ -1151,6 +1156,7 @@ function act(a){
   else if(a==='tutorial')startTut();
   else if(a==='tutnext')tutAdvance();
   else if(a==='tutback')tutBack();
+  else if(a==='tutretry'&&tut)runStep();
   else if(a==='snd'){SND=!SND;try{localStorage.setItem('rw:snd',SND?'1':'0')}catch(e){}if(SND){sfx('coin');buzz(20)}menu()}
   else if(a==='tutskip')endTut();
   else if(a==='evinfo'){const k=todayEv()||eventFor(s.day+1);if(k)toast(`${EVENTS[k].n}: ${EVENTS[k].d}`)}
