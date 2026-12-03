@@ -250,13 +250,14 @@ body{font-family:var(--ui);background:linear-gradient(rgb(11 10 12/.9),rgb(11 10
 .card .desc{color:#e2ddd3;font-size:16px}
 .card p{line-height:1.6}
 .sep{background:repeating-linear-gradient(90deg,#3a3a3a 0 10px,transparent 10px 16px);height:3px}
-.logo{margin:2px 0 18px;line-height:0;text-align:center}.logo img{width:66%;max-width:260px;height:auto;display:block;margin:0 auto;translate:-1.5em 0}
+.logo{margin:2px 0 18px;line-height:0;text-align:center}.logo img{width:66%;max-width:260px;height:auto;display:block;margin:0 auto;translate:-.3em 0}
 .toast{background:var(--paper);color:var(--ink);border:0;border-radius:0;clip-path:var(--wob);font-size:15px}
 .wipe span{background:var(--cur)!important;border:0;border-radius:2px;box-shadow:0 6px 0 rgb(0 0 0/.5);color:var(--ink);font:400 max(18px,5.4cqw)/1.1 var(--bn);padding:12px 22px;clip-path:var(--wob)}
 .tut{background:var(--paper);color:#151515;border:0;border-radius:1px;box-shadow:0 8px 24px rgb(0 0 0/.5)}
 .tut p{font-size:16px;line-height:1.6}
 .tut .dim{color:#5a5650}.tut .ok{color:#2c6b2a;font:700 16px var(--ui)}
 .tut .btn{background:#3d3a40;color:#eee}
+.tut .btn[data-a=tutback]{background:#cfc8ba;color:#151515}
 .tut .p0t{color:#b8221c}.tut .p1t{color:#1a52b4}
 .legend{color:#d9d4cc;font-size:15px}
 /* one typeface for everything */
@@ -437,7 +438,7 @@ function startTurn(quiet){
 }
 function wipe(p){const w=$('wipe'),sp=w.firstElementChild;sp.textContent=`দিন ${bn(s.day)} · ${P[p]}${todayEv()?' · '+EVENTS[todayEv()].n:''}`;sp.style.background=`var(--p${p})`;w.classList.remove('go');void w.offsetWidth;w.classList.add('go')}
 function endTurn(){
-  if(!canAct())return;resetUI();const p=s.cur;
+  if(!canAct()||!tutEndOk())return;resetUI();const p=s.cur;
   if(s.mode!=='tut'&&!s.units.some(u=>u.p===p)){finish(1-p,'rout');return}
   if(p===1){if(s.day>=dayCap()){scoreEnd();return}s.day++}
   s.cur=1-p;startTurn();render();
@@ -511,6 +512,7 @@ function build(t){
 }
 function tap(i){
   if(!s||busy)return;
+  {const L=tutLock();if(L==='all')return;if(L==='info'){ui.info=i;render();return}}
   ui.info=i;
   if(!canAct()){render();return}
   const u=unitAt(i);
@@ -767,7 +769,7 @@ function render(){
   drawArrow(ui.ph==='sel'&&ui.hov!=null&&ui.reach.has(ui.hov)&&ui.hov!==ui.from?pathTo(ui.reach,ui.from,ui.hov):null);
   $('stat').innerHTML=[0,1].map(p=>`<span class="chip p${p}${s.cur===p&&!s.over?' on':''}">${P[p]} <span class="num">৳${bn(s.funds[p])}</span>${net&&net.seat===p?'<span class="you">তুমি</span>':''}</span>`).join('')+`<span class="chip day"><span class="num">দিন ${bn(Math.min(s.day,dayCap()))}/${bn(dayCap())}</span></span>`+(()=>{const e=todayEv(),n=eventFor(s.day+1),k=e||n;return k&&!s.over?`<button class="chip ev" data-a="evinfo">${e?'আজকে':'কালকে'}: ${EVENTS[k].n}</button>`:''})()+(strikeOn()&&todayEv()!=='strike'?'<span class="chip day">মেট্রো বন্ধ</span>':'');
   $('ctx').innerHTML=ctxHTML();
-  const eb=$('endBtn');eb.disabled=!canAct();
+  const eb=$('endBtn');eb.disabled=!canAct()||!tutEndOk();
   eb.classList.toggle('nudge',canAct()&&!ui.ph&&!s.units.some(u=>u.p===s.cur&&!u.d)&&!(M.fac.some(i=>s.own[i]===s.cur&&!unitAt(i))&&s.funds[s.cur]>=1));
   sync();
   tutTick();
@@ -907,19 +909,25 @@ function tutState(units,extra){
   ui=blank();$('units').innerHTML='';
 }
 const R0=(x,y)=>({t:'I',p:0,i:tIdx(x,y)});
+/* the capture lessons show what owned shops look like: every other shop already belongs to someone */
+const TSHOP=()=>tIdx(5,9);
+function tutShops(){for(const i of M.props)if(M.t[i]==='C'&&i!==TSHOP())s.own[i]=xy(i)[1]<6?1:0}
+/* what the player may do right now: 'all' locked, 'info' inspect only, null = play the lesson */
+function tutLock(){if(!tut)return null;const st=TSTEPS[tut.k];if(tut.done||st.next)return'all';return st.info?'info':null}
+const tutEndOk=()=>!tut||s.cur===1||(TSTEPS[tut.k].end&&!tut.done);
 const TSTEPS=[
   {txt:'তুমি <b class="p0t">ক্লাব</b> (লাল)। জিততে হইলে <b class="p1t">ফেডারেশনের</b> (নীল) আস্তানা দখল করো, নাইলে ওদের সব লোক সাফ করো। ২১ দিন পর খেলা শেষ: যার পয়েন্ট বেশি, সে জিতে যাবে।',
    set:()=>tutState([R0(6,9)]),next:1},
   {txt:'তোমার গুন্ডা টা রে ট্যাপ করো, দাগ কাটা একটা ঘরে ট্যাপ করো, তারপর থামো।',
    set:()=>tutState([R0(6,9)]),hl:()=>[tIdx(6,9)],goal:()=>s.units[0].d&&s.units[0].i!==tIdx(6,9)},
   {txt:'যেকোনো ঘরে ট্যাপ করলে দেখতে পারবা ওইটা কী। পার্কটা ট্রাই করো: আড়াল [sh2] মানে ওইখানে থাকলে মাইর কম লাগে।',
-   set:()=>tutState([R0(6,9)]),hl:()=>[tIdx(6,10)],goal:()=>ui.info===tIdx(6,10)},
+   set:()=>tutState([R0(6,9)]),info:1,hl:()=>[tIdx(6,10)],goal:()=>ui.info===tIdx(6,10)},
   {txt:'কালো দোকান (৳) কারো না; রঙিন দোকান দখল করা। পাশেরটায় হাঁইটা যাও আর দখল চাপো। খালি গুন্ডারাই দখল করতে পারে।',
-   set:()=>tutState([R0(6,9)]),hl:()=>[tIdx(5,9)],goal:()=>s.cap[tIdx(5,9)]||s.own[tIdx(5,9)]===0},
+   set:()=>{tutState([R0(6,9)]);tutShops()},hl:()=>[tIdx(5,9)],goal:()=>s.cap[tIdx(5,9)]||s.own[tIdx(5,9)]===0},
   {txt:'দোকান নিতে লাগে ২০; মাইর না খাওয়া গুন্ডা এক দানে ১০ করে নেয়। দান শেষ করো, তারপর আবার দখল করো।',
-   hl:()=>[tIdx(5,9)],goal:()=>s.own[tIdx(5,9)]===0},
+   set:()=>{tutState([{t:'I',p:0,i:TSHOP(),d:1}]);tutShops();s.cap[TSHOP()]={p:10,u:1}},end:1,hl:()=>[tIdx(5,9)],goal:()=>s.own[tIdx(5,9)]===0},
   {txt:'এখন এইটা তোমার। প্রতিটা দোকান দানে ৳১ চাঁদা দেয়, আর তোমার লোক দোকানে থাকলে দানে ২ করে সারে।',
-   next:1},
+   set:()=>{tutState([{t:'I',p:0,i:TSHOP()}]);tutShops();s.own[TSHOP()]=0},next:1},
   {txt:'গ্যারেজ থেইকা আরও লোক ভাড়া করতে পারবা। তোমার গ্যারেজে ট্যাপ করো, একটা ডন ভাড়া করো (৳৪)। পরের দানে চলতে পারবে।',
    set:()=>{tutState([],{funds:[6,0]})},hl:()=>[M.fac[0]],goal:()=>s.units.some(u=>u.p===0&&u.t==='T')},
   {txt:'গুন্ডার দাম ৳১, দখল করে। হুন্ডার দাম ৳২, অনেকদূর চলে। বোমাবাজ ৳৩, দূরে থেইকা মারে। ডন ৳৪, সবচেয়ে জোরে মারে। ? চাপলে এইগুলা আবার পড়তে পারবা।',
@@ -952,15 +960,16 @@ function runStep(){
   if(st.set){st.set();if(st.then)st.then()}
   render();if(st.set)wipe(0);
 }
+function tutBack(){if(!tut||tut.k<1)return;tut.k--;runStep()}
 function tutAdvance(){if(!tut)return;if(tut.k>=TSTEPS.length-1){endTut();return}tut.k++;runStep()}
 function endTut(){tut=null;$('tut').hidden=true;fresh(TODAY,'hot',DEFGP);render();menu()}
 function tutTick(){
   const el=$('tut');if(!tut){el.hidden=true;return}
   const st=TSTEPS[tut.k];el.hidden=false;
-  el.innerHTML=`<div class="tutbar"><span class="dim">ক্লাস ${bn(tut.k+1)}/${bn(TSTEPS.length)}</span><button class="btn tb" data-a="tutskip">${st.last?'বন্ধ':'বাদ দাও'}</button></div><p>${SHT(st.txt)}</p>${st.next?`<div class="row end"><button class="btn pri" data-a="tutnext">${st.last?'খেলা শুরু':'পরেরটা'}</button></div>`:tut.done?'<p class="ok">হইসে!</p>':''}`;
-  if(st.goal&&!tut.done&&st.goal()){tut.done=true;el.querySelector('p:last-of-type')?.insertAdjacentHTML('afterend','<p class="ok">হইসে!</p>');setTimeout(()=>{if(tut&&TSTEPS[tut.k]===st)tutAdvance()},1100)}
+  if(st.goal&&!tut.done&&st.goal()){tut.done=true;ui=blank();setTimeout(()=>{if(tut)render()},0)}
+  const nextOk=st.next||tut.done;
+  el.innerHTML=`<div class="tutbar"><span class="dim">ক্লাস ${bn(tut.k+1)}/${bn(TSTEPS.length)}</span><button class="btn tb" data-a="tutskip">${st.last?'বন্ধ':'বাদ দাও'}</button></div><p>${SHT(st.txt)}</p>${tut.done&&!st.next?'<p class="ok">হইসে!</p>':''}<div class="row end">${tut.k>0?'<button class="btn" data-a="tutback">আগেরটা</button>':''}${nextOk?`<button class="btn pri" data-a="tutnext">${st.last?'খেলা শুরু':'পরেরটা'}</button>`:''}</div>`;
 }
-
 /* overlays */
 function ov(html,cls){const c=$('card');c.className='card'+(cls?' '+cls:'');c.innerHTML=html;$('ov').hidden=false}
 function closeOv(){$('ov').hidden=true}
@@ -996,6 +1005,7 @@ function act(a){
   else if(a==='close')closeOv();
   else if(a==='tutorial')startTut();
   else if(a==='tutnext')tutAdvance();
+  else if(a==='tutback')tutBack();
   else if(a==='tutskip')endTut();
   else if(a==='evinfo'){const k=todayEv()||eventFor(s.day+1);if(k)toast(`${EVENTS[k].n}: ${EVENTS[k].d}`)}
   else if(a==='invite')invite();
